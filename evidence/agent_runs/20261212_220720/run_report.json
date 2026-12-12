@@ -1,0 +1,35 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_220720",
+  "num_ctx": 4096,
+  "max_output_tokens": 650,
+  "started_at": "2026-12-12T17:07:20.916635+00:00",
+  "attempts": [],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_220720\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "premium-frontend-design",
+    "typography-composition",
+    "design-intelligence"
+  ],
+  "result": "ERROR",
+  "error": "ComposeError: meta.label is too long (80 > 40 chars).",
+  "rolled_back": true,
+  "token_summary": {
+    "total_prompt_tokens": 1254,
+    "total_gen_tokens": 652,
+    "inference_calls": 2,
+    "attempts": 0
+  },
+  "elapsed_s": 166.7,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['premium-frontend-design', 'typography-composition', 'design-intelligence']",
+    "[compose] initial: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | no recovery",
+    "[compose] corrective retry queued: meta.label is too long (80 > 40 chars).",
+    "[compose] initial_fixspec: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | corrective retry (bounded x1)",
+    "[error] ComposeError: meta.label is too long (80 > 40 chars).",
+    "[error] workspace restored from pre-task snapshot."
+  ]
+}

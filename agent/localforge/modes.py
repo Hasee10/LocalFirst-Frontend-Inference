@@ -280,3 +280,276 @@ class PatchAgent(_ModeMixin, LocalForgeAgent):
                 self.cfg.limits)
             return ops, meta
         raise last_exc  # pragma: no cover
+
+
+# ----------------------------------------------------------------------------------------------------
+# COMPOSE (primary): model emits only a schema-constrained design spec; deterministic code assembles
+# the Claude-authored foundation. The model never writes JSX/CSS/Three.js — it makes design decisions.
+# ----------------------------------------------------------------------------------------------------
+
+LAYOUTS = ["split-right", "split-left", "editorial-centered"]
+MOTIONS = ["none", "calm", "lively"]
+GEOMETRIES = ["icosahedron", "torusKnot", "octahedron", "sphere", "box"]
+DISPLAYS = ["grotesk", "serif", "mono"]
+GENERATED_SPEC_PATH = "src/generated/heroSpec.ts"
+_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+class ComposeError(ValueError):
+    """A design spec was syntactically valid JSON but semantically invalid/unsafe (requirement #2)."""
+
+
+def _rgb(h: str):
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _lin(c: float) -> float:
+    c /= 255.0
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _lum(h: str) -> float:
+    r, g, b = _rgb(h)
+    return 0.2126 * _lin(r) + 0.7152 * _lin(g) + 0.0722 * _lin(b)
+
+
+def contrast(h1: str, h2: str) -> float:
+    a, b = _lum(h1), _lum(h2)
+    hi, lo = max(a, b), min(a, b)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _mix(h1: str, h2: str, t: float) -> str:
+    """Blend toward h1 by t (0..1)."""
+    r1, g1, b1 = _rgb(h1); r2, g2, b2 = _rgb(h2)
+    return "#%02X%02X%02X" % (round(r1 * t + r2 * (1 - t)),
+                              round(g1 * t + g2 * (1 - t)),
+                              round(b1 * t + b2 * (1 - t)))
+
+
+def _clamp_words(v: str, maxlen: int) -> str:
+    if len(v) <= maxlen:
+        return v
+    cut = v[:maxlen].rsplit(" ", 1)[0].rstrip(" ,;:|-–—•")
+    return (cut or v[:maxlen]).strip()
+
+
+def _s(obj, key, maxlen, label, clamp: bool = False) -> str:
+    """Validate a required non-empty string. Cosmetic overflow is clamped at a word boundary (clamp=
+    True) rather than failing a whole run; structural/safety fields never pass clamp."""
+    v = obj.get(key)
+    if not isinstance(v, str) or not v.strip():
+        raise ComposeError(f"{label} is required and must be a non-empty string.")
+    v = v.strip()
+    if len(v) > maxlen:
+        if clamp:
+            return _clamp_words(v, maxlen)
+        raise ComposeError(f"{label} is too long ({len(v)} > {maxlen} chars).")
+    return v
+
+
+def _short_label(obj, key, label) -> str:
+    """A panel TITLE, not a list of facts: take the first delimited segment, then clamp to 40 chars."""
+    v = _s(obj, key, 10_000, label)       # presence/type check only
+    v = re.split(r"\s*[|•·—]\s*", v)[0].strip()
+    return _clamp_words(v, 40)
+
+
+def _href(obj, label) -> str:
+    v = obj.get("href")
+    if not isinstance(v, str) or not v.strip():
+        raise ComposeError(f"{label}.href is required.")
+    v = v.strip()
+    if not re.match(r"^(https?://|mailto:|#|/)", v):
+        raise ComposeError(f"{label}.href must be http(s)/mailto/#/relative (got {v[:40]!r}).")
+    if len(v) > 200:
+        raise ComposeError(f"{label}.href too long.")
+    return v
+
+
+def validate_and_complete_spec(raw: dict) -> dict:
+    """Independent semantic + safety validation of the model's design spec, then deterministic
+    completion of the palette so EVERY text/background pairing meets WCAG AA by construction.
+
+    The model chooses the identity colors (surface, ink, accent) and all design decisions/copy; muted,
+    accentInk, panel and panelInk are derived here so the contrast gate can never fail on a model mistake.
+    """
+    if not isinstance(raw, dict):
+        raise ComposeError("Spec is not an object.")
+    brand = _s(raw, "brand", 40, "brand", clamp=True)
+    eyebrow = _s(raw, "eyebrow", 60, "eyebrow", clamp=True)
+    title = _s(raw, "title", 90, "title", clamp=True)
+    lede = _s(raw, "lede", 260, "lede", clamp=True)
+
+    cta_in = raw.get("cta") or {}
+    cta = {"label": _s(cta_in, "label", 40, "cta.label", clamp=True), "href": _href(cta_in, "cta")}
+    secondary = None
+    if raw.get("secondary"):
+        sec = raw["secondary"]
+        secondary = {"label": _s(sec, "label", 40, "secondary.label", clamp=True),
+                     "href": _href(sec, "secondary")}
+
+    for key, allowed in (("layout", LAYOUTS), ("display", DISPLAYS), ("motion", MOTIONS)):
+        if raw.get(key) not in allowed:
+            raise ComposeError(f"{key} must be one of {allowed} (got {raw.get(key)!r}).")
+
+    meta_in = raw.get("meta") or {}
+    meta_label = _short_label(meta_in, "label", "meta.label")
+    items_in = meta_in.get("items")
+    if not isinstance(items_in, list) or not (2 <= len(items_in) <= 6):
+        raise ComposeError("meta.items must be a list of 2–6 {k,v} entries.")
+    items = []
+    for i, it in enumerate(items_in):
+        if not isinstance(it, dict):
+            raise ComposeError(f"meta.items[{i}] must be an object.")
+        items.append({"k": _s(it, "k", 24, f"meta.items[{i}].k", clamp=True),
+                      "v": _s(it, "v", 40, f"meta.items[{i}].v", clamp=True)})
+
+    colors = raw.get("colors") or {}
+    surface, ink, accent = colors.get("surface"), colors.get("ink"), colors.get("accent")
+    for name, c in (("surface", surface), ("ink", ink), ("accent", accent)):
+        if not isinstance(c, str) or not _HEX_RE.match(c):
+            raise ComposeError(f"colors.{name} must be a #RRGGBB hex (got {c!r}).")
+    if contrast(ink, surface) < 4.5:
+        raise ComposeError(f"colors.ink on colors.surface is only {contrast(ink, surface):.1f}:1; "
+                           f"need >=4.5:1 — make the text much darker or the surface much lighter.")
+
+    # Derive the remaining palette so every pairing is AA by construction.
+    muted = _mix(ink, surface, 0.68)
+    if contrast(muted, surface) < 4.5:
+        muted = ink
+    accent_ink = max(["#FFFFFF", "#0B0B0B", surface, ink], key=lambda c: contrast(c, accent))
+    if contrast(accent_ink, accent) < 4.5:
+        raise ComposeError(f"colors.accent {accent} has no AA-legible text color "
+                           f"(best {contrast(accent_ink, accent):.1f}:1); choose a deeper, less-muddy accent.")
+    palette = {"surface": surface, "ink": ink, "muted": muted,
+               "accent": accent, "accentInk": accent_ink,
+               "panel": ink, "panelInk": surface}
+
+    scene_in = raw.get("scene") or {}
+    geom = scene_in.get("geometry")
+    if geom not in GEOMETRIES:
+        raise ComposeError(f"scene.geometry must be one of {GEOMETRIES} (got {geom!r}).")
+    scene_motion = scene_in.get("motion") if scene_in.get("motion") in MOTIONS else "calm"
+    scene_color = scene_in.get("color")
+    if not (isinstance(scene_color, str) and _HEX_RE.match(scene_color)):
+        scene_color = accent
+    scene = {"enabled": bool(scene_in.get("enabled", True)), "geometry": geom,
+             "color": scene_color, "wireframe": bool(scene_in.get("wireframe", False)),
+             "motion": scene_motion}
+
+    return {"brand": brand, "eyebrow": eyebrow, "title": title, "lede": lede, "cta": cta,
+            **({"secondary": secondary} if secondary else {}),
+            "meta": {"label": meta_label, "items": items}, "palette": palette,
+            "display": raw["display"], "layout": raw["layout"], "motion": raw["motion"], "scene": scene}
+
+
+def hero_spec_ts(spec: dict) -> str:
+    body = json.dumps(spec, indent=2, ensure_ascii=False)
+    return ("// GENERATED by LocalForge COMPOSE from a local-model design spec — DO NOT EDIT BY HAND.\n"
+            "// The spec (design decisions + copy) is the LOCAL MODEL's output; the rendered components\n"
+            "// are the Claude-authored foundation (src/foundation). Raw spec: evidence/agent_runs/<ts>.\n"
+            "import type { HeroSpec } from '../foundation/types'\n\n"
+            f"export const heroSpec: HeroSpec = {body}\n")
+
+
+COMPOSE_SYSTEM = (
+    "You are an art director for a local-first engineering brand. You do NOT write code. You return ONE "
+    "JSON design spec that configures a pre-built editorial hero. Make deliberate, distinctive choices: "
+    "a layout, a display type family, a color identity, a 3D geometry, motion, and real, specific copy "
+    "(no lorem, no invented product facts beyond the brief). Keep the title punchy (<= ~8 words) and the "
+    "lede to one or two sentences. The metadata panel: 'meta.label' is a SHORT 1-3 word panel title "
+    "(e.g. 'Specs', 'Runtime', 'Local engine') — put the actual facts ONLY in 'meta.items' as key/value "
+    "rows, and never repeat them in the label. Colors are #RRGGBB: pick a confident surface and a strongly "
+    "contrasting ink (dark text on a light surface, or light text on a dark surface — aim high), plus a "
+    "saturated but deep accent that white or near-black text can sit on legibly."
+)
+
+COMPOSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "brand": {"type": "string"},
+        "eyebrow": {"type": "string"},
+        "title": {"type": "string"},
+        "lede": {"type": "string"},
+        "cta": {"type": "object",
+                "properties": {"label": {"type": "string"}, "href": {"type": "string"}},
+                "required": ["label", "href"]},
+        "secondary": {"type": "object",
+                      "properties": {"label": {"type": "string"}, "href": {"type": "string"}},
+                      "required": ["label", "href"]},
+        "meta": {"type": "object", "properties": {
+            "label": {"type": "string"},
+            "items": {"type": "array", "items": {"type": "object", "properties": {
+                "k": {"type": "string"}, "v": {"type": "string"}}, "required": ["k", "v"]}}},
+            "required": ["label", "items"]},
+        "layout": {"type": "string", "enum": LAYOUTS},
+        "display": {"type": "string", "enum": DISPLAYS},
+        "motion": {"type": "string", "enum": MOTIONS},
+        "colors": {"type": "object", "properties": {
+            "surface": {"type": "string"}, "ink": {"type": "string"}, "accent": {"type": "string"}},
+            "required": ["surface", "ink", "accent"]},
+        "scene": {"type": "object", "properties": {
+            "enabled": {"type": "boolean"}, "geometry": {"type": "string", "enum": GEOMETRIES},
+            "color": {"type": "string"}, "wireframe": {"type": "boolean"},
+            "motion": {"type": "string", "enum": MOTIONS}}, "required": ["geometry"]},
+    },
+    "required": ["brand", "eyebrow", "title", "lede", "cta", "meta", "layout", "display", "motion",
+                 "colors", "scene"],
+}
+
+
+class ComposeAgent(_ModeMixin, LocalForgeAgent):
+    """PRIMARY mode. Model returns a schema-constrained HeroSpec; deterministic code validates it
+    independently (incl. AA contrast), completes the palette, and writes src/generated/heroSpec.ts
+    (type-checked against HeroSpec). One explicit, logged, bounded corrective retry on bad specs."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        self.target = GENERATED_SPEC_PATH
+        self._authorized_target(self.target)  # src/generated/heroSpec.ts is in the write allowlist
+
+    def relevant_files(self, task: str):
+        return []   # a design brief needs no source context; keep the prompt small
+
+    def _request_ops(self, task: str, skills_text: str, ctx: str, tag: str):
+        base = (f"BRAND / DESIGN BRIEF:\n{task.strip()}\n\n"
+                f"Allowed layouts: {LAYOUTS}\nAllowed display families: {DISPLAYS}\n"
+                f"Allowed motion: {MOTIONS}\nAllowed 3D geometry: {GEOMETRIES}\n"
+                "Return the design spec now.")
+        feedback = ""
+        last_exc = None
+        for i in range(2):   # initial + one explicit bounded corrective retry
+            prompt = base + feedback
+            in_tok = approx_tokens(COMPOSE_SYSTEM + prompt)
+            cap = min(self.cfg.limits.max_output_tokens, self.cfg.num_ctx - in_tok - 96)
+            sub = tag if i == 0 else f"{tag}_fixspec"
+            self._say(f"[compose] {sub}: {self.target} | cap={cap} tok | schema-constrained"
+                      + (" | corrective retry (bounded x1)" if i else " | no recovery"))
+            r = self.client.generate(prompt, system=COMPOSE_SYSTEM, num_ctx=self.cfg.num_ctx,
+                                     num_predict=cap, fmt=COMPOSE_SCHEMA, think=False, tag=sub)
+            meta = dict(r["timing"]); meta["mode"] = "compose"; meta["input_tokens_est"] = in_tok
+            if r["error"]:
+                raise RuntimeError(f"Local inference failed: {r['error']}")
+            if meta.get("truncated"):
+                raise RuntimeError("COMPOSE spec truncated; rejected without retry.")
+            raw = json.loads(r["text"])        # schema-constrained decoding guarantees valid JSON
+            try:
+                spec = validate_and_complete_spec(raw)
+            except ComposeError as e:
+                last_exc = e
+                if i == 0:
+                    feedback = ("\n\nYOUR PREVIOUS SPEC WAS REJECTED: " + str(e) +
+                                " Return a corrected spec that fixes exactly this.")
+                    self._say(f"[compose] corrective retry queued: {e}")
+                    continue
+                raise
+            meta["spec"] = spec
+            content = hero_spec_ts(spec)
+            ops = validate_fileops(
+                {"summary": f"COMPOSE {spec['brand']} hero", "operations": [
+                    {"op": "write", "path": self.target, "content": content}]},
+                self.cfg.limits)
+            return ops, meta
+        raise last_exc  # pragma: no cover

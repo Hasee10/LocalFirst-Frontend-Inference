@@ -1,0 +1,113 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_221210",
+  "num_ctx": 4096,
+  "max_output_tokens": 650,
+  "started_at": "2026-12-12T17:12:10.454687+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/generated/heroSpec.ts"
+      ],
+      "meta": {
+        "wall_s": 69.566,
+        "load_ms": 13,
+        "prompt_tokens": 665,
+        "gen_tokens": 301,
+        "num_predict": 650,
+        "done_reason": "stop",
+        "truncated": false,
+        "total_ms": 69546,
+        "mode": "compose",
+        "input_tokens_est": 637,
+        "spec": {
+          "brand": "NOCTURNE",
+          "eyebrow": "Local-first signal observatory",
+          "title": "Listen to the machine",
+          "lede": "An on-device observability console that watches your ML signals without ever sending them home.",
+          "cta": {
+            "label": "Open the console",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          },
+          "meta": {
+            "label": "Runtime",
+            "items": [
+              {
+                "k": "Latency",
+                "v": "Sub-second"
+              },
+              {
+                "k": "Telemetry",
+                "v": "None"
+              },
+              {
+                "k": "Signals",
+                "v": "Local only"
+              }
+            ]
+          },
+          "palette": {
+            "surface": "#050507",
+            "ink": "#E8E6E3",
+            "muted": "#9F9E9D",
+            "accent": "#00F0FF",
+            "accentInk": "#050507",
+            "panel": "#E8E6E3",
+            "panelInk": "#050507"
+          },
+          "display": "serif",
+          "layout": "editorial-centered",
+          "motion": "lively",
+          "scene": {
+            "enabled": true,
+            "geometry": "torusKnot",
+            "color": "#00F0FF",
+            "wireframe": false,
+            "motion": "lively"
+          }
+        }
+      },
+      "cli": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nvite v5.4.10 building for production...\ntransforming...\n\u00e2\u0153\u201c 59 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.47 kB \u00e2\u201d\u201a gzip:   0.30 kB\ndist/assets/index-C3o2mV4o.css    8.11 kB \u00e2\u201d\u201a gzip:   2.46 kB\ndist/assets/index-B2woh4al.js   965.98 kB \u00e2\u201d\u201a gzip: 267.68 kB\n\u00e2\u0153\u201c built in 4.44s\n\n\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+        }
+      ],
+      "browser": [],
+      "browser_ok": true
+    }
+  ],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_221210\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "premium-frontend-design",
+    "typography-composition",
+    "design-intelligence"
+  ],
+  "result": "PASS",
+  "token_summary": {
+    "total_prompt_tokens": 665,
+    "total_gen_tokens": 301,
+    "inference_calls": 1,
+    "attempts": 1
+  },
+  "elapsed_s": 92.9,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['premium-frontend-design', 'typography-composition', 'design-intelligence']",
+    "[compose] initial: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | no recovery",
+    "[apply:initial] wrote 1 file(s): src/generated/heroSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ]
+}

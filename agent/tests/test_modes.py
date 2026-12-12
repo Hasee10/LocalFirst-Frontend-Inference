@@ -215,5 +215,78 @@ class TestTargetAuthorization(_CreateFixture):
             modes.CreateAgent(self.cfg, target="src/notes.md")
 
 
+def _good_raw():
+    return {
+        "brand": "ACME", "eyebrow": "Local inference", "title": "Build locally",
+        "lede": "A disciplined local engine.",
+        "cta": {"label": "Start", "href": "https://example.com"},
+        "secondary": {"label": "Docs", "href": "https://example.com/docs"},
+        "meta": {"label": "Engine", "items": [{"k": "Model", "v": "Qwen 3.5 4B"},
+                                              {"k": "Compute", "v": "CPU only"}]},
+        "layout": "split-right", "display": "grotesk", "motion": "calm",
+        "colors": {"surface": "#F3F1EB", "ink": "#141210", "accent": "#9A3412"},
+        "scene": {"enabled": True, "geometry": "octahedron", "color": "#C2692E", "motion": "calm"},
+    }
+
+
+class TestContrast(unittest.TestCase):
+    def test_black_white(self):
+        self.assertAlmostEqual(modes.contrast("#000000", "#FFFFFF"), 21.0, places=1)
+
+    def test_ivory_ink_is_aa(self):
+        self.assertGreaterEqual(modes.contrast("#141210", "#F3F1EB"), 4.5)
+
+
+class TestValidateSpec(unittest.TestCase):
+    def test_completes_palette_aa(self):
+        spec = modes.validate_and_complete_spec(_good_raw())
+        p = spec["palette"]
+        self.assertEqual(set(p), {"surface", "ink", "muted", "accent", "accentInk", "panel", "panelInk"})
+        self.assertGreaterEqual(modes.contrast(p["ink"], p["surface"]), 4.5)
+        self.assertGreaterEqual(modes.contrast(p["muted"], p["surface"]), 4.5)
+        self.assertGreaterEqual(modes.contrast(p["accentInk"], p["accent"]), 4.5)
+        self.assertGreaterEqual(modes.contrast(p["panelInk"], p["panel"]), 4.5)
+        self.assertEqual(spec["layout"], "split-right")
+        self.assertEqual(spec["scene"]["geometry"], "octahedron")
+
+    def test_low_ink_surface_contrast_rejected(self):
+        raw = _good_raw(); raw["colors"]["ink"] = "#CCCCCC"   # light grey on ivory -> fails AA
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_bad_layout_rejected(self):
+        raw = _good_raw(); raw["layout"] = "diagonal"
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_bad_hex_rejected(self):
+        raw = _good_raw(); raw["colors"]["surface"] = "ivory"
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_javascript_href_rejected(self):
+        raw = _good_raw(); raw["cta"]["href"] = "javascript:alert(1)"
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_meta_items_count_enforced(self):
+        raw = _good_raw(); raw["meta"]["items"] = [{"k": "a", "v": "b"}] * 9
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_bad_geometry_rejected(self):
+        raw = _good_raw(); raw["scene"]["geometry"] = "dodecahedron"
+        with self.assertRaises(modes.ComposeError):
+            modes.validate_and_complete_spec(raw)
+
+    def test_ts_serialization_roundtrips(self):
+        spec = modes.validate_and_complete_spec(_good_raw())
+        ts = modes.hero_spec_ts(spec)
+        self.assertIn("export const heroSpec: HeroSpec =", ts)
+        import json as _j
+        body = ts.split("=", 1)[1].strip().rstrip("\n")
+        self.assertEqual(_j.loads(body)["brand"], "ACME")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

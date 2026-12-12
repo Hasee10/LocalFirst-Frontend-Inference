@@ -1,0 +1,117 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_220413",
+  "num_ctx": 4096,
+  "max_output_tokens": 650,
+  "started_at": "2026-12-12T17:04:13.078423+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/generated/heroSpec.ts"
+      ],
+      "meta": {
+        "wall_s": 80.137,
+        "load_ms": 4626,
+        "prompt_tokens": 546,
+        "gen_tokens": 342,
+        "num_predict": 650,
+        "done_reason": "stop",
+        "truncated": false,
+        "total_ms": 80127,
+        "mode": "compose",
+        "input_tokens_est": 503,
+        "spec": {
+          "brand": "LOCALFIRST",
+          "eyebrow": "Run your own AI. Zero inference cost.",
+          "title": "Local-first engineering engine.",
+          "lede": "Deploy Qwen 3.5 locally on your machine with zero paid API costs.",
+          "cta": {
+            "label": "Read the handover",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          },
+          "meta": {
+            "label": "Specs",
+            "items": [
+              {
+                "k": "Model",
+                "v": "Qwen 3.5 4B"
+              },
+              {
+                "k": "Context",
+                "v": "4096 tokens"
+              },
+              {
+                "k": "Endpoint",
+                "v": "127.0.0.1:11435"
+              },
+              {
+                "k": "Compute",
+                "v": "CPU only"
+              }
+            ]
+          },
+          "palette": {
+            "surface": "#F5F3E8",
+            "ink": "#0A0A0A",
+            "muted": "#555551",
+            "accent": "#B87333",
+            "accentInk": "#0A0A0A",
+            "panel": "#0A0A0A",
+            "panelInk": "#F5F3E8"
+          },
+          "display": "grotesk",
+          "layout": "split-right",
+          "motion": "calm",
+          "scene": {
+            "enabled": true,
+            "geometry": "box",
+            "color": "#B87333",
+            "wireframe": false,
+            "motion": "calm"
+          }
+        }
+      },
+      "cli": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nvite v5.4.10 building for production...\ntransforming...\n\u00e2\u0153\u201c 59 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.47 kB \u00e2\u201d\u201a gzip:   0.30 kB\ndist/assets/index-C3o2mV4o.css    8.11 kB \u00e2\u201d\u201a gzip:   2.46 kB\ndist/assets/index-Dz0gYVMM.js   965.99 kB \u00e2\u201d\u201a gzip: 267.70 kB\n\u00e2\u0153\u201c built in 4.49s\n\n\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+        }
+      ],
+      "browser": [],
+      "browser_ok": true
+    }
+  ],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_220413\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "design-intelligence",
+    "premium-frontend-design",
+    "creative-direction"
+  ],
+  "result": "PASS",
+  "token_summary": {
+    "total_prompt_tokens": 546,
+    "total_gen_tokens": 342,
+    "inference_calls": 1,
+    "attempts": 1
+  },
+  "elapsed_s": 104.8,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['design-intelligence', 'premium-frontend-design', 'creative-direction']",
+    "[compose] initial: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | no recovery",
+    "[apply:initial] wrote 1 file(s): src/generated/heroSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ]
+}

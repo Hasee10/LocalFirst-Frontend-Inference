@@ -92,6 +92,17 @@ def cmd_patch(args, root: Path) -> int:
     return 0 if report.get("result") == "PASS" else 1
 
 
+def cmd_compose(args, root: Path) -> int:
+    from localforge.modes import ComposeAgent
+    workspace = root / "frontend"
+    brief = _task_file(root, workspace, args.brief)
+    cfg = build_cfg(root, brief, max_output_tokens=args.max_output_tokens,
+                    max_repairs=args.max_repairs, browser=not args.no_browser)
+    ensure_runtime(cfg.base_url)
+    report = ComposeAgent(cfg).run()
+    return 0 if report.get("result") == "PASS" else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="forge", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -114,12 +125,20 @@ def main() -> int:
     p.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
     p.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
+    m = sub.add_parser("compose", help="primary: local model emits a design spec; foundation assembles it")
+    m.add_argument("--brief", required=True, help="brand/design brief Markdown file inside frontend/")
+    m.add_argument("--max-output-tokens", type=int, default=650)
+    m.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    m.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+
     args = ap.parse_args()
     root = _project_root_guard()
     if args.mode == "create":
         return cmd_create(args, root)
     if args.mode == "patch":
         return cmd_patch(args, root)
+    if args.mode == "compose":
+        return cmd_compose(args, root)
     ap.error(f"unknown mode {args.mode!r}")
     return 2
 

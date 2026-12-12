@@ -1,0 +1,83 @@
+### src/generated/heroSpec.ts (1369 bytes)
+--- a/src/generated/heroSpec.ts
++++ b/src/generated/heroSpec.ts
+@@ -4,52 +4,48 @@
+ import type { HeroSpec } from '../foundation/types'
+ 
+ export const heroSpec: HeroSpec = {
+-  "brand": "LOCALFIRST",
+-  "eyebrow": "Run your own AI. Zero inference cost.",
+-  "title": "Local-first engineering engine.",
+-  "lede": "Deploy Qwen 3.5 locally on your machine with zero paid API costs.",
++  "brand": "NOCTURNE",
++  "eyebrow": "Local-first signal observatory",
++  "title": "Listen to the machine",
++  "lede": "An on-device observability console that watches your ML signals without ever sending them home.",
+   "cta": {
+-    "label": "Read the handover",
++    "label": "Open the console",
+     "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+   },
+   "meta": {
+-    "label": "Specs",
++    "label": "Runtime",
+     "items": [
+       {
+-        "k": "Model",
+-        "v": "Qwen 3.5 4B"
++        "k": "Latency",
++        "v": "Sub-second"
+       },
+       {
+-        "k": "Context",
+-        "v": "4096 tokens"
++        "k": "Telemetry",
++        "v": "None"
+       },
+       {
+-        "k": "Endpoint",
+-        "v": "127.0.0.1:11435"
+-      },
+-      {
+-        "k": "Compute",
+-        "v": "CPU only"
++        "k": "Signals",
++        "v": "Local only"
+       }
+     ]
+   },
+   "palette": {
+-    "surface": "#F5F3E8",
+-    "ink": "#0A0A0A",
+-    "muted": "#555551",
+-    "accent": "#B87333",
+-    "accentInk": "#0A0A0A",
+-    "panel": "#0A0A0A",
+-    "panelInk": "#F5F3E8"
++    "surface": "#050507",
++    "ink": "#E8E6E3",
++    "muted": "#9F9E9D",
++    "accent": "#00F0FF",
++    "accentInk": "#050507",
++    "panel": "#E8E6E3",
++    "panelInk": "#050507"
+   },
+-  "display": "grotesk",
+-  "layout": "split-right",
+-  "motion": "calm",
++  "display": "serif",
++  "layout": "editorial-centered",
++  "motion": "lively",
+   "scene": {
+     "enabled": true,
+-    "geometry": "box",
+-    "color": "#B87333",
++    "geometry": "torusKnot",
++    "color": "#00F0FF",
+     "wireframe": false,
+-    "motion": "calm"
++    "motion": "lively"
+   }
+ }
+
+

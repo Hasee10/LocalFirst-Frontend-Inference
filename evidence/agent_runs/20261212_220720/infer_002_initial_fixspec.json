@@ -1,0 +1,198 @@
+{
+  "index": 2,
+  "tag": "initial_fixspec",
+  "at": "2026-12-12T17:10:07.262466+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\n# COMPOSE brief (Demo D \u2014 generalization): NOCTURNE \u2014 local signal observatory\n\nBrand: **NOCTURNE** \u2014 a local-first observability console for machine-learning signals. It runs\non-device and never phones home. The mood is the OPPOSITE of a warm ivory marketing page.\n\nVisual direction (make this identity clearly distinct):\n- A dark, near-black surface with luminous, high-contrast light text.\n- A single luminous accent (for example a cool cyan, electric teal, or signal green) \u2014 NOT copper,\n  NOT orange, NOT ivory.\n- A technical, instrument-panel feel. Prefer a monospaced OR serif display family (not a plain sans).\n- Prefer a centered editorial composition, or the mirrored split \u2014 something other than text-left.\n- Use an intricate 3D geometry (for example a torus knot or icosahedron) with livelier motion.\n\nPrimary CTA: label `Open the console`, href `https://github.com/Hasee10/LocalFirst-Frontend-Inference`\nSecondary (optional): `Read the docs`, href `https://github.com/Hasee10/LocalFirst-Frontend-Inference#readme`\n\nTechnical metadata panel \u2014 use these facts EXACTLY, invent nothing else:\n- Runtime: On-device\n- Latency: Sub-second\n- Telemetry: None\n- Signals: Local only\n\nWrite crisp, technical copy with a nocturnal, scientific tone. Keep near-white text on the dark\nsurface for strong contrast. Choose the exact colors, display family, layout, 3D geometry and motion.\n\nAllowed layouts: ['split-right', 'split-left', 'editorial-centered']\nAllowed display families: ['grotesk', 'serif', 'mono']\nAllowed motion: ['none', 'calm', 'lively']\nAllowed 3D geometry: ['icosahedron', 'torusKnot', 'octahedron', 'sphere', 'box']\nReturn the design spec now.\n\nYOUR PREVIOUS SPEC WAS REJECTED: meta.label is too long (80 > 40 chars). Return a corrected spec that fixes exactly this.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 650
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director for a local-first engineering brand. You do NOT write code. You return ONE JSON design spec that configures a pre-built editorial hero. Make deliberate, distinctive choices: a layout, a display type family, a color identity, a 3D geometry, motion, and real, specific copy (no lorem, no invented product facts beyond the brief). Keep the title punchy (<= ~8 words) and the lede to one or two sentences. Colors are #RRGGBB: pick a confident surface and a strongly contrasting ink (dark text on a light surface, or light text on a dark surface \u2014 aim for a high contrast), plus a saturated but deep accent that white or near-black text can sit on legibly.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lede": {
+          "type": "string"
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ]
+        },
+        "secondary": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ]
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "k": {
+                    "type": "string"
+                  },
+                  "v": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "k",
+                  "v"
+                ]
+              }
+            }
+          },
+          "required": [
+            "label",
+            "items"
+          ]
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "split-right",
+            "split-left",
+            "editorial-centered"
+          ]
+        },
+        "display": {
+          "type": "string",
+          "enum": [
+            "grotesk",
+            "serif",
+            "mono"
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "none",
+            "calm",
+            "lively"
+          ]
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent"
+          ]
+        },
+        "scene": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "geometry": {
+              "type": "string",
+              "enum": [
+                "icosahedron",
+                "torusKnot",
+                "octahedron",
+                "sphere",
+                "box"
+              ]
+            },
+            "color": {
+              "type": "string"
+            },
+            "wireframe": {
+              "type": "boolean"
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "none",
+                "calm",
+                "lively"
+              ]
+            }
+          },
+          "required": [
+            "geometry"
+          ]
+        }
+      },
+      "required": [
+        "brand",
+        "eyebrow",
+        "title",
+        "lede",
+        "cta",
+        "meta",
+        "layout",
+        "display",
+        "motion",
+        "colors",
+        "scene"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"NOCTURNE\",\n  \"eyebrow\": \"Local-first observability for ML signals.\",\n  \"title\": \"Nocturne: Local ML Signals.\",\n  \"lede\": \"Runs on-device. Sends no telemetry.\",\n  \"cta\": {\n    \"label\": \"Open the console\",\n    \"href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\"\n  },\n  \"meta\": {\n    \"label\": \"Runtime: On-device | Latency: Sub-second | Telemetry: None | Signals: Local only\",\n    \"items\": [\n      {\"k\": \"Runtime\", \"v\": \"On-device\"},\n      {\"k\": \"Latency\", \"v\": \"Sub-second\"},\n      {\"k\": \"Telemetry\", \"v\": \"None\"},\n      {\"k\": \"Signals\", \"v\": \"Local only\"}\n    ]\n  },\n  \"layout\": \"editorial-centered\",\n  \"display\": \"mono\",\n  \"motion\": \"lively\",\n  \"colors\": {\n    \"surface\": \"#050507\",\n    \"ink\": \"#E8E6E3\",\n    \"accent\": \"#00F0FF\"\n  },\n  \"scene\": {\n    \"geometry\": \"torusKnot\",\n    \"color\": \"#00F0FF\",\n    \"motion\": \"lively\"\n  }\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 75.437,
+    "load_ms": 8,
+    "prompt_tokens": 643,
+    "gen_tokens": 326,
+    "num_predict": 650,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 75424
+  }
+}
