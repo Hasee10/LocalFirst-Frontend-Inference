@@ -304,9 +304,12 @@ class LocalForgeAgent:
             task = self.read_task()
             skills_root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "skills")
             all_skills = skillmod.load_all(skills_root)
-            chosen = skillmod.select(all_skills, task, max_skills=3)
-            self._say(f"[skills] selected: {[s.name for s in chosen] or '(none)'}")
-            skills_text = skillmod.render(chosen, budget_chars=self.cfg.limits.skills_budget_chars)
+            chosen = skillmod.select(all_skills, task, max_skills=3) if self.cfg.use_skills else []
+            self._say(f"[skills] use_skills={self.cfg.use_skills} selected: {[s.name for s in chosen] or '(none)'}")
+            skills_text = (skillmod.render(chosen, budget_chars=self.cfg.limits.skills_budget_chars)
+                           if chosen else "(no specialized skills provided; use general knowledge)")
+            report["use_skills"] = self.cfg.use_skills
+            report["skills_selected"] = [s.name for s in chosen]
 
             def build_ctx():
                 return self.context_blob(self.src_files(), budget=self.cfg.limits.context_budget_chars)

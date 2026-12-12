@@ -1,0 +1,56 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-12T12:03:49.870Z",
+  "gates": {
+    "keyboard_focus": {
+      "ok": true,
+      "detail": {
+        "tag": "BUTTON",
+        "isBody": false
+      }
+    },
+    "axe_serious_critical": {
+      "ok": false,
+      "detail": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10
+        }
+      ]
+    },
+    "reduced_motion": {
+      "ok": true,
+      "detail": {
+        "new_errors": 0
+      }
+    },
+    "webgl_fallback": {
+      "ok": true,
+      "detail": {
+        "note": "webgl disabled; page still renders content"
+      }
+    },
+    "runtime_errors": {
+      "ok": true,
+      "detail": []
+    },
+    "horizontal_overflow": {
+      "ok": false,
+      "detail": {
+        "375": false,
+        "768": false,
+        "1440": false
+      }
+    },
+    "responsive_screenshots": {
+      "ok": true,
+      "detail": {
+        "375": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_165712\\browser_verify_initial\\screenshot_375.png",
+        "768": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_165712\\browser_verify_initial\\screenshot_768.png",
+        "1440": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_165712\\browser_verify_initial\\screenshot_1440.png"
+      }
+    }
+  },
+  "pass": false
+}

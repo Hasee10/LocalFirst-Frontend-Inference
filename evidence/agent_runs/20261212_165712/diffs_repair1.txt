@@ -1,0 +1,100 @@
+### src/Tags.tsx (1428 bytes)
+--- a/src/Tags.tsx
++++ b/src/Tags.tsx
+@@ -1,4 +1,12 @@
+ import React from 'react'
++
++const colors = {
++  bg: '#0f172a',
++  text: '#f8fafc',
++  buttonBg: '#3b82f6',
++  buttonHover: '#2563eb',
++  focusRing: '#93c5fd',
++}
+ 
+ const categories = [
+   'Web Development',
+@@ -9,44 +17,50 @@
+   'Security',
+   'Mobile Apps',
+   'DevOps',
+-  'AI Research',
++  'AI & Automation',
+   'Blockchain',
+-  'UX/UI',
+-  'Full Stack',
+   'Cybersecurity',
+-  'IoT Systems',
++  'UX Research',
++  'Frontend Frameworks',
++  'Backend Systems',
+ ]
+ 
+ export default function Tags() {
+   return (
+-    <nav aria-label="Category filters" style={{
+-      display: 'flex',
+-      flexWrap: 'nowrap',
+-      gap: '8px',
+-      padding: '16px',
+-      justifyContent: 'center',
+-      maxWidth: '100%',
+-    }}>
+-      {categories.map((label) => (
+-        <button
+-          key={label}
+-          type="button"
+-          style={{
+-            fontSize: '1rem',
+-            fontWeight: '500',
+-            padding: '8px 16px',
+-            border: 'none',
+-            borderRadius: '6px',
+-            backgroundColor: '#3b82f6',
+-            color: '#ffffff',
+-            cursor: 'pointer',
+-            outline: '2px solid #1d4ed8',
+-            outlineOffset: '2px',
+-          }}
+-        >
+-          {label}
+-        </button>
+-      ))}
++    <nav aria-label="Category tags">
++      <ul
++        style={{
++          display: 'flex',
++          flexWrap: 'wrap',
++          gap: '8px',
++          padding: '16px',
++          maxWidth: '100%',
++          margin: '0 auto',
++          listStyle: 'none',
++        }}
++      >
++        {categories.map((cat, idx) => (
++          <li key={idx}>
++            <button
++              type="button"
++              style={{
++                backgroundColor: colors.buttonBg,
++                color: colors.text,
++                border: 'none',
++                borderRadius: '6px',
++                padding: '8px 12px',
++                fontSize: '0.9rem',
++                fontWeight: '500',
++                cursor: 'pointer',
++                outline: `2px solid ${colors.focusRing}`,
++                outlineOffset: '2px',
++              }}
++            >
++              {cat}
++            </button>
++          </li>
++        ))}
++      </ul>
+     </nav>
+   )
+ }
+

@@ -27,6 +27,8 @@ def main():
     ap.add_argument("--max-repairs", type=int, default=3)
     ap.add_argument("--max-output-tokens", type=int, default=1600,
                     help="num_predict output budget (keep prompt + this under --ctx).")
+    ap.add_argument("--no-skills", action="store_true",
+                    help="Disable specialized design skills (M10.7 A/B baseline).")
     args = ap.parse_args()
 
     cmds = [shlex.split(c, posix=False) for c in args.validate]
@@ -35,6 +37,7 @@ def main():
         workspace=args.workspace,
         task_file=args.task,
         num_ctx=args.ctx,
+        use_skills=not args.no_skills,
         limits=Limits(max_repair_attempts=args.max_repairs, max_output_tokens=args.max_output_tokens),
         validation_commands=cmds,
         browser_verify_command=bverify,

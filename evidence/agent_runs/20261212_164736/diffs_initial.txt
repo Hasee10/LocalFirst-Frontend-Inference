@@ -1,0 +1,60 @@
+### src/Cta.tsx (1333 bytes)
+--- a/src/Cta.tsx
++++ b/src/Cta.tsx
+@@ -1,4 +1,52 @@
+-// Isolated M10.3 browser-feedback fixture. The LocalForge agent overwrites this file.
+ export default function Cta() {
+-  return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><h1>CTA</h1></main>
+-}
++  return (
++    <main
++      style={{
++        minHeight: '100vh',
++        display: 'grid',
++        placeItems: 'center',
++        padding: 'clamp(16px, 4vw, 32px)',
++        maxWidth: 'clamp(600px, 90%, 800px)',
++        margin: '0 auto',
++      }}
++    >
++      <h1
++        style={{
++          fontSize: 'clamp(2rem, 5vw, 4rem)',
++          fontWeight: '700',
++          margin: '0 0 clamp(1rem, 2vw, 2rem)',
++          color: '#0f172a',
++        }}
++      >
++        Get Started Today
++      </h1>
++      <p
++        style={{
++          fontSize: 'clamp(1rem, 1.5vw, 1.25rem)',
++          margin: '0 0 clamp(1rem, 2vw, 1.5rem)',
++          color: '#475569',
++        }}
++      >
++        Create experiences that matter with responsive design and clean code.
++      </p>
++      <button
++        type="button"
++        style={{
++          marginTop: 'clamp(1rem, 2vw, 2rem)',
++          padding: 'clamp(0.75rem, 1.5vw, 1rem) clamp(1.5rem, 3vw, 2rem)',
++          fontSize: 'clamp(1rem, 1.5vw, 1.25rem)',
++          fontWeight: '600',
++          border: 'none',
++          borderRadius: '9999px',
++          cursor: 'pointer',
++          backgroundColor: '#2563eb',
++          color: '#ffffff',
++          outline: '2px solid #1d4ed8',
++          outlineOffset: '2px',
++        }}
++      >
++        Get started
++      </button>
++    </main>
++  )
++}
+

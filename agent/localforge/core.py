@@ -52,6 +52,7 @@ class AgentConfig:
     base_url: str = os.environ.get("LF_BASEURL", "http://127.0.0.1:11435")
     model: str = os.environ.get("LF_MODEL", "qwen3.5:4b-q4_K_M")
     num_ctx: int = 4096
+    use_skills: bool = True            # M10.7 A/B: disable to measure skill value
     limits: Limits = field(default_factory=Limits)
     # Allowlisted validation commands (argv lists). Run by harness with cwd=workspace.
     validation_commands: list[list[str]] = field(default_factory=list)

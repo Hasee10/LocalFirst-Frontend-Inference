@@ -1,0 +1,79 @@
+### src/Tags.tsx (1275 bytes)
+--- a/src/Tags.tsx
++++ b/src/Tags.tsx
+@@ -1,14 +1,6 @@
+ import React from 'react'
+ 
+-const colors = {
+-  bg: '#0f172a',
+-  text: '#f8fafc',
+-  buttonBg: '#3b82f6',
+-  buttonHover: '#2563eb',
+-  focusRing: '#93c5fd',
+-}
+-
+-const categories = [
++const TAGS = [
+   'Web Development',
+   'Machine Learning',
+   'Cloud Infrastructure',
+@@ -19,44 +11,35 @@
+   'DevOps',
+   'AI & Automation',
+   'Blockchain',
++  'IoT',
+   'Cybersecurity',
+   'UX Research',
+   'Frontend Frameworks',
+-  'Backend Systems',
+ ]
+ 
+ export default function Tags() {
+   return (
+     <nav aria-label="Category tags">
+-      <ul
+-        style={{
+-          display: 'flex',
+-          flexWrap: 'wrap',
+-          gap: '8px',
+-          padding: '16px',
+-          maxWidth: '100%',
+-          margin: '0 auto',
+-          listStyle: 'none',
+-        }}
+-      >
+-        {categories.map((cat, idx) => (
+-          <li key={idx}>
++      <ul style={{ display: 'flex', flexWrap: 'nowrap', listStyle: 'none', padding: 0, margin: 0 }}>
++        {TAGS.map((tag) => (
++          <li key={tag} style={{ marginRight: 'clamp(8px, 1.5vw, 16px)' }}>
+             <button
+               type="button"
+               style={{
+-                backgroundColor: colors.buttonBg,
+-                color: colors.text,
++                padding: 'clamp(0.75rem, 1.25rem, 1rem) clamp(1rem, 1.5rem, 1.5rem)',
++                fontSize: 'clamp(0.875rem, 1rem, 1rem)',
++                fontWeight: '600',
++                lineHeight: '1.25',
+                 border: 'none',
+-                borderRadius: '6px',
+-                padding: '8px 12px',
+-                fontSize: '0.9rem',
+-                fontWeight: '500',
++                borderRadius: '999px',
+                 cursor: 'pointer',
+-                outline: `2px solid ${colors.focusRing}`,
++                backgroundColor: '#0f172a',
++                color: '#ffffff',
++                outline: '2px solid #3b82f6',
+                 outlineOffset: '2px',
+               }}
+             >
+-              {cat}
++              {tag}
+             </button>
+           </li>
+         ))}
+
+

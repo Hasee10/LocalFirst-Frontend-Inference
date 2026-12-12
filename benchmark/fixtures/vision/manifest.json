@@ -1,0 +1,62 @@
+﻿{
+    "text_overflow.png":  {
+                              "keywords":  [
+                                               "overflow",
+                                               "cut off",
+                                               "clipped",
+                                               "truncat",
+                                               "beyond",
+                                               "too long",
+                                               "spill"
+                                           ],
+                              "defect":  "text overflow past its container"
+                          },
+    "poor_contrast.png":  {
+                              "keywords":  [
+                                               "contrast",
+                                               "hard to read",
+                                               "low contrast",
+                                               "legib",
+                                               "faint",
+                                               "washed"
+                                           ],
+                              "defect":  "poor contrast (light gray text on white)"
+                          },
+    "good_control.png":  {
+                             "keywords":  [
+
+                                          ],
+                             "defect":  "NONE (clean control)"
+                         },
+    "weak_hierarchy.png":  {
+                               "keywords":  [
+                                                "hierarchy",
+                                                "emphasis",
+                                                "same size",
+                                                "stand out",
+                                                "distinction",
+                                                "no heading"
+                                            ],
+                               "defect":  "weak visual hierarchy (title = body)"
+                           },
+    "misaligned.png":  {
+                           "keywords":  [
+                                            "align",
+                                            "misalign",
+                                            "uneven",
+                                            "not aligned",
+                                            "inconsistent position"
+                                        ],
+                           "defect":  "horizontal misalignment of items"
+                       },
+    "inconsistent_spacing.png":  {
+                                     "keywords":  [
+                                                      "spacing",
+                                                      "uneven",
+                                                      "inconsistent",
+                                                      "gaps",
+                                                      "rhythm"
+                                                  ],
+                                     "defect":  "inconsistent vertical spacing"
+                                 }
+}

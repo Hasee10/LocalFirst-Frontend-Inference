@@ -1,0 +1,76 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_164736",
+  "num_ctx": 4096,
+  "max_output_tokens": 1600,
+  "started_at": "2026-12-12T11:47:36.773640+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/Cta.tsx"
+      ],
+      "meta": {
+        "wall_s": 390.2,
+        "load_ms": 22307,
+        "prompt_tokens": 1941,
+        "gen_tokens": 543,
+        "num_predict": 1600,
+        "truncated": false,
+        "total_ms": 390132,
+        "input_tokens_est": 1655,
+        "input_budget": 2200
+      },
+      "cli": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit"
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nvite v5.4.10 building for production...\ntransforming...\n\u00e2\u0153\u201c 32 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.47 kB \u00e2\u201d\u201a gzip:  0.30 kB\ndist/assets/index-BNHcqawX.css    5.14 kB \u00e2\u201d\u201a gzip:  1.54 kB\ndist/assets/index-Coe4Lm53.js   143.50 kB \u00e2\u201d\u201a gzip: 46.20 kB\n\u00e2\u0153\u201c built in 10.52s"
+        }
+      ],
+      "browser": [],
+      "browser_ok": true
+    }
+  ],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_164736\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "responsive-layouts",
+    "accessibility",
+    "premium-frontend-design"
+  ],
+  "result": "PASS",
+  "token_summary": {
+    "total_prompt_tokens": 1941,
+    "total_gen_tokens": 543,
+    "model_calls": 1
+  },
+  "elapsed_s": 486.3,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['responsive-layouts', 'accessibility', 'premium-frontend-design']",
+    "[apply:initial] wrote 1 file(s): src/Cta.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] OK",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1",
+    "[browser-verify:initial] PASS"
+  ]
+}
