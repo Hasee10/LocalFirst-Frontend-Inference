@@ -1,0 +1,33 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_214956",
+  "num_ctx": 4096,
+  "max_output_tokens": 500,
+  "started_at": "2026-12-12T16:49:56.161213+00:00",
+  "attempts": [],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_214956\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "accessibility",
+    "responsive-layouts",
+    "typography-composition"
+  ],
+  "result": "ERROR",
+  "error": "PatchError: edit[2] 'find' is not present in the file (verbatim match required).",
+  "rolled_back": true,
+  "token_summary": {
+    "total_prompt_tokens": 770,
+    "total_gen_tokens": 133,
+    "inference_calls": 1,
+    "attempts": 0
+  },
+  "elapsed_s": 52.0,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['accessibility', 'responsive-layouts', 'typography-composition']",
+    "[patch] initial: src/EngineStatus.tsx | cap=500 tok | schema-constrained | no recovery",
+    "[error] PatchError: edit[2] 'find' is not present in the file (verbatim match required).",
+    "[error] workspace restored from pre-task snapshot."
+  ]
+}

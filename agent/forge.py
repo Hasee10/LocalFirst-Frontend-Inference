@@ -78,6 +78,20 @@ def cmd_create(args, root: Path) -> int:
     return 0 if report.get("result") == "PASS" else 1
 
 
+def cmd_patch(args, root: Path) -> int:
+    from localforge.modes import PatchAgent
+    workspace = root / "frontend"
+    task_file = _task_file(root, workspace, args.task)
+    target = args.target.replace("\\", "/")
+    if not re.fullmatch(r"src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:tsx|ts|jsx|js|css)", target):
+        raise SystemExit("[forge] --target must be one explicit frontend src/ source path")
+    cfg = build_cfg(root, task_file, max_output_tokens=args.max_output_tokens,
+                    max_repairs=args.max_repairs, browser=not args.no_browser)
+    ensure_runtime(cfg.base_url)
+    report = PatchAgent(cfg, target=target, allow_svg=args.allow_svg).run()
+    return 0 if report.get("result") == "PASS" else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="forge", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -92,10 +106,20 @@ def main() -> int:
     c.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
     c.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
+    p = sub.add_parser("patch", help="secondary: targeted exact-match edits to an existing file")
+    p.add_argument("--task", required=True, help="change-request Markdown file inside frontend/")
+    p.add_argument("--target", required=True, help="existing file to edit, e.g. src/EngineStatus.tsx")
+    p.add_argument("--allow-svg", action="store_true", help="permit SVG in the edited result")
+    p.add_argument("--max-output-tokens", type=int, default=500)
+    p.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    p.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+
     args = ap.parse_args()
     root = _project_root_guard()
     if args.mode == "create":
         return cmd_create(args, root)
+    if args.mode == "patch":
+        return cmd_patch(args, root)
     ap.error(f"unknown mode {args.mode!r}")
     return 2
 

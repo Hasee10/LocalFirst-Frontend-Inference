@@ -112,6 +112,90 @@ class TestCreateAgent(_CreateFixture):
         self.assertIn("<path", a.client.calls[0][1].get("stop") or [])
 
 
+class TestApplyExactEdits(unittest.TestCase):
+    def test_single_edit_ok(self):
+        out = modes.apply_exact_edits("const t = 'Old'", [{"find": "'Old'", "replace": "'New'"}])
+        self.assertEqual(out, "const t = 'New'")
+
+    def test_two_nonoverlapping_edits_order_independent(self):
+        out = modes.apply_exact_edits("A B C", [{"find": "C", "replace": "Z"}, {"find": "A", "replace": "X"}])
+        self.assertEqual(out, "X B Z")
+
+    def test_missing_find_rejected(self):
+        with self.assertRaises(modes.PatchError):
+            modes.apply_exact_edits("abc", [{"find": "xyz", "replace": "q"}])
+
+    def test_ambiguous_find_rejected(self):
+        with self.assertRaises(modes.PatchError):
+            modes.apply_exact_edits("abcabc", [{"find": "abc", "replace": "q"}])
+
+    def test_overlapping_edits_rejected(self):
+        with self.assertRaises(modes.PatchError):
+            modes.apply_exact_edits("HELLO", [{"find": "HEL", "replace": "x"},
+                                              {"find": "LLO", "replace": "y"}])
+
+    def test_empty_find_rejected(self):
+        with self.assertRaises(modes.PatchError):
+            modes.apply_exact_edits("abc", [{"find": "", "replace": "q"}])
+
+    def test_no_change_rejected(self):
+        with self.assertRaises(modes.PatchError):
+            modes.apply_exact_edits("abc", [{"find": "abc", "replace": "abc"}])
+
+
+class _PatchFixture(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="forge_ws_")
+        os.makedirs(os.path.join(self.tmp, "src"), exist_ok=True)
+        self.target_abs = os.path.join(self.tmp, "src", "Widget.tsx")
+        with open(self.target_abs, "w", encoding="utf-8") as f:
+            f.write("export default function Widget(){ return <button>Old</button> }\n")
+        self.ev = tempfile.mkdtemp(prefix="forge_ev_")
+        self.cfg = AgentConfig(workspace=self.tmp, task_file=__file__,
+                               limits=Limits(max_files_per_run=1, max_repair_attempts=0,
+                                             max_output_tokens=500),
+                               evidence_dir=self.ev)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        shutil.rmtree(self.ev, ignore_errors=True)
+
+
+class TestPatchAgent(_PatchFixture):
+    def test_applies_edits_single_call(self):
+        a = modes.PatchAgent(self.cfg, target="src/Widget.tsx")
+        a.client = _StubClient(text='{"summary":"x","edits":[{"find":"Old","replace":"New"}]}')
+        ops, meta = a._request_ops("Rename label to New", "", "", "initial")
+        self.assertEqual(len(ops), 1)
+        self.assertIn("<button>New</button>", ops[0]["content"])
+        self.assertEqual(meta["mode"], "patch")
+        self.assertEqual(meta["edit_count"], 1)
+        self.assertEqual(len(a.client.calls), 1)                       # no recovery
+        self.assertEqual(a.client.calls[0][1]["fmt"], modes.PATCH_SCHEMA)  # schema-constrained
+
+    def test_ambiguous_find_rejected_no_write(self):
+        a = modes.PatchAgent(self.cfg, target="src/Widget.tsx")
+        a.client = _StubClient(text='{"edits":[{"find":"e","replace":"E"}]}')  # 'e' appears many times
+        with self.assertRaises(modes.PatchError):
+            a._request_ops("x", "", "", "initial")
+
+    def test_truncation_rejected(self):
+        a = modes.PatchAgent(self.cfg, target="src/Widget.tsx")
+        a.client = _StubClient(text='{"edits":[{"find":"Old","replace":"New"}]}', truncated=True)
+        with self.assertRaises(RuntimeError):
+            a._request_ops("x", "", "", "initial")
+
+    def test_boilerplate_introduction_rejected(self):
+        a = modes.PatchAgent(self.cfg, target="src/Widget.tsx")
+        a.client = _StubClient(text='{"edits":[{"find":"Old","replace":"<svg><path d=\\"M0\\"/></svg>"}]}')
+        with self.assertRaises(RuntimeError):
+            a._request_ops("x", "", "", "initial")
+
+    def test_missing_target_rejected(self):
+        with self.assertRaises(SafetyError):
+            modes.PatchAgent(self.cfg, target="src/DoesNotExist.tsx")
+
+
 class TestTargetAuthorization(_CreateFixture):
     def test_rejects_traversal(self):
         with self.assertRaises(SafetyError):

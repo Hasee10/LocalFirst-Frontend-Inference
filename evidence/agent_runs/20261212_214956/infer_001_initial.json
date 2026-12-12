@@ -1,0 +1,59 @@
+{
+  "index": 1,
+  "tag": "initial",
+  "at": "2026-12-12T16:50:47.875550+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "FILE: src/EngineStatus.tsx\nCURRENT CONTENTS:\nimport React, { useState } from 'react';\n\nexport default function EngineStatus() {\n  const [isExpanded, setIsExpanded] = useState(false);\n\n  return (\n    <div className=\"min-h-screen bg-[#F3F1EB] text-[#101214] flex items-center justify-center px-6\">\n      <main className=\"w-full max-w-xl\">\n        <h1 className=\"text-xs font-bold tracking-widest uppercase mb-2\">Local Engine</h1>\n        <h2 className=\"text-xl font-semibold mb-8 text-center\">Engineered to run on your machine.</h2>\n\n        <button\n          type=\"button\"\n          onClick={() => setIsExpanded(!isExpanded)}\n          aria-expanded={isExpanded}\n          aria-controls=\"engine-details\"\n          className=\"w-full py-3 px-4 bg-[#101214] text-[#F3F1EB] font-medium rounded-md focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#101214] transition-colors\"\n        >\n          {isExpanded ? 'Hide details' : 'Show details'}\n        </button>\n\n        <div\n          id=\"engine-details\"\n          role=\"region\"\n          aria-hidden={!isExpanded}\n          className={`mt-6 space-y-2 text-sm ${isExpanded ? 'block' : 'hidden'}`}\n        >\n          <p><span className=\"font-medium\">Model:</span> Qwen 3.5 4B</p>\n          <p><span className=\"font-medium\">Endpoint:</span> 127.0.0.1:11435</p>\n          <p><span className=\"font-medium\">Compute:</span> CPU only</p>\n        </div>\n      </main>\n    </div>\n  );\n}\n\n\nCHANGE REQUEST:\n# PATCH demo (Slice 2 / Demo B): restyle EngineStatus\n\nMake these targeted edits to `src/EngineStatus.tsx` and change nothing else:\n\n1. Change the large heading text to exactly: `Your machine. Your model. Your rules.`\n2. Change the toggle button's background color from `#101214` to a deep copper `#9A3412`\n   (keep the ivory `#F3F1EB` button text).\n3. Change the small label text from `Local Engine` to `Local Engine / 01`.\n\nKeep every accessibility attribute, the focus outline, the `aria-expanded` / `aria-controls`\nwiring and the responsive layout exactly as they already are. Do not add SVG, icons, animations,\nnew facts, or new dependencies. Make the fewest edits possible.\n\nReturn targeted find/replace edits only. Each 'find' must be copied verbatim and be unique in the file above.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 500
+    },
+    "keep_alive": "5m",
+    "system": "You are a precise code editor. You will be given the CURRENT contents of one source file and a change request. Return ONLY targeted edits as find/replace pairs \u2014 never the whole file. Each 'find' MUST be a short, UNIQUE substring copied VERBATIM from the current file (exact characters, including whitespace). 'replace' is the new text. Make the fewest edits that satisfy the request and change nothing else. Do not add inline SVG, <path>, data URIs, new dependencies, or invented facts.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "find": {
+                "type": "string"
+              },
+              "replace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "find",
+              "replace"
+            ]
+          }
+        }
+      },
+      "required": [
+        "edits"
+      ]
+    }
+  },
+  "response_text": "{\n  \"edits\": [\n    {\n      \"find\": \"Engineered to run on your machine.\",\n      \"replace\": \"Your machine. Your model. Your rules.\"\n    },\n    {\n      \"find\": \"bg-[#101214] text-[#F3F1EB]\",\n      \"replace\": \"bg-[#9A3412] text-[#F3F1EB]\"\n    },\n    {\n      \"find\": \"\\\"Local Engine\\\"\",\n      \"replace\": \"\\\"Local Engine / 01\\\"\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 51.634,
+    "load_ms": 4385,
+    "prompt_tokens": 770,
+    "gen_tokens": 133,
+    "num_predict": 500,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 51611
+  }
+}

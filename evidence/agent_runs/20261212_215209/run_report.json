@@ -1,0 +1,66 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_215209",
+  "num_ctx": 4096,
+  "max_output_tokens": 500,
+  "started_at": "2026-12-12T16:52:09.293614+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/EngineStatus.tsx"
+      ],
+      "meta": {
+        "wall_s": 20.468,
+        "load_ms": 5,
+        "prompt_tokens": 770,
+        "gen_tokens": 133,
+        "num_predict": 500,
+        "done_reason": "stop",
+        "truncated": false,
+        "total_ms": 20457,
+        "mode": "patch",
+        "input_tokens_est": 684,
+        "edit_count": 3
+      },
+      "cli": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nvite v5.4.10 building for production...\ntransforming...\n\u00e2\u0153\u201c 32 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.47 kB \u00e2\u201d\u201a gzip:  0.30 kB\ndist/assets/index-BBHL4rxb.css    6.84 kB \u00e2\u201d\u201a gzip:  2.04 kB\ndist/assets/index-ClyfDbmc.js   143.79 kB \u00e2\u201d\u201a gzip: 46.31 kB\n\u00e2\u0153\u201c built in 2.07s"
+        }
+      ],
+      "browser": null,
+      "browser_ok": null
+    }
+  ],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_215209\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "accessibility",
+    "responsive-layouts",
+    "typography-composition"
+  ],
+  "result": "PASS",
+  "token_summary": {
+    "total_prompt_tokens": 770,
+    "total_gen_tokens": 133,
+    "inference_calls": 1,
+    "attempts": 1
+  },
+  "elapsed_s": 26.4,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['accessibility', 'responsive-layouts', 'typography-composition']",
+    "[patch] initial: src/EngineStatus.tsx | cap=500 tok | schema-constrained | no recovery",
+    "[apply:initial] wrote 1 file(s): src/EngineStatus.tsx",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK"
+  ]
+}
