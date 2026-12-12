@@ -1,0 +1,327 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "base_url": "http://127.0.0.1:11435",
+  "host_cpu_threads": 8,
+  "started_at": "2026-12-12T08:10:23.596993+00:00",
+  "runs": {
+    "cold_load": {
+      "label": "cold_load",
+      "ok": true,
+      "error": null,
+      "text": "OK",
+      "wall_s": 7.168,
+      "load_ms": 6008,
+      "prompt_tokens": 15,
+      "prompt_eval_ms": 976,
+      "prompt_tok_per_s": 15.37,
+      "gen_tokens": 2,
+      "gen_eval_ms": 146,
+      "gen_tok_per_s": 13.68,
+      "total_ms": 7136,
+      "min_avail_ram_mb": 3358,
+      "peak_ollama_ws_mb": 33
+    },
+    "throughput_reps": {
+      "label": "throughput_reps",
+      "reps": [
+        {
+          "text": "CSS Flexbox is a powerful one-dimensional layout system designed to simplify the alignment and distribution of items within a container. Unlike traditional float-based methods, it operates on a single axis, allowing developers to easily control how elements behave horizontally or vertically. By defining a parent element with `display: flex`, you unlock specific properties like `justify-content` and `align-items`. The former manages spacing along the main axis, determining whether items stretch to fill space, center themselves, or align to the edges. Conversely, `align-items` controls distribution across the cross-axis, ensuring consistent vertical positioning regardless of item height. This system excels at creating responsive",
+          "wall_s": 23.789,
+          "load_ms": 31,
+          "prompt_tokens": 31,
+          "prompt_eval_ms": 1155,
+          "prompt_tok_per_s": 26.85,
+          "gen_tokens": 128,
+          "gen_eval_ms": 22532,
+          "gen_tok_per_s": 5.68,
+          "total_ms": 23772
+        },
+        {
+          "text": "CSS Flexbox is a powerful one-dimensional layout system designed to simplify the alignment and distribution of items within a container. Unlike traditional float-based methods, it operates on a single axis, allowing developers to easily control how elements behave horizontally or vertically. By defining a parent element with `display: flex`, you unlock specific properties like `justify-content` and `align-items`. The former manages spacing along the main axis, determining whether items stretch to fill space, center themselves, or align to the edges. Conversely, `align-items` controls distribution across the cross-axis, ensuring consistent vertical positioning regardless of item height. This system excels at creating responsive",
+          "wall_s": 21.39,
+          "load_ms": 22,
+          "prompt_tokens": 31,
+          "prompt_eval_ms": 415,
+          "prompt_tok_per_s": 74.74,
+          "gen_tokens": 128,
+          "gen_eval_ms": 20887,
+          "gen_tok_per_s": 6.13,
+          "total_ms": 21366
+        },
+        {
+          "text": "CSS Flexbox is a powerful one-dimensional layout system designed to simplify the alignment and distribution of items within a container. Unlike traditional float-based methods, it operates on a single axis, allowing developers to easily control how elements behave horizontally or vertically. By defining a parent element with `display: flex`, you unlock specific properties like `justify-content` and `align-items`. The former manages spacing along the main axis, determining whether items stretch to fill space, center themselves, or align to the edges. Conversely, `align-items` controls distribution across the cross-axis, ensuring consistent vertical positioning regardless of item height. This system excels at creating responsive",
+          "wall_s": 21.85,
+          "load_ms": 9,
+          "prompt_tokens": 31,
+          "prompt_eval_ms": 338,
+          "prompt_tok_per_s": 91.66,
+          "gen_tokens": 128,
+          "gen_eval_ms": 21490,
+          "gen_tok_per_s": 5.96,
+          "total_ms": 21843
+        }
+      ],
+      "gen_tok_per_s_median": 5.96,
+      "gen_tok_per_s_mean": 5.92,
+      "prompt_tok_per_s_median": 74.74
+    },
+    "threads": {
+      "num_thread_4": {
+        "label": "threads_4",
+        "ok": true,
+        "error": null,
+        "text": "header, nav, main, section, article, aside, footer, h1, h2, h3",
+        "wall_s": 14.626,
+        "load_ms": 8192,
+        "prompt_tokens": 24,
+        "prompt_eval_ms": 1846,
+        "prompt_tok_per_s": 13.0,
+        "gen_tokens": 23,
+        "gen_eval_ms": 4570,
+        "gen_tok_per_s": 5.03,
+        "total_ms": 14618,
+        "min_avail_ram_mb": 3140,
+        "peak_ollama_ws_mb": 34
+      },
+      "num_thread_8": {
+        "label": "threads_8",
+        "ok": true,
+        "error": null,
+        "text": "header, nav, main, section, article, aside, footer, h1, h2, h3",
+        "wall_s": 12.471,
+        "load_ms": 6753,
+        "prompt_tokens": 24,
+        "prompt_eval_ms": 1268,
+        "prompt_tok_per_s": 18.93,
+        "gen_tokens": 23,
+        "gen_eval_ms": 4396,
+        "gen_tok_per_s": 5.23,
+        "total_ms": 12464,
+        "min_avail_ram_mb": 3242,
+        "peak_ollama_ws_mb": 34
+      }
+    },
+    "context": {
+      "ctx_4096": {
+        "label": "ctx_4096",
+        "ok": true,
+        "error": null,
+        "text": "**React** is a popular **JavaScript library** for building user interfaces, primarily used to create dynamic and interactive web applications. Developed by Facebook (now Meta), it allows developers to manage complex UI states efficiently through a component-based architecture and a",
+        "wall_s": 17.301,
+        "load_ms": 6731,
+        "prompt_tokens": 22,
+        "prompt_eval_ms": 1348,
+        "prompt_tok_per_s": 16.32,
+        "gen_tokens": 48,
+        "gen_eval_ms": 9210,
+        "gen_tok_per_s": 5.21,
+        "total_ms": 17295,
+        "min_avail_ram_mb": 3252,
+        "peak_ollama_ws_mb": 34
+      },
+      "ctx_8192": {
+        "skipped": "insufficient available RAM (<4GB) or --quick"
+      }
+    },
+    "thinking": {
+      "non_think": {
+        "label": "non_think",
+        "ok": true,
+        "error": null,
+        "text": "To calculate the total width of the box, we need to account for the content width, the left padding, and the right padding. The \"box-sizing: content-box\" setting means that the specified width (200) applies only to the content area itself, excluding the padding and borders.\n\nHere is the",
+        "wall_s": 13.244,
+        "load_ms": 11,
+        "prompt_tokens": 38,
+        "prompt_eval_ms": 1945,
+        "prompt_tok_per_s": 19.53,
+        "gen_tokens": 64,
+        "gen_eval_ms": 11239,
+        "gen_tok_per_s": 5.69,
+        "total_ms": 13233,
+        "min_avail_ram_mb": 3153,
+        "peak_ollama_ws_mb": 33
+      },
+      "think": {
+        "label": "think",
+        "ok": true,
+        "error": null,
+        "text": "",
+        "wall_s": 50.725,
+        "load_ms": 30,
+        "prompt_tokens": 36,
+        "prompt_eval_ms": 330,
+        "prompt_tok_per_s": 108.96,
+        "gen_tokens": 256,
+        "gen_eval_ms": 50305,
+        "gen_tok_per_s": 5.09,
+        "total_ms": 50712,
+        "min_avail_ram_mb": 2698,
+        "peak_ollama_ws_mb": 33
+      }
+    },
+    "capabilities": {
+      "1_react_component": {
+        "label": "1_react_component",
+        "ok": true,
+        "error": null,
+        "text": "```tsx\nimport React from 'react';\n\ninterface PrimaryButtonProps {\n  label: string;\n  onClick: () => void;\n}\n\nconst PrimaryButton: React.FC<PrimaryButtonProps> = ({ label, onClick }) => {\n  return (\n    <button type=\"button\" onClick={onClick}>\n      {label}\n    </button>\n  );\n};\n\nexport default PrimaryButton;\n```",
+        "wall_s": 21.024,
+        "load_ms": 11,
+        "prompt_tokens": 52,
+        "prompt_eval_ms": 2543,
+        "prompt_tok_per_s": 20.45,
+        "gen_tokens": 91,
+        "gen_eval_ms": 18432,
+        "gen_tok_per_s": 4.94,
+        "total_ms": 21018,
+        "checks": {
+          "has_tsx_or_code": "PASS",
+          "exports_component": "PASS",
+          "has_button": "PASS",
+          "typed_props": "PASS"
+        },
+        "min_avail_ram_mb": 2633,
+        "peak_ollama_ws_mb": 33
+      },
+      "2_responsive_css": {
+        "label": "2_responsive_css",
+        "ok": true,
+        "error": null,
+        "text": "```css\n.container {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 20px;\n}\n\n@media (max-width: 768px) {\n    .container {\n        grid-template-columns: 1fr;\n    }\n}\n```",
+        "wall_s": 16.528,
+        "load_ms": 8,
+        "prompt_tokens": 45,
+        "prompt_eval_ms": 3062,
+        "prompt_tok_per_s": 14.7,
+        "gen_tokens": 72,
+        "gen_eval_ms": 13425,
+        "gen_tok_per_s": 5.36,
+        "total_ms": 16522,
+        "checks": {
+          "has_media_query": "PASS",
+          "has_grid_or_flex": "PASS",
+          "mentions_768": "PASS"
+        },
+        "min_avail_ram_mb": 2430,
+        "peak_ollama_ws_mb": 33
+      },
+      "3_repair_component": {
+        "label": "3_repair_component",
+        "ok": true,
+        "error": null,
+        "text": "```jsx\nfunction Card(props) {\n  return (\n    <div className=\"card\">\n      <h2>{props.title}</h2>\n      <p>{props.body}</p>\n    </div>\n  );\n}\n```",
+        "wall_s": 13.634,
+        "load_ms": 7,
+        "prompt_tokens": 73,
+        "prompt_eval_ms": 3687,
+        "prompt_tok_per_s": 19.8,
+        "gen_tokens": 55,
+        "gen_eval_ms": 9893,
+        "gen_tok_per_s": 5.56,
+        "total_ms": 13609,
+        "checks": {
+          "closes_p": "PASS",
+          "quotes_classname": "PASS",
+          "returns_jsx": "PASS"
+        },
+        "min_avail_ram_mb": 2462,
+        "peak_ollama_ws_mb": 33
+      },
+      "4_follow_spec": {
+        "label": "4_follow_spec",
+        "ok": true,
+        "error": null,
+        "text": ".cta-btn {\n  background-color: #1E40AF;\n  border-radius: 8px;\n  font-family: 'Inter', sans-serif;\n  padding: 12px 24px;\n}",
+        "wall_s": 13.649,
+        "load_ms": 15,
+        "prompt_tokens": 64,
+        "prompt_eval_ms": 3152,
+        "prompt_tok_per_s": 20.3,
+        "gen_tokens": 52,
+        "gen_eval_ms": 10446,
+        "gen_tok_per_s": 4.98,
+        "total_ms": 13642,
+        "checks": {
+          "color": "PASS",
+          "radius": "PASS",
+          "font": "PASS",
+          "padding": "PASS"
+        },
+        "min_avail_ram_mb": 2510,
+        "peak_ollama_ws_mb": 33
+      },
+      "5_schema_structured": {
+        "label": "5_schema_structured",
+        "ok": true,
+        "error": null,
+        "text": "{\n  \"component\": \"Counter\",\n  \"props\": [\n    \"initialValue\",\n    \"label\"\n  ],\n  \"hasState\": true\n}",
+        "wall_s": 9.127,
+        "load_ms": 31,
+        "prompt_tokens": 37,
+        "prompt_eval_ms": 2032,
+        "prompt_tok_per_s": 18.21,
+        "gen_tokens": 39,
+        "gen_eval_ms": 7023,
+        "gen_tok_per_s": 5.55,
+        "total_ms": 9119,
+        "checks": {
+          "valid_json": "PASS",
+          "schema_valid": "PASS",
+          "parse_error": null
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string"
+            },
+            "props": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "hasState": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "component",
+            "props",
+            "hasState"
+          ]
+        },
+        "min_avail_ram_mb": 2497,
+        "peak_ollama_ws_mb": 34
+      },
+      "6_vision": {
+        "label": "6_vision",
+        "ok": true,
+        "error": null,
+        "text": "The text shown in the image is: **HELLO**\n\nThe background color is a solid, deep blue \u2014 similar to royal blue or navy blue. It\u2019s uniform and untextured, providing strong contrast for the white lettering.",
+        "wall_s": 15.162,
+        "load_ms": 29,
+        "prompt_tokens": 82,
+        "prompt_eval_ms": 5538,
+        "prompt_tok_per_s": 14.81,
+        "gen_tokens": 49,
+        "gen_eval_ms": 9552,
+        "gen_tok_per_s": 5.13,
+        "total_ms": 15154,
+        "checks": {
+          "reads_hello": "PASS",
+          "sees_blue": "PASS"
+        },
+        "min_avail_ram_mb": 2375,
+        "peak_ollama_ws_mb": 34
+      }
+    }
+  },
+  "ollama_version": "0.40.16",
+  "placement_after_load": {
+    "size_mb": 3001,
+    "size_vram_mb": 0,
+    "placement": "100% CPU"
+  },
+  "finished_at": "2026-12-12T08:15:02.330884+00:00"
+}

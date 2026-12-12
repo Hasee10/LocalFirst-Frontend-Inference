@@ -1,0 +1,74 @@
+"""Ollama HTTP client for the LocalForge agent, with evidence capture + redaction."""
+from __future__ import annotations
+import json, os, time, urllib.request
+from datetime import datetime, timezone
+from .core import redact
+
+class OllamaClient:
+    def __init__(self, base_url: str, model: str, evidence_run_dir: str, timeout_s: int = 600):
+        self.base = base_url.rstrip("/")
+        self.model = model
+        self.evidence_dir = evidence_run_dir
+        self.timeout = timeout_s
+        os.makedirs(self.evidence_dir, exist_ok=True)
+        self._n = 0
+
+    def _post(self, path: str, payload: dict) -> dict:
+        data = json.dumps(payload).encode()
+        req = urllib.request.Request(self.base + path, data=data,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            return json.loads(r.read().decode())
+
+    def version(self) -> str:
+        with urllib.request.urlopen(self.base + "/api/version", timeout=10) as r:
+            return json.loads(r.read().decode()).get("version", "")
+
+    def generate(self, prompt: str, *, system: str | None = None, num_ctx: int = 4096,
+                 num_predict: int | None = None, think: bool = False,
+                 fmt: str | None = "json", images: list[str] | None = None,
+                 tag: str = "gen") -> dict:
+        opts = {"num_ctx": num_ctx, "temperature": 0.2}
+        if num_predict is not None:
+            opts["num_predict"] = num_predict
+        body = {"model": self.model, "prompt": prompt, "stream": False,
+                "think": think, "options": opts, "keep_alive": "5m"}
+        if system: body["system"] = system
+        if fmt: body["format"] = fmt
+        if images: body["images"] = images
+
+        self._n += 1
+        t0 = time.time()
+        err = None
+        try:
+            resp = self._post("/api/generate", body)
+        except Exception as e:
+            resp = {"response": "", "_error": str(e)}
+            err = str(e)
+        wall = time.time() - t0
+
+        # Evidence: redacted request + response + timing. Images stored as length only.
+        safe_body = dict(body)
+        if images:
+            safe_body["images"] = [f"<base64 {len(i)} chars>" for i in images]
+        safe_body["prompt"] = redact(safe_body.get("prompt", ""))
+        if system:
+            safe_body["system"] = redact(system)
+        record = {
+            "index": self._n, "tag": tag,
+            "at": datetime.now(timezone.utc).isoformat(),
+            "request": safe_body,
+            "response_text": redact(resp.get("response", "")),
+            "error": err,
+            "timing": {
+                "wall_s": round(wall, 3),
+                "load_ms": round((resp.get("load_duration", 0) or 0)/1e6),
+                "prompt_tokens": resp.get("prompt_eval_count"),
+                "gen_tokens": resp.get("eval_count"),
+                "total_ms": round((resp.get("total_duration", 0) or 0)/1e6),
+            },
+        }
+        with open(os.path.join(self.evidence_dir, f"infer_{self._n:03d}_{tag}.json"),
+                  "w", encoding="utf-8") as f:
+            json.dump(record, f, indent=2)
+        return {"text": resp.get("response", ""), "error": err, "timing": record["timing"]}

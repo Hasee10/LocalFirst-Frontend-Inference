@@ -13,7 +13,9 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | —  | ERP isolation baseline | ✅ DONE | 7 blobs + manifests hashed; ERP_ISOLATION_REPORT.md written. ERP read-only. |
 | M1 | Local inference runtime (isolated, port 11435) | ✅ PASS | Runtime copied (3.2 GB) to runtime/ollama; serving on 127.0.0.1:11435; 11434 untouched. |
 | M2 | Primary model (qwen3.5:4b) copy + verify | ✅ PASS | 7 blobs + manifest copied, all dest SHA-256 MATCH. Cold load 5.2s; gen works; 100% CPU. |
-| M3 | Real model benchmark | ⏳ IN PROGRESS | First reading ~7.6 gen tok/s @ 4096 ctx. |
+| M3 | Real model benchmark | ✅ PASS | ~6.0 gen tok/s (CPU), prompt ~75 tok/s; 6/6 capability tests PASS incl. vision. evidence/benchmarks/. |
+| M4 | Lightweight Python frontend agent | ⏳ IN PROGRESS | agent/localforge + run_task.py written; compile-checked. |
+| M5 | Knowledge + skills | ✅ PASS | 11 skills + SOURCES.md; AGENTS/ARCHITECTURE/DESIGN_STANDARDS/QUALITY_GATE/ROADMAP/README written. |
 | M4 | Lightweight Python frontend agent | ⬜ TODO | |
 | M5 | Knowledge + skills | ⬜ TODO | |
 | M6 | Frontend dev foundation | ⬜ TODO | |
@@ -36,6 +38,8 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 - Claude must not build the flagship landing page.
 
 ## Open risks / watch items
-- RAM headroom is tight for 8192-context + vision; measure before enabling.
-- C: must not be consumed; verify caches (npm, Playwright) resolve to D:.
-- `qwen3.5:4b` tag predates Claude's training cutoff but is verified present locally (pulled from official registry); digest re-verified in M2.
+- **8192-token context NOT validated** (M3): free RAM dipped to ~3.1 GB and the harness RAM guard skipped it. 4096 context is the proven default on this host. Re-test 8192 only with more free RAM.
+- Peak per-process memory metric under-reports (model memory is in the runner child process); use system-available-RAM delta (~2.6 GB drop) as the real footprint.
+- ~6 tok/s CPU generation: a ~300-token component ≈ 60 s. Keep agent tasks small/sectioned.
+- C: must not be consumed; verify caches (npm, Playwright) resolve to D: (M6).
+- `qwen3.5:4b` tag verified present locally (pulled from official registry); digest re-verified in M2.
