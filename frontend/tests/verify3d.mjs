@@ -37,23 +37,37 @@ try {
   })
   set('webgl_canvas_present', !!canvas && canvas.w > 0 && canvas.h > 0 && canvas.hasGL, canvas)
 
-  // 2) geometry actually renders + animates: two canvas screenshots must differ
+  // 2) geometry actually renders + animates — DECODED-PIXEL analysis (not compressed-byte diff).
+  //    Two canvas screenshots are decoded in-page to RGBA; we measure intra-frame luminance variance
+  //    (a blank/flat canvas has ~0 variance; real lit geometry does not) and inter-frame pixel change.
   const el = await page.$('canvas')
-  let changed = 0, ratio = 0
+  let stats = { variance: 0, changedFrac: 0 }
   if (el) {
-    const a = await el.screenshot()
+    const a = (await el.screenshot()).toString('base64')
     await page.waitForTimeout(900)
-    const b = await el.screenshot()
-    const n = Math.min(a.length, b.length)
-    let diff = 0
-    for (let i = 0; i < n; i++) if (a[i] !== b[i]) diff++
-    changed = (a.length !== b.length) ? n : diff
-    ratio = n ? changed / n : 0
-    fs.writeFileSync(path.join(OUT, 'frame_a.png'), a)
-    fs.writeFileSync(path.join(OUT, 'frame_b.png'), b)
+    const b = (await el.screenshot()).toString('base64')
+    fs.writeFileSync(path.join(OUT, 'frame_a.png'), Buffer.from(a, 'base64'))
+    fs.writeFileSync(path.join(OUT, 'frame_b.png'), Buffer.from(b, 'base64'))
+    stats = await page.evaluate(async ([a64, b64]) => {
+      async function px(u) {
+        const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + u)).blob())
+        const c = new OffscreenCanvas(64, 64); const g = c.getContext('2d')
+        g.drawImage(bmp, 0, 0, 64, 64); return g.getImageData(0, 0, 64, 64).data
+      }
+      const da = await px(a64), db = await px(b64)
+      const n = da.length / 4; let sum = 0, sum2 = 0, diff = 0
+      for (let i = 0; i < da.length; i += 4) {
+        const la = 0.299 * da[i] + 0.587 * da[i + 1] + 0.114 * da[i + 2]
+        const lb = 0.299 * db[i] + 0.587 * db[i + 1] + 0.114 * db[i + 2]
+        sum += la; sum2 += la * la; if (Math.abs(la - lb) > 8) diff++
+      }
+      const mean = sum / n
+      return { variance: Number((sum2 / n - mean * mean).toFixed(2)), changedFrac: Number((diff / n).toFixed(4)) }
+    }, [a, b])
   }
-  // Non-trivial change between frames ⇒ live geometry rendering (animation/rotation).
-  set('geometry_rendered_animating', ratio > 0.02, { changed_bytes: changed, change_ratio: Number(ratio.toFixed(4)) })
+  // Real lit geometry => non-flat image (variance), and rotation/interaction => frames differ.
+  set('geometry_rendered', stats.variance > 50, stats)
+  set('geometry_animating', stats.changedFrac > 0.02, stats)
 
   // 3) responsive: no horizontal overflow at each width
   const overflow = {}

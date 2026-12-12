@@ -1,0 +1,28 @@
+### src/Scene.tsx (844 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,9 +1,9 @@
+ import React, { useRef } from 'react'
+ import { Canvas, useFrame } from '@react-three/fiber'
+-import { ambientLight, directionalLight } from '@react-three/drei'
++import * as THREE from 'three'
+ 
+ function Scene() {
+-  const ref = useRef(null)
++  const ref = useRef<THREE.Mesh>(null)
+   const hasWebGL = typeof document !== 'undefined' && !!document.createElement('canvas').getContext('webgl')
+ 
+   if (!hasWebGL) {
+@@ -16,9 +16,7 @@
+ 
+   return (
+     <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
+-      <ambientLight />
+-      <directionalLight position={[2, 2, 2]} />
+-      <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]}>
++      <mesh position={[0, -1, 0]}>
+         <icosahedronGeometry args={[1, 0]} />
+         <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
+       </mesh>
+
+

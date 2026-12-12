@@ -27,6 +27,21 @@ evidence/**/*.mp4
 evidence/raw/
 *.log
 
+# Secrets / credentials / environment — NEVER commit (public repo)
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore
+id_rsa*
+secrets.json
+*.secret
+.npmrc
+
 # OS
 Thumbs.db
 desktop.ini

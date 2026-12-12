@@ -1,0 +1,61 @@
+### src/Scene.tsx (1514 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,4 +1,52 @@
+-// Isolated M10.5 3D fixture. The LocalForge agent overwrites this file with a real R3F scene.
+-export default function Scene() {
+-  return <div style={{ minHeight: '100vh' }}>scene placeholder</div>
++import React, { useRef } from 'react'
++import { Canvas, useFrame } from '@react-three/fiber'
++import { IcosahedronGeometry, MeshDistortMaterial } from 'three'
++
++function Scene() {
++  const meshRef = useRef()
++
++  useFrame((state) => {
++    if (meshRef.current) {
++      meshRef.current.rotation.x = state.clock.getElapsedTime() * 0.2
++      meshRef.current.rotation.y = state.clock.getElapsedTime() * 0.3
++    }
++  })
++
++  return (
++    <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
++      <ambientLight intensity={0.5} />
++      <pointLight position={[10, 10, 10]} />
++      <mesh ref={meshRef} scale={2}>
++        <IcosahedronGeometry args={[1, 0]} />
++        <MeshDistortMaterial color="#3b82f6" distort={0.2} speed={1} />
++      </mesh>
++    </Canvas>
++  )
+ }
++
++export default function WebGLFallback() {
++  return (
++    <div style={{ width: '100%', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: '#64748b' }}>
++      WebGL not supported in this browser.
++    </div>
++  )
++}
++
++export default function SceneWithFallback() {
++  const [hasWebGL, setHasWebGL] = React.useState(false)
++  const canvasRef = React.useRef<HTMLCanvasElement>(null)
++
++  React.useEffect(() => {
++    if (!canvasRef.current) return
++    try {
++      const ctx = canvasRef.current.getContext('webgl') || canvasRef.current.getContext('webkit-3d')
++      setHasWebGL(!!ctx)
++    } catch (e) {
++      setHasWebGL(false)
++    }
++  }, [])
++
++  if (!hasWebGL) return <WebGLFallback />
++
++  return <Scene />
++}
+
+

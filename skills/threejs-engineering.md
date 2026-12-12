@@ -14,5 +14,16 @@ priority: 1
 
 **Avoid**: uncapped DPR, giant textures, new objects each frame, blocking the main thread on load.
 
+## React Three Fiber in TypeScript — CRITICAL conventions (get these right or tsc fails)
+- Inside `<Canvas>`, use **lowercase intrinsic elements**, NOT imported three.js classes:
+  `<mesh>`, `<icosahedronGeometry args={[1, 0]} />`, `<meshStandardMaterial color="#888" />`,
+  `<ambientLight />`, `<directionalLight position={[2, 2, 2]} />`. Never `<Mesh>` / `<IcosahedronGeometry>`.
+- Do **not** import geometry/material/mesh from `three` or `@react-three/drei` to use as JSX tags.
+  Use `import * as THREE from 'three'` only for TYPES.
+- Type refs: `const ref = useRef<THREE.Mesh>(null)`, then guard `if (ref.current) ref.current.rotation.y += 0.01`.
+- `useFrame` and `Canvas` come from `@react-three/fiber`. Exactly one default export per file.
+- Generic pattern:
+  `<Canvas dpr={[1,2]}><ambientLight/><directionalLight position={[2,2,2]}/><mesh ref={ref}><icosahedronGeometry args={[1,0]}/><meshStandardMaterial color="#6ea8fe"/></mesh></Canvas>`
+
 **Acceptance criteria**
 - Scene renders without console errors; fallback path works with WebGL disabled; no runaway memory.

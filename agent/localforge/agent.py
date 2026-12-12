@@ -131,8 +131,21 @@ class LocalForgeAgent:
         pf = self.project_files()
         return [f for f in pf if f.startswith("src/")] or pf
 
+    def relevant_files(self, task: str) -> list[str]:
+        """Order source files by task relevance (explicitly named first, then entry points), so the
+        most useful files win the context budget instead of alphabetical ordering."""
+        files = self.src_files()
+        tl = task.lower()
+        def score(f: str) -> int:
+            b = os.path.basename(f).lower()
+            s = 0
+            if b in tl or f.lower() in tl: s += 100   # explicitly named in the task
+            if b in ("app.tsx", "main.tsx"): s += 10  # entry points
+            return s
+        return sorted(files, key=lambda f: (-score(f), f))
+
     def context_blob(self, rel_files: list[str], budget: int) -> str:
-        parts, used = [], 0
+        parts, used, omitted = [], 0, []
         for rel in rel_files:
             try:
                 content = open(os.path.join(self.ws, rel), encoding="utf-8").read()
@@ -140,13 +153,35 @@ class LocalForgeAgent:
                 continue
             block = f"--- FILE: {rel} ---\n{content}\n"
             if used + len(block) > budget:
-                block = block[: max(0, budget - used)] + "\n[...truncated for context budget...]\n"
+                omitted.append(rel)   # skip the WHOLE file — never inject a partial (P1-E3)
+                continue
             parts.append(block); used += len(block)
-            if used >= budget: break
+        if omitted:
+            parts.append(f"[omitted {len(omitted)} file(s) for context budget: {', '.join(omitted)}]")
         return "\n".join(parts)
 
     # ---- model call producing validated ops ----
+    def _fit_prompt(self, task: str, skills_text: str, ctx: str):
+        """Enforce the input-token budget BEFORE inference. The task is mandatory and never truncated;
+        skills then context (reference material) are trimmed to fit. If the task alone cannot fit, the
+        task is rejected (caller should split it) rather than silently truncated."""
+        budget = self.cfg.limits.max_input_tokens
+        fixed = self._approx_tokens(SYSTEM_PROMPT) + self._approx_tokens(task) + 40  # +framing
+        if fixed > budget:
+            raise RuntimeError(
+                f"Task too large for the {self.cfg.num_ctx}-ctx input budget "
+                f"(~{fixed} > {budget} tokens). Split it into smaller, independent tasks.")
+        rem_chars = max(0, (budget - fixed) * 4)
+        if len(skills_text) > rem_chars:
+            skills_text, ctx = skills_text[:rem_chars], ""
+        else:
+            ctx_budget = rem_chars - len(skills_text)
+            if len(ctx) > ctx_budget:
+                ctx = ""  # drop reference files wholesale rather than inject a partial (P1-E3)
+        return skills_text, ctx
+
     def _request_ops(self, task: str, skills_text: str, ctx: str, tag: str):
+        skills_text, ctx = self._fit_prompt(task, skills_text, ctx)
         prompt = (
             f"PROJECT TASK:\n{task}\n\n"
             f"RELEVANT SKILLS (apply these):\n{skills_text}\n\n"
@@ -155,8 +190,6 @@ class LocalForgeAgent:
         )
         in_tok = self._approx_tokens(SYSTEM_PROMPT + prompt)
         budget = self.cfg.limits.max_input_tokens
-        if in_tok > budget:
-            self._say(f"[tokens] input ~{in_tok} > budget {budget} — relying on budgeted skill/context trims.")
         r = self.client.generate(prompt, system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx,
                                  num_predict=self.cfg.limits.max_output_tokens, fmt="json", tag=tag)
         meta = dict(r["timing"]); meta["input_tokens_est"] = in_tok; meta["input_budget"] = budget
@@ -180,9 +213,14 @@ class LocalForgeAgent:
 
     # ---- apply with diff review (skips no-op writes) ----
     def apply_ops(self, ops: list[dict], label: str) -> list[dict]:
-        diffs, written = [], []
+        # Prevalidate ALL operations (schema already checked; here enforce the write allowlist +
+        # protected-path rules) BEFORE writing anything — transactional, no partial authorization.
+        planned = []
         for op in ops:
-            target = resolve_in_workspace(self.ws, op["path"])
+            target = resolve_in_workspace(self.ws, op["path"], allowed_subdirs=self.cfg.allowed_write_dirs)
+            planned.append((op, target))
+        diffs, written = [], []
+        for op, target in planned:
             old = ""
             if os.path.exists(target):
                 try: old = open(target, encoding="utf-8").read()
@@ -250,12 +288,16 @@ class LocalForgeAgent:
             try: j = json.load(open(report, encoding="utf-8"))
             except Exception: j = None
         gates_failed = []
+        passing = []
         if j is not None:
             for name, g in j.get("gates", {}).items():
-                if not g.get("ok"):
+                if g.get("ok"):
+                    passing.append(name)
+                else:
                     gates_failed.append((name, g.get("detail")))
-            ok = bool(j.get("pass")) and p.returncode == 0
-            fatal = j.get("fatal")
+            # fail-closed: j['pass'] already incorporates missing_gates; require it true.
+            ok = bool(j.get("pass")) and p.returncode == 0 and not j.get("missing_gates")
+            fatal = j.get("fatal") or (f"missing gates: {j.get('missing_gates')}" if j.get("missing_gates") else None)
         else:
             ok = False
             fatal = "no verify_report.json produced (build/preview likely failed):\n" + \
@@ -271,7 +313,8 @@ class LocalForgeAgent:
             self._say(f"[browser-verify:{label}] FAIL gates={[n for n, _ in gates_failed] or 'build/fatal'}")
         else:
             self._say(f"[browser-verify:{label}] PASS")
-        return {"ok": ok, "diag": diag, "evidence": ev, "gates_failed": [n for n, _ in gates_failed]}
+        return {"ok": ok, "diag": diag, "evidence": ev,
+                "gates_failed": [n for n, _ in gates_failed], "passing": passing}
 
     # ---- unified validation: CLI first, browser only if CLI passed ----
     def _run_validations(self, label: str):
@@ -312,7 +355,7 @@ class LocalForgeAgent:
             report["skills_selected"] = [s.name for s in chosen]
 
             def build_ctx():
-                return self.context_blob(self.src_files(), budget=self.cfg.limits.context_budget_chars)
+                return self.context_blob(self.relevant_files(task), budget=self.cfg.limits.context_budget_chars)
 
             ops, meta = self._request_ops(task, skills_text, build_ctx(), tag="initial")
             self.apply_ops(ops, "initial")
@@ -326,9 +369,14 @@ class LocalForgeAgent:
                 report["result"] = "FAIL"
                 for attempt in range(1, self.cfg.limits.max_repair_attempts + 1):
                     focus = self._focus(cli, browser)
-                    self._say(f"[repair {attempt}/{self.cfg.limits.max_repair_attempts}] feeding focused errors")
+                    # Anti-oscillation (P1-E8): tell the model which checks already pass so it stops
+                    # regressing them while fixing the failures.
+                    keep = (browser or {}).get("passing") or []
+                    keep_line = (f"\nThese checks ALREADY PASS — keep them working, do not change what satisfies "
+                                 f"them: {', '.join(keep)}.\n" if keep else "\n")
+                    self._say(f"[repair {attempt}/{self.cfg.limits.max_repair_attempts}] feeding focused errors; keep={keep}")
                     repair_task = (task + "\n\nVALIDATION IS FAILING. Fix ONLY what these errors require, and "
-                                   "return the complete corrected file(s):\n" + focus)
+                                   "return the complete corrected file(s)." + keep_line + "\nERRORS:\n" + focus)
                     try:
                         rops, rmeta = self._request_ops(repair_task, skills_text, build_ctx(), tag=f"repair{attempt}")
                         self.apply_ops(rops, f"repair{attempt}")
@@ -348,16 +396,32 @@ class LocalForgeAgent:
                     self._say("[repair] exhausted attempts; restoring workspace from pre-task snapshot.")
                     self.snap.restore()
                     report["rolled_back"] = True
-        except Exception as e:
+        except BaseException as e:   # includes KeyboardInterrupt: restore on interruption too
             report["result"] = "ERROR"
-            report["error"] = str(e)
-            self._say(f"[error] {e}")
+            report["error"] = f"{type(e).__name__}: {e}"
+            self._say(f"[error] {report['error']}")
+            try:
+                if report.get("baseline_snapshot"):
+                    self.snap.restore(); report["rolled_back"] = True
+                    self._say("[error] workspace restored from pre-task snapshot.")
+            except Exception as re:
+                self._say(f"[error] restore failed: {re}")
 
-        # token + duration accounting
-        pt = sum((a.get("meta") or {}).get("prompt_tokens") or 0 for a in report["attempts"])
-        gt = sum((a.get("meta") or {}).get("gen_tokens") or 0 for a in report["attempts"])
+        # token + duration accounting — count EVERY inference request from the evidence logs
+        # (initial, repairs, malformed-JSON retries, and failed requests all write infer_*.json).
+        pt = gt = calls = 0
+        for fn in os.listdir(self.run_dir):
+            if fn.startswith("infer_") and fn.endswith(".json"):
+                try:
+                    rec = json.load(open(os.path.join(self.run_dir, fn), encoding="utf-8"))
+                    t = rec.get("timing", {})
+                    pt += t.get("prompt_tokens") or 0
+                    gt += t.get("gen_tokens") or 0
+                    calls += 1
+                except Exception:
+                    pass
         report["token_summary"] = {"total_prompt_tokens": pt, "total_gen_tokens": gt,
-                                   "model_calls": len(report["attempts"])}
+                                   "inference_calls": calls, "attempts": len(report["attempts"])}
         report["elapsed_s"] = round(time.time() - t_start, 1)
         report["log"] = self.log
         with open(os.path.join(self.run_dir, "run_report.json"), "w", encoding="utf-8") as f:

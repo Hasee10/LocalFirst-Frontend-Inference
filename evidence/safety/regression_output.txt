@@ -1,5 +1,5 @@
 ﻿python : test_accepts_good_ops (__main__.FileOpsSchema) ... ok
-At line:3 char:1
+At line:2 char:1
 + python agent\tests\test_safety.py *> evidence\safety\regression_outpu ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_accepts_go...sSchema) ... ok:String) [], RemoteException
@@ -17,8 +17,13 @@ test_relative_ok (__main__.PathBoundary) ... ok
 test_traversal_blocked (__main__.PathBoundary) ... ok
 test_restore_does_not_touch_outside_workspace (__main__.SnapshotRecovery) ... ok
 test_restore_reverts_task_changes_and_preserves_unrelated (__main__.SnapshotRecovery) ... ok
+test_case_insensitive_protected (__main__.WriteAllowlistAndProtections) ... ok
+test_protected_manifests_configs_env_decls (__main__.WriteAllowlistAndProtections) ... ok
+test_tests_and_scripts_dirs_protected (__main__.WriteAllowlistAndProtections) ... ok
+test_write_allowlist_allows_src (__main__.WriteAllowlistAndProtections) ... ok
+test_write_allowlist_blocks_outside_src (__main__.WriteAllowlistAndProtections) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.300s
+Ran 18 tests in 0.151s
 
 OK

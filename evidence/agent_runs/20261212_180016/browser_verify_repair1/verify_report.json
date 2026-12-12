@@ -1,0 +1,47 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-12T13:07:52.395Z",
+  "gates": {
+    "webgl_canvas_present": {
+      "ok": false,
+      "detail": null
+    },
+    "geometry_rendered_animating": {
+      "ok": false,
+      "detail": {
+        "changed_bytes": 0,
+        "change_ratio": 0
+      }
+    },
+    "responsive_no_overflow": {
+      "ok": true,
+      "detail": {
+        "375": true,
+        "768": true,
+        "1440": true
+      }
+    },
+    "reduced_motion_ok": {
+      "ok": false,
+      "detail": {
+        "new_errors": 2
+      }
+    },
+    "webgl_fallback_ok": {
+      "ok": true,
+      "detail": {
+        "note": "webgl disabled; page still shows content"
+      }
+    },
+    "runtime_errors": {
+      "ok": false,
+      "detail": [
+        "console: Error: R3F: Hooks can only be used within the Canvas component!\n    at xk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:21879)\n    at Sk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:21985)\n    at Wk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:35323)\n    at u_ (http://127.0.0.1:4173/assets/index-IKM8pAje.js:38:17018)\n    at $T (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:44058)\n    at KT (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39790)\n    at Ab (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39718)\n    at ip (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39570)\n    at ly (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:35934)\n    at qT (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:34883)",
+        "pageerror: R3F: Hooks can only be used within the Canvas component!",
+        "console: Error: R3F: Hooks can only be used within the Canvas component!\n    at xk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:21879)\n    at Sk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:21985)\n    at Wk (http://127.0.0.1:4173/assets/index-IKM8pAje.js:3912:35323)\n    at u_ (http://127.0.0.1:4173/assets/index-IKM8pAje.js:38:17018)\n    at $T (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:44058)\n    at KT (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39790)\n    at Ab (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39718)\n    at ip (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:39570)\n    at ly (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:35934)\n    at qT (http://127.0.0.1:4173/assets/index-IKM8pAje.js:40:34883)",
+        "pageerror: R3F: Hooks can only be used within the Canvas component!"
+      ]
+    }
+  },
+  "pass": false
+}

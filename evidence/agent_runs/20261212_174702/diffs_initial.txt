@@ -1,0 +1,38 @@
+### src/Scene.tsx (1087 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,4 +1,30 @@
+-// Isolated M10.5 3D fixture. The LocalForge agent overwrites this file with a real R3F scene.
+-export default function Scene() {
+-  return <div style={{ minHeight: '100vh' }}>scene placeholder</div>
++import React, { useRef } from 'react'
++import { Canvas, useFrame } from '@react-three/fiber'
++import { ambientLight, directionalLight } from '@react-three/drei'
++
++function Scene() {
++  const meshRef = useRef(null)
++  const hasWebGL = typeof document !== 'undefined' && !!document.createElement('canvas').getContext('webgl')
++
++  if (!hasWebGL) {
++    return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>WebGL not supported</div>
++  }
++
++  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
++
++  return (
++    <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
++      <ambientLight />
++      <directionalLight position={[2, 2, 2]} />
++      <mesh ref={meshRef} rotation-x={Math.PI / 2}>
++        <icosahedronGeometry args={[1, 0]} />
++        <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
++      </mesh>
++      {prefersReducedMotion ? null : useFrame(() => {
++        meshRef.current?.rotation.y += 0.01
++      })}
++    </Canvas>
++  )
+ }
++
++export default Scene
+

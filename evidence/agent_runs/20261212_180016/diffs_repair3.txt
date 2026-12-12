@@ -1,0 +1,29 @@
+### src/Scene.tsx (1325 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -22,16 +22,14 @@
+           <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
+         </mesh>
+       ) : (
+-        <>
+-          <mesh ref={ref} position={[0, -1, 0]}>
+-            <icosahedronGeometry args={[1, 0]} />
+-            <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
+-          </mesh>
+-          <useFrame(({ clock }) => {
+-            if (ref.current) ref.current.rotation.x += 0.005
+-          }) />
+-        </>
++        <mesh ref={ref} position={[0, -1, 0]}>
++          <icosahedronGeometry args={[1, 0]} />
++          <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
++        </mesh>
+       )}
++      {prefersReducedMotion ? null : useFrame(({ clock }) => {
++        if (ref.current) ref.current.rotation.y += 0.01
++      })}
+     </Canvas>
+   )
+ }
+
+

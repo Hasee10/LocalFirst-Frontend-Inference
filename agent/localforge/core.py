@@ -27,8 +27,18 @@ FORBIDDEN_WORKSPACE_PREFIXES = [
 ]
 
 # Within a workspace, these path components are protected (never writable).
-PROTECTED_COMPONENTS = {".git", "node_modules"}
-PROTECTED_BASENAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
+PROTECTED_COMPONENTS = {".git", "node_modules", "tests", "scripts", ".github", "public"}
+# Protected basenames: manifests, lockfiles, build/test config, type decls.
+PROTECTED_BASENAMES = {
+    "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "package.json",
+    "tsconfig.json", "tsconfig.node.json", "vite.config.ts", "vite.config.js",
+    "postcss.config.js", "tailwind.config.js", "index.html", "vite-env.d.ts",
+}
+# Protected by suffix/prefix: any executable config, env files, declaration files.
+PROTECTED_SUFFIXES = (".config.js", ".config.ts", ".config.mjs", ".config.cjs", ".d.ts")
+PROTECTED_PREFIXES = (".env",)
+# Default: the model may only write under these workspace subdirectories.
+ALLOWED_WRITE_SUBDIRS_DEFAULT = ("src",)
 
 
 @dataclass
@@ -53,6 +63,8 @@ class AgentConfig:
     model: str = os.environ.get("LF_MODEL", "qwen3.5:4b-q4_K_M")
     num_ctx: int = 4096
     use_skills: bool = True            # M10.7 A/B: disable to measure skill value
+    # Explicit write allowlist: the model may only create/modify files under these workspace subdirs.
+    allowed_write_dirs: list[str] = field(default_factory=lambda: list(ALLOWED_WRITE_SUBDIRS_DEFAULT))
     limits: Limits = field(default_factory=Limits)
     # Allowlisted validation commands (argv lists). Run by harness with cwd=workspace.
     validation_commands: list[list[str]] = field(default_factory=list)
@@ -99,8 +111,12 @@ def _has_symlink_or_junction(path: str, root: str) -> bool:
     return False
 
 
-def resolve_in_workspace(ws: str, rel_path: str) -> str:
-    """Return a safe absolute path for rel_path inside ws, or raise SafetyError."""
+def resolve_in_workspace(ws: str, rel_path: str, allowed_subdirs=None) -> str:
+    """Return a safe absolute path for rel_path inside ws, or raise SafetyError.
+
+    allowed_subdirs: when provided (allowlist, e.g. ('src',)), the path's first component must be one
+    of them — writes are confined to explicitly authorized subdirectories, not merely 'not forbidden'.
+    """
     if not rel_path or rel_path.strip() == "":
         raise SafetyError("Empty path.")
     rel_path = rel_path.replace("\\", "/").lstrip("/")
@@ -109,11 +125,23 @@ def resolve_in_workspace(ws: str, rel_path: str) -> str:
     parts = [p for p in rel_path.split("/") if p not in ("", ".")]
     if any(p == ".." for p in parts):
         raise SafetyError(f"Path traversal is not allowed: {rel_path!r}")
-    for p in parts:
-        if p in PROTECTED_COMPONENTS:
+    if not parts:
+        raise SafetyError(f"No file named in path: {rel_path!r}")
+    # Case-insensitive protected-component check (Windows paths are case-insensitive).
+    lower_parts = [p.lower() for p in parts]
+    for p in lower_parts:
+        if p in {c.lower() for c in PROTECTED_COMPONENTS}:
             raise SafetyError(f"Protected directory component: {p!r}")
-    if parts and parts[-1] in PROTECTED_BASENAMES:
-        raise SafetyError(f"Protected file: {parts[-1]!r}")
+    base = parts[-1]
+    lb = base.lower()
+    if lb in {b.lower() for b in PROTECTED_BASENAMES}:
+        raise SafetyError(f"Protected file: {base!r}")
+    if lb.endswith(PROTECTED_SUFFIXES) or lb.startswith(PROTECTED_PREFIXES):
+        raise SafetyError(f"Protected file pattern: {base!r}")
+    if allowed_subdirs is not None:
+        allow = {d.lower() for d in allowed_subdirs}
+        if lower_parts[0] not in allow:
+            raise SafetyError(f"Writes are restricted to {sorted(allow)}; got top-level {parts[0]!r}")
     target = os.path.realpath(os.path.join(ws, *parts))
     ncws, nct = os.path.normcase(ws), os.path.normcase(target)
     if not (nct == ncws or nct.startswith(ncws + os.sep)):

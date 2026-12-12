@@ -1,0 +1,52 @@
+### src/Scene.tsx (1362 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,9 +1,36 @@
+ import React, { useRef } from 'react'
+ import { Canvas, useFrame } from '@react-three/fiber'
+-import { IcosahedronGeometry, MeshStandardMaterial } from 'three'
+ 
+ function Scene() {
+   const meshRef = useRef()
++
++  // Check for WebGL support before rendering
++  const hasWebGL = typeof document !== 'undefined' && 
++    (() => {
++      try {
++        const canvas = document.createElement('canvas')
++        return !!canvas.getContext('webgl') || !!canvas.getContext('experimental-webgl')
++      } catch {
++        return false
++      }
++    })()
++
++  if (!hasWebGL) {
++    return (
++      <div style={{
++        width: '100%',
++        height: '100vh',
++        display: 'flex',
++        alignItems: 'center',
++        justifyContent: 'center',
++        backgroundColor: '#f8fafc',
++        color: '#334155',
++        fontFamily: 'system-ui, sans-serif',
++      }}>
++        <p>WebGL is not supported in this browser.</p>
++      </div>
++    )
++  }
+ 
+   useFrame((state) => {
+     if (meshRef.current) {
+@@ -16,7 +43,7 @@
+     <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
+       <ambientLight intensity={0.5} />
+       <pointLight position={[10, 10, 10]} />
+-      <mesh ref={meshRef as React.RefObject<typeof meshRef.current>}> 
++      <mesh ref={meshRef as React.RefObject<any>}> 
+         <IcosahedronGeometry args={[1, 0]} />
+         <MeshStandardMaterial color="#3b82f6" />
+       </mesh>
+
+

@@ -1,0 +1,37 @@
+### src/Scene.tsx (959 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,4 +1,29 @@
+-// Isolated M10.5 3D fixture. The LocalForge agent overwrites this file with a real R3F scene.
+-export default function Scene() {
+-  return <div style={{ minHeight: '100vh' }}>scene placeholder</div>
++import React, { useRef } from 'react'
++import { Canvas, useFrame } from '@react-three/fiber'
++import { ambientLight, directionalLight } from '@react-three/drei'
++
++function Scene() {
++  const ref = useRef(null)
++  const hasWebGL = typeof document !== 'undefined' && !!document.createElement('canvas').getContext('webgl')
++
++  if (!hasWebGL) {
++    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: '#64748b' }}>WebGL not supported</div>
++  }
++
++  useFrame(() => {
++    if (ref.current) ref.current.rotation.x += 0.005
++  })
++
++  return (
++    <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
++      <ambientLight />
++      <directionalLight position={[2, 2, 2]} />
++      <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]}>
++        <icosahedronGeometry args={[1, 0]} />
++        <meshStandardMaterial color="#6ea8fe" roughness={0.5} metalness={0.1} />
++      </mesh>
++    </Canvas>
++  )
+ }
++
++export default Scene
+

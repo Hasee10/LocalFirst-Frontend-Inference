@@ -158,5 +158,38 @@ class NoDestructiveGit(unittest.TestCase):
             self.assertNotIn(banned, src, f"agent must not reference '{banned}'")
 
 
+class WriteAllowlistAndProtections(unittest.TestCase):
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="lf_ws_")
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def test_write_allowlist_allows_src(self):
+        self.assertTrue(resolve_in_workspace(self.ws, "src/Hero.tsx", allowed_subdirs=("src",)))
+        self.assertTrue(resolve_in_workspace(self.ws, "src/components/Btn.tsx", allowed_subdirs=("src",)))
+
+    def test_write_allowlist_blocks_outside_src(self):
+        for p in ("config.ts", "Hero.tsx", "public/favicon.svg", "docs/readme.md"):
+            with self.assertRaises(SafetyError, msg=p):
+                resolve_in_workspace(self.ws, p, allowed_subdirs=("src",))
+
+    def test_protected_manifests_configs_env_decls(self):
+        for p in ("package.json", "package-lock.json", "tsconfig.json", "vite.config.ts",
+                  "tailwind.config.js", "postcss.config.js", "src/app.config.ts",
+                  "src/types.d.ts", ".env", "src/.env.local", "index.html"):
+            with self.assertRaises(SafetyError, msg=p):
+                resolve_in_workspace(self.ws, p)
+
+    def test_case_insensitive_protected(self):
+        for p in ("Package.json", "NODE_MODULES/x.js", "src/.GIT/x", "Tests/x.ts", "Vite.Config.TS"):
+            with self.assertRaises(SafetyError, msg=p):
+                resolve_in_workspace(self.ws, p)
+
+    def test_tests_and_scripts_dirs_protected(self):
+        for p in ("tests/verify.mjs", "scripts/run.ps1", ".github/workflows/ci.yml"):
+            with self.assertRaises(SafetyError, msg=p):
+                resolve_in_workspace(self.ws, p)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

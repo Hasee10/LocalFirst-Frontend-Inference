@@ -1,0 +1,21 @@
+### src/Scene.tsx (1439 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -1,5 +1,6 @@
+ import React, { useRef } from 'react'
+ import { Canvas, useFrame } from '@react-three/fiber'
++import { IcosahedronGeometry, MeshStandardMaterial } from '@react-three/drei'
+ 
+ function Scene() {
+   const meshRef = useRef()
+@@ -43,7 +44,7 @@
+     <Canvas dpr={[1, 2]} style={{ width: '100%', height: '100vh' }}>
+       <ambientLight intensity={0.5} />
+       <pointLight position={[10, 10, 10]} />
+-      <mesh ref={meshRef as React.RefObject<any>}> 
++      <mesh ref={meshRef as React.RefObject<any>}>
+         <IcosahedronGeometry args={[1, 0]} />
+         <MeshStandardMaterial color="#3b82f6" />
+       </mesh>
+
+
