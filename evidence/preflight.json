@@ -1,0 +1,75 @@
+{
+  "milestone": "M0",
+  "captured_at": "2026-12-12",
+  "captured_by": "Claude Opus 4.8 (bootstrap session)",
+  "host": {
+    "model": "HP EliteBook 840 G5",
+    "os": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_arch": "64-bit",
+    "remote_access_adapter_present": "Parsec Virtual Display Adapter"
+  },
+  "cpu": {
+    "name": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "cores": 4,
+    "logical_processors": 8,
+    "max_clock_mhz": 1896,
+    "address_width": 64
+  },
+  "memory": {
+    "total_ram_gb": 15.85,
+    "free_ram_gb_at_inspection": 5.93,
+    "note": "Free RAM fluctuates; peak process memory measured during M3 benchmarks."
+  },
+  "gpu": {
+    "adapters": [
+      {"name": "Parsec Virtual Display Adapter", "driver": "0.45.0.0", "vram_gb": 0, "usable_for_inference": false},
+      {"name": "Intel(R) UHD Graphics 620", "driver": "31.0.101.2130", "vram_gb": 1, "usable_for_inference": false, "reason": "Integrated iGPU; not an Ollama-supported accelerator backend."}
+    ],
+    "inference_placement": "CPU (no supported GPU accelerator present)"
+  },
+  "disks": {
+    "physical": {"model": "Samsung SSD 970 EVO Plus 500GB", "media_type": "SSD"},
+    "logical_free_gb": {"C": 2.60, "D": 28.73, "E": 12.08},
+    "critical": "C: critically low (~2.6 GB). All substantial writes go to D:.",
+    "d_working_budget_gb": "~18 (keeping >=10 GB free reserve on D:)",
+    "pagefile": "D:\\pagefile.sys (allocated 11264 MB)"
+  },
+  "toolchain_existing": {
+    "node": {"version": "v22.22.3", "path": "C:\\Program Files\\nodejs\\node.exe"},
+    "npm": {"version": "10.9.8"},
+    "python": {"version": "3.10.11", "path": "C:\\Users\\hp\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"},
+    "py_launcher": {"version": "3.13.6", "path": "C:\\WINDOWS\\py.exe"},
+    "git": {"version": "2.55.0.windows.1", "path": "C:\\Program Files\\Git\\cmd\\git.exe"}
+  },
+  "ollama_existing": {
+    "installed": true,
+    "version": "0.40.16",
+    "binary_path": "D:\\Ollama\\ollama.exe",
+    "install_total_size_mb": 3197.30,
+    "lib_size_mb": 3124.82,
+    "install_needed": false,
+    "note": "Pre-existing shared install on D:. Will be COPIED (not modified) into LocalForge runtime per isolation directive."
+  },
+  "port_11434": "nothing listening at inspection time",
+  "preexisting_global_env_vars_OBSERVED_NOT_MODIFIED": {
+    "OLLAMA_MODELS": "D:\\ERP_AI_Local_Lab\\models\\ollama",
+    "OLLAMA_HOST": "127.0.0.1:11434",
+    "OLLAMA_NO_CLOUD": "1",
+    "OLLAMA_NUM_PARALLEL": "1",
+    "OLLAMA_MAX_LOADED_MODELS": "2",
+    "note": "These belong to the frozen ERP_AI_Local_Lab baseline. LocalForge uses PROCESS-SCOPED vars only and does not alter these."
+  },
+  "existing_models_found": {
+    "location": "D:\\ERP_AI_Local_Lab\\models\\ollama",
+    "blobs_total_gb": 5.50,
+    "models": ["qwen3-embedding:0.6b", "qwen3.5:2b-q4_K_M", "qwen3.5:4b-q4_K_M"],
+    "primary_model_already_present": "qwen3.5:4b-q4_K_M (includes a vision mmproj projector; multimodal)"
+  },
+  "recycle_bin_cleanup": {
+    "authorized_by_user": true,
+    "scope": "Recycle Bins on C:, D:, E: only",
+    "result": "Bins emptied where present; they were essentially empty. No meaningful space recovered (within measurement noise).",
+    "free_gb_after": {"C": 2.61, "D": 28.73, "E": 12.13}
+  }
+}

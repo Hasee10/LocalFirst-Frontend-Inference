@@ -1,0 +1,30 @@
+# ERP Isolation Report
+
+_Frozen baseline: `D:\ERP_AI_Local_Lab` — treated as read-only throughout the LocalForge bootstrap._
+
+## Isolation guarantees applied
+
+| Concern | LocalForge approach |
+|---------|--------------------|
+| Project files | LocalForge lives entirely under `D:\Local_Frontend_Inference`. No ERP path is written. |
+| Model weights | ERP's `qwen3.5:4b` blobs are **copied** (byte-for-byte) into `D:\Local_Frontend_Inference\models`. Source opened read-only. No symlink/junction/hardlink. |
+| Runtime binaries | ERP/shared Ollama at `D:\Ollama` is **copied** into `D:\Local_Frontend_Inference\runtime\ollama`. Source never upgraded/reinstalled/modified. |
+| Environment vars | LocalForge sets **process-scoped** `OLLAMA_*` only (within its own PowerShell scripts). Machine/user-level env vars are left exactly as observed. |
+| Port | LocalForge binds **127.0.0.1:11435**. ERP default is 11434. No port collision. |
+| Concurrency | LocalForge runs `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=1`. Operator should avoid running ERP + LocalForge inference simultaneously (CPU-only host). |
+| Cloud | `OLLAMA_NO_CLOUD=1` (process-scoped). |
+| Services / processes | No ERP process is started or stopped. |
+
+## Pre-bootstrap integrity (2026-12-12)
+
+- ERP model blobs: **14 files, 5.503 GB total.**
+- Manifests (SHA-256, first 16 hex): embedding/0.6b `D84267E5DF12E19A`, qwen3.5/2b `2FCBA4E039B23928`, qwen3.5/4b `0BFD9B30A103A15F`.
+- All 7 blobs referenced by the `qwen3.5:4b` manifest verified: file SHA-256 == digest in filename → **MATCH** (see `erp_baseline_pre.json`).
+- Runtime source `D:\Ollama`: Ollama **0.40.16**, 3197.30 MB.
+
+## Post-bootstrap verification
+To be completed at M9: re-hash ERP manifests + blob inventory and confirm identical to the pre-baseline above. Any difference is a reportable isolation failure.
+
+## Known limitations
+- A full SHA-256 of all 5.503 GB of ERP blobs on every pass is time-costly; integrity is tracked via (a) the manifest hashes above and (b) blob filenames (which are themselves SHA-256 digests) plus count/size. The 7 blobs LocalForge actually reads are fully hash-verified.
+- CPU-only host: LocalForge and ERP must not run inference concurrently for acceptable performance; this is an operational note, not an isolation breach.

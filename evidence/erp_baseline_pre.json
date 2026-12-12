@@ -1,0 +1,31 @@
+{
+  "purpose": "Pre-bootstrap integrity baseline of the frozen ERP_AI_Local_Lab. Re-verified at M9 (post).",
+  "captured_at": "2026-12-12",
+  "erp_root": "D:\\ERP_AI_Local_Lab",
+  "model_store": "D:\\ERP_AI_Local_Lab\\models\\ollama",
+  "global_env_vars_observed_not_modified": {
+    "OLLAMA_MODELS": "D:\\ERP_AI_Local_Lab\\models\\ollama",
+    "OLLAMA_HOST": "127.0.0.1:11434",
+    "OLLAMA_NO_CLOUD": "1",
+    "OLLAMA_NUM_PARALLEL": "1",
+    "OLLAMA_MAX_LOADED_MODELS": "2"
+  },
+  "blobs": {"count": 14, "total_gb": 5.503},
+  "manifests_sha256_16": {
+    "qwen3-embedding/0.6b": "D84267E5DF12E19A",
+    "qwen3.5/2b-q4_K_M": "2FCBA4E039B23928",
+    "qwen3.5/4b-q4_K_M": "0BFD9B30A103A15F"
+  },
+  "primary_model_4b_blobs_verified": [
+    {"role": "config",    "digest": "788a4d94bc3f431ac0cd067005be4b838a09330427962952420b05d10ecf84db", "bytes": 177,        "integrity": "MATCH"},
+    {"role": "projector", "digest": "e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60", "bytes": 675569120,  "integrity": "MATCH"},
+    {"role": "model",     "digest": "a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50", "bytes": 2648593216, "integrity": "MATCH"},
+    {"role": "template",  "digest": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315", "bytes": 13,         "integrity": "MATCH"},
+    {"role": "license",   "digest": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32", "bytes": 11343,      "integrity": "MATCH"},
+    {"role": "params",    "digest": "9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff", "bytes": 65,         "integrity": "MATCH"},
+    {"role": "nested",    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04", "bytes": 1088,       "integrity": "MATCH"}
+  ],
+  "primary_model_copy_total_bytes": 3325175022,
+  "runtime_source": {"path": "D:\\Ollama", "version": "0.40.16", "total_size_mb": 3197.30},
+  "modification_policy": "LocalForge reads these paths only. No writes, renames, moves, or deletes to any ERP path, binary, manifest, blob, env var, service, or config."
+}

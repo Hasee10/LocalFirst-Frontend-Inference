@@ -1,0 +1,25 @@
+# Model weights and runtime binaries (large, reproducible, never committed)
+/models/
+/runtime/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Large raw evidence artifacts (keep JSON/MD reports, ignore bulky captures)
+evidence/**/*.png
+evidence/**/*.mp4
+evidence/raw/
+*.log
+
+# OS
+Thumbs.db
+desktop.ini

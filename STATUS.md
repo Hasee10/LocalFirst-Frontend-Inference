@@ -1,0 +1,41 @@
+# LocalForge — STATUS
+
+_Last updated: 2026-12-12 (bootstrap session)_
+
+Project root: `D:\Local_Frontend_Inference`
+Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineering agent (LocalForge). The flagship 3D landing page is **not** built in this session — it is produced later by the local agent.
+
+## Milestone status
+
+| ID | Milestone | Status | Notes |
+|----|-----------|--------|-------|
+| M0 | Hardware/disk/tooling preflight | ✅ PASS | CPU-only host confirmed; evidence/preflight.json written. Recycle Bins emptied (negligible recovery). |
+| —  | ERP isolation baseline | ✅ DONE | 7 blobs + manifests hashed; ERP_ISOLATION_REPORT.md written. ERP read-only. |
+| M1 | Local inference runtime (isolated, port 11435) | ✅ PASS | Runtime copied (3.2 GB) to runtime/ollama; serving on 127.0.0.1:11435; 11434 untouched. |
+| M2 | Primary model (qwen3.5:4b) copy + verify | ✅ PASS | 7 blobs + manifest copied, all dest SHA-256 MATCH. Cold load 5.2s; gen works; 100% CPU. |
+| M3 | Real model benchmark | ⏳ IN PROGRESS | First reading ~7.6 gen tok/s @ 4096 ctx. |
+| M4 | Lightweight Python frontend agent | ⬜ TODO | |
+| M5 | Knowledge + skills | ⬜ TODO | |
+| M6 | Frontend dev foundation | ⬜ TODO | |
+| M7 | Verification engine | ⬜ TODO | |
+| M8 | Autonomous acceptance demonstration | ⬜ TODO | Most important milestone. |
+| M9 | Handover | ⬜ TODO | |
+
+## Key host facts (from M0)
+- i5-8350U, 4C/8T @ 1.7GHz. No inference GPU → **CPU inference**.
+- RAM 15.85 GB total (~6 GB free at inspection). 4B Q4 fits; peak memory measured in M3.
+- Disk: **C: 2.6 GB free (critical)**, D: 28.73 GB free (NVMe SSD), E: 12 GB. All substantial writes → D:. Reserve ≥10 GB free on D:.
+- Toolchain present: Node v22.22.3, npm 10.9.8, Python 3.10.11, Git 2.55. No installs needed.
+- Ollama 0.40.16 present at `D:\Ollama`.
+
+## Isolation constraints (user directive)
+- Root `D:\Local_Frontend_Inference`; everything substantial on D:.
+- Frozen ERP baseline `D:\ERP_AI_Local_Lab` — **read-only**, never modified.
+- Runtime port **11435**; **process-scoped** env vars only; global env vars untouched.
+- Independent model store (copied, no symlinks/junctions); cloud inference disabled; 1 loaded model, 1 parallel request.
+- Claude must not build the flagship landing page.
+
+## Open risks / watch items
+- RAM headroom is tight for 8192-context + vision; measure before enabling.
+- C: must not be consumed; verify caches (npm, Playwright) resolve to D:.
+- `qwen3.5:4b` tag predates Claude's training cutoff but is verified present locally (pulled from official registry); digest re-verified in M2.

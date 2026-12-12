@@ -1,0 +1,24 @@
+# LocalForge process-scoped environment.
+# Dot-source this (". .\env.ps1") — it sets $env:* for THIS PowerShell process only.
+# It never calls [Environment]::SetEnvironmentVariable, so machine/user env vars are untouched.
+
+$LF_ROOT    = "D:\Local_Frontend_Inference"
+$LF_BIN     = Join-Path $LF_ROOT "runtime\ollama\ollama.exe"
+$LF_MODELS  = Join-Path $LF_ROOT "models"
+$LF_TMP     = Join-Path $LF_ROOT "runtime\tmp"
+$LF_LOG     = Join-Path $LF_ROOT "runtime\server.log"
+$LF_PIDFILE = Join-Path $LF_ROOT "runtime\server.pid"
+$LF_HOST    = "127.0.0.1:11435"
+$LF_BASEURL = "http://127.0.0.1:11435"
+
+New-Item -ItemType Directory -Force -Path $LF_MODELS, $LF_TMP | Out-Null
+
+$env:OLLAMA_MODELS            = $LF_MODELS
+$env:OLLAMA_HOST              = $LF_HOST
+$env:OLLAMA_NO_CLOUD          = "1"
+$env:OLLAMA_NUM_PARALLEL      = "1"
+$env:OLLAMA_MAX_LOADED_MODELS = "1"
+$env:OLLAMA_KEEP_ALIVE        = "5m"
+# Keep all temp/scratch off the critically-low C: drive.
+$env:TMP  = $LF_TMP
+$env:TEMP = $LF_TMP
