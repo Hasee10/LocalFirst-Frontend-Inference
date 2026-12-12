@@ -7,13 +7,12 @@
 
 Ordinary use needs no Claude session and no manual multi-command PowerShell: one brief, one command.
 Every mode reuses the same safety boundary, build + browser gates, bounded repair, and non-destructive
-rollback. Runs only inside D:\\Local_Frontend_Inference against the isolated endpoint 127.0.0.1:11435.
+rollback. Portable: the project root is derived from this file's location (override with env LF_ROOT);
+inference uses the isolated endpoint (override with env LF_BASEURL, default 127.0.0.1:11435).
 """
 from __future__ import annotations
 import argparse, os, re, sys, urllib.request, json
 from pathlib import Path
-
-LF_ROOT = Path(r"D:\Local_Frontend_Inference")
 
 
 def ensure_runtime(base_url: str) -> str:
@@ -27,9 +26,10 @@ def ensure_runtime(base_url: str) -> str:
 
 
 def _project_root_guard() -> Path:
-    root = Path(__file__).resolve().parent.parent
-    if os.path.normcase(str(root)) != os.path.normcase(str(LF_ROOT.resolve())):
-        raise SystemExit("[forge] must run from inside D:\\Local_Frontend_Inference")
+    env = os.environ.get("LF_ROOT")
+    root = Path(env).resolve() if env else Path(__file__).resolve().parent.parent
+    if not (root / "agent" / "localforge").is_dir() or not (root / "frontend").is_dir():
+        raise SystemExit(f"[forge] not a LocalForge checkout: {root} (expected agent/ and frontend/)")
     sys.path.insert(0, str(root / "agent"))
     return root
 
@@ -45,18 +45,23 @@ def _task_file(root: Path, workspace: Path, rel_or_abs: str) -> str:
 
 
 def build_cfg(root: Path, task_file: str, *, max_output_tokens: int, max_repairs: int,
-              allowed_write_dirs=None, browser: bool = True, max_files: int = 1):
+              allow_corrective: bool = False, allowed_write_dirs=None, browser: bool = True,
+              max_files: int = 1):
     from localforge.core import AgentConfig, Limits
     workspace = root / "frontend"
     browser_cmd = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                     str(root / "scripts" / "verify-frontend.ps1"), "-SkipBuild"] if browser else [])
+    # Hard total inference-call budget: initial + (corrective per attempt) + repairs, + small margin.
+    budget = 1 + (1 if allow_corrective else 0) + max_repairs * (2 if allow_corrective else 1) + 1
     return AgentConfig(
         workspace=str(workspace), task_file=task_file,
-        base_url="http://127.0.0.1:11435", model="qwen3.5:4b-q4_K_M", num_ctx=4096,
+        base_url=os.environ.get("LF_BASEURL", "http://127.0.0.1:11435"),
+        model=os.environ.get("LF_MODEL", "qwen3.5:4b-q4_K_M"), num_ctx=4096,
         use_skills=True,
         allowed_write_dirs=list(allowed_write_dirs or ["src"]),
         limits=Limits(max_files_per_run=max_files, max_repair_attempts=max_repairs,
-                      max_output_tokens=max_output_tokens),
+                      max_output_tokens=max_output_tokens,
+                      allow_corrective=allow_corrective, max_total_inference_calls=budget),
         evidence_dir=str(root / "evidence" / "agent_runs"),
         validation_commands=[["npm.cmd", "run", "build"]],
         browser_verify_command=browser_cmd,
@@ -71,7 +76,9 @@ def cmd_create(args, root: Path) -> int:
     if not re.fullmatch(r"src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:tsx|ts|jsx|js|css)", target):
         raise SystemExit("[forge] --target must be one explicit frontend src/ source path")
     cfg = build_cfg(root, task_file, max_output_tokens=args.max_output_tokens,
-                    max_repairs=args.max_repairs, browser=not args.no_browser)
+                    max_repairs=args.max_repairs,
+                    allow_corrective=args.allow_corrective or args.max_repairs > 0,
+                    browser=not args.no_browser)
     ensure_runtime(cfg.base_url)
     agent = CreateAgent(cfg, target=target, allow_svg=args.allow_svg, edit=args.edit)
     report = agent.run()
@@ -86,7 +93,9 @@ def cmd_patch(args, root: Path) -> int:
     if not re.fullmatch(r"src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:tsx|ts|jsx|js|css)", target):
         raise SystemExit("[forge] --target must be one explicit frontend src/ source path")
     cfg = build_cfg(root, task_file, max_output_tokens=args.max_output_tokens,
-                    max_repairs=args.max_repairs, browser=not args.no_browser)
+                    max_repairs=args.max_repairs,
+                    allow_corrective=args.allow_corrective or args.max_repairs > 0,
+                    browser=not args.no_browser)
     ensure_runtime(cfg.base_url)
     report = PatchAgent(cfg, target=target, allow_svg=args.allow_svg).run()
     return 0 if report.get("result") == "PASS" else 1
@@ -97,7 +106,9 @@ def cmd_compose(args, root: Path) -> int:
     workspace = root / "frontend"
     brief = _task_file(root, workspace, args.brief)
     cfg = build_cfg(root, brief, max_output_tokens=args.max_output_tokens,
-                    max_repairs=args.max_repairs, browser=not args.no_browser)
+                    max_repairs=args.max_repairs,
+                    allow_corrective=args.allow_corrective or args.max_repairs > 0,
+                    browser=not args.no_browser)
     ensure_runtime(cfg.base_url)
     report = ComposeAgent(cfg).run()
     return 0 if report.get("result") == "PASS" else 1
@@ -115,6 +126,8 @@ def main() -> int:
     c.add_argument("--edit", action="store_true", help="include current target source for editing")
     c.add_argument("--max-output-tokens", type=int, default=1200)
     c.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    c.add_argument("--allow-corrective", action="store_true",
+                   help="permit one corrective inference retry even when --max-repairs 0")
     c.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
     p = sub.add_parser("patch", help="secondary: targeted exact-match edits to an existing file")
@@ -123,12 +136,16 @@ def main() -> int:
     p.add_argument("--allow-svg", action="store_true", help="permit SVG in the edited result")
     p.add_argument("--max-output-tokens", type=int, default=500)
     p.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    p.add_argument("--allow-corrective", action="store_true",
+                   help="permit one corrective inference retry even when --max-repairs 0")
     p.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
     m = sub.add_parser("compose", help="primary: local model emits a design spec; foundation assembles it")
     m.add_argument("--brief", required=True, help="brand/design brief Markdown file inside frontend/")
     m.add_argument("--max-output-tokens", type=int, default=650)
     m.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    m.add_argument("--allow-corrective", action="store_true",
+                   help="permit one corrective inference retry even when --max-repairs 0")
     m.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
     args = ap.parse_args()

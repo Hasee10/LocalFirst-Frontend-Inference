@@ -2,14 +2,16 @@
 from __future__ import annotations
 import json, os, time, urllib.request
 from datetime import datetime, timezone
-from .core import redact
+from .core import redact, BudgetError
 
 class OllamaClient:
-    def __init__(self, base_url: str, model: str, evidence_run_dir: str, timeout_s: int = 600):
+    def __init__(self, base_url: str, model: str, evidence_run_dir: str, timeout_s: int = 600,
+                 max_calls: int = 0):
         self.base = base_url.rstrip("/")
         self.model = model
         self.evidence_dir = evidence_run_dir
         self.timeout = timeout_s
+        self.max_calls = max_calls   # 0 = unlimited; otherwise hard cap on total generate() calls
         os.makedirs(self.evidence_dir, exist_ok=True)
         self._n = 0
 
@@ -43,6 +45,9 @@ class OllamaClient:
         if fmt: body["format"] = fmt
         if images: body["images"] = images
 
+        if self.max_calls and self._n >= self.max_calls:
+            raise BudgetError(f"inference-call budget exhausted ({self.max_calls} calls); "
+                              f"refusing further generation (no silent extra calls).")
         self._n += 1
         t0 = time.time()
         err = None

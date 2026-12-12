@@ -15,6 +15,9 @@ frontend/*.log
 # agent run snapshots duplicate workspace source — keep reports/diffs/inference, drop bulky copies
 evidence/agent_runs/**/pre_task_snapshot/
 
+# Per-engineer projects (may hold confidential briefs / generated client code) — never pushed.
+/projects/
+
 # Python
 __pycache__/
 *.pyc

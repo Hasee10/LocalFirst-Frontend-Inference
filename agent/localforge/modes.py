@@ -236,9 +236,11 @@ class PatchAgent(_ModeMixin, LocalForgeAgent):
                 "unique in the file above.")
         feedback = ""
         last_exc = None
-        # Exactly one explicit, LOGGED, counted corrective retry when a find does not match verbatim
-        # (the 4B model often adds quotes/whitespace). Not a hidden recovery; never a full-file fallback.
-        for i in range(2):
+        # At most one explicit, LOGGED, counted corrective retry when a find does not match verbatim
+        # (the 4B model often adds quotes/whitespace). Disabled when allow_corrective is False
+        # (e.g. --max-repairs 0). Not a hidden recovery; never a full-file fallback.
+        max_attempts = 1 + (1 if self.cfg.limits.allow_corrective else 0)
+        for i in range(max_attempts):
             prompt = base + feedback
             in_tok = approx_tokens(PATCH_SYSTEM + prompt)
             cap = min(self.cfg.limits.max_output_tokens, self.cfg.num_ctx - in_tok - 96)
@@ -262,7 +264,7 @@ class PatchAgent(_ModeMixin, LocalForgeAgent):
                 new_source = apply_exact_edits(current, edits)
             except PatchError as e:
                 last_exc = e
-                if i == 0:
+                if i + 1 < max_attempts:
                     bad = [ed.get("find") for ed in edits if isinstance(ed, dict)
                            and isinstance(ed.get("find"), str) and current.count(ed["find"]) != 1]
                     feedback = ("\n\nYOUR PREVIOUS EDITS WERE REJECTED: " + str(e) +
@@ -520,7 +522,9 @@ class ComposeAgent(_ModeMixin, LocalForgeAgent):
                 "Return the design spec now.")
         feedback = ""
         last_exc = None
-        for i in range(2):   # initial + one explicit bounded corrective retry
+        # initial + at most one explicit bounded corrective retry (disabled when allow_corrective=False)
+        max_attempts = 1 + (1 if self.cfg.limits.allow_corrective else 0)
+        for i in range(max_attempts):
             prompt = base + feedback
             in_tok = approx_tokens(COMPOSE_SYSTEM + prompt)
             cap = min(self.cfg.limits.max_output_tokens, self.cfg.num_ctx - in_tok - 96)
@@ -539,7 +543,7 @@ class ComposeAgent(_ModeMixin, LocalForgeAgent):
                 spec = validate_and_complete_spec(raw)
             except ComposeError as e:
                 last_exc = e
-                if i == 0:
+                if i + 1 < max_attempts:
                     feedback = ("\n\nYOUR PREVIOUS SPEC WAS REJECTED: " + str(e) +
                                 " Return a corrected spec that fixes exactly this.")
                     self._say(f"[compose] corrective retry queued: {e}")

@@ -91,7 +91,8 @@ class LocalForgeAgent:
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.run_dir = os.path.join(cfg.evidence_dir, ts)
         os.makedirs(self.run_dir, exist_ok=True)
-        self.client = OllamaClient(cfg.base_url, cfg.model, self.run_dir, cfg.limits.model_timeout_s)
+        self.client = OllamaClient(cfg.base_url, cfg.model, self.run_dir, cfg.limits.model_timeout_s,
+                                   max_calls=cfg.limits.max_total_inference_calls)
         self.snap = WorkspaceSnapshot(self.ws, self.run_dir)
         self.log: list[str] = []
 

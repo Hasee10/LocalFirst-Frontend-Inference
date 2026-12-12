@@ -2,7 +2,8 @@
 # Dot-source this (". .\env.ps1") — it sets $env:* for THIS PowerShell process only.
 # It never calls [Environment]::SetEnvironmentVariable, so machine/user env vars are untouched.
 
-$LF_ROOT    = "D:\Local_Frontend_Inference"
+# Portable root: env override, else the parent of scripts/ (this file's directory).
+if ($env:LF_ROOT) { $LF_ROOT = $env:LF_ROOT } else { $LF_ROOT = Split-Path $PSScriptRoot -Parent }
 $LF_BIN     = Join-Path $LF_ROOT "runtime\ollama\ollama.exe"
 $LF_MODELS  = Join-Path $LF_ROOT "models"
 $LF_TMP     = Join-Path $LF_ROOT "runtime\tmp"

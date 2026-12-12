@@ -12,8 +12,13 @@ import os, re, json
 from dataclasses import dataclass, field
 from typing import Any
 
-LF_ROOT = r"D:\Local_Frontend_Inference"
-ERP_ROOT = r"D:\ERP_AI_Local_Lab"
+# Portable roots. Default LF_ROOT is derived from this file's location
+# (<LF_ROOT>/agent/localforge/core.py), so a fresh checkout works anywhere; override with env LF_ROOT.
+# The ERP baseline stays protected; its path is configurable (env LF_ERP_ROOT) but defaults to the
+# approved location so ERP isolation holds out of the box.
+_DEFAULT_LF_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LF_ROOT = os.environ.get("LF_ROOT", _DEFAULT_LF_ROOT)
+ERP_ROOT = os.environ.get("LF_ERP_ROOT", r"D:\ERP_AI_Local_Lab")
 
 # Directories the agent must never treat as a workspace or write into.
 FORBIDDEN_WORKSPACE_PREFIXES = [
@@ -48,6 +53,12 @@ class Limits:
     max_files_per_run: int = 25
     max_repair_attempts: int = 3
     model_timeout_s: int = 600
+    # Hard cap on TOTAL inference calls per run (plan + sections + corrective retries + repairs).
+    # 0 = unlimited. Exceeding it raises BudgetError (never a silent extra call).
+    max_total_inference_calls: int = 12
+    # When False, modes perform NO in-mode corrective retry (schema/spec fixes). forge sets this False
+    # when --max-repairs 0 unless --allow-corrective is passed, so MaxRepairs=0 truly disables retries.
+    allow_corrective: bool = True
     # Token budgets for the proven 4096-ctx environment (approx; chars/4 heuristic).
     max_output_tokens: int = 1600          # num_predict; leaves input headroom within 4096 ctx
     max_input_tokens: int = 2200           # prompt budget; warn/trim beyond this
@@ -85,6 +96,11 @@ class AgentConfig:
 
 
 class SafetyError(Exception):
+    pass
+
+
+class BudgetError(Exception):
+    """Raised when a run would exceed its total inference-call budget (no silent extra calls)."""
     pass
 
 
