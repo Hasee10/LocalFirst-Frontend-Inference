@@ -4,6 +4,18 @@ _Updated 2026-12-12 after M10 hardening + independent-audit corrections._
 Repo: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`).
 The flagship landing page is **not** built by Claude — it is produced next by the **local agent** (commands in §11).
 
+## 0. Generation Engine V2 (2026-12-13) — efficiency + reliability
+The engine now produces professional frontends efficiently with **zero paid inference**, via one
+standalone command (no Claude session): `.\scripts\forge.ps1 compose <brief.md>` (`patch` / `create` too).
+Root cause of the earlier Hero failures: the 4B model spent its output budget on a memorized GitHub SVG
+`<path>` (even when SVG was forbidden) and the hidden JSON-recovery call doubled cost + hallucinated.
+Fix: three narrow modes — **COMPOSE** (primary; model emits a schema-constrained, independently
+validated, AA-by-construction design spec that deterministic code assembles from the Claude-authored
+`src/foundation`), **PATCH** (exact-match edits), **CREATE** (novel files; boilerplate blocked).
+Demos A–E all build + pass all 9 browser gates with real local inference (COMPOSE ~300 gen tokens/run;
+PATCH 133 vs 424 to regenerate). Full report: `evidence/GENERATION_V2_REPORT.md`; diagnosis:
+`evidence/GENERATION_V2_DIAGNOSIS.md`. ERP re-verified unchanged.
+
 ## 1. M0–M10 acceptance matrix
 
 | ID | Milestone | Status | Evidence |

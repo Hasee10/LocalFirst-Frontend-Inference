@@ -40,6 +40,19 @@ Re-verified after all M10 hardening + audit corrections: manifest SHA-256s **unc
 `OLLAMA_MODELS` (User) still `D:\ERP_AI_Local_Lab\models\ollama`, shared `D:\Ollama\ollama.exe` intact, and
 **no ERP ollama process was started** by LocalForge. ERP remained frozen and untouched throughout.
 
+## Generation Engine V2 re-check (2026-12-12) — PASS
+Re-verified after the V2 work (CREATE/PATCH/COMPOSE modes, foundation, forge CLI, Demos A–E, all of
+which ran local inference against the isolated 11435 endpoint):
+- Manifest SHA-256s **unchanged**: qwen3-embedding/0.6b `D84267E5DF12E19A`, qwen3.5/2b-q4_K_M
+  `2FCBA4E039B23928`, qwen3.5/4b-q4_K_M `0BFD9B30A103A15F` — identical to the pre-bootstrap baseline.
+- Blobs: **14 files, 5.503 GB** — unchanged.
+- Global `OLLAMA_MODELS` (User scope) still `D:\ERP_AI_Local_Lab\models\ollama`; Machine scope empty —
+  **not modified** (V2 used only process-scoped env via scripts/env.ps1).
+- Only `ollama.exe` running is the LocalForge runtime (`D:\Local_Frontend_Inference\runtime\ollama\ollama.exe`,
+  PID observed 7204). **No ERP process was started.**
+
+**Conclusion: ERP remained frozen and untouched throughout Generation Engine V2.**
+
 ## Known limitations
 - A full SHA-256 of all 5.503 GB of ERP blobs on every pass is time-costly; integrity is tracked via (a) the manifest hashes above and (b) blob filenames (which are themselves SHA-256 digests) plus count/size. The 7 blobs LocalForge actually reads are fully hash-verified.
 - CPU-only host: LocalForge and ERP must not run inference concurrently for acceptable performance; this is an operational note, not an isolation breach.

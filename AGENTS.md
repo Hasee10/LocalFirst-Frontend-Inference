@@ -27,6 +27,17 @@ The model must return exactly one JSON object:
 Structured file ops are the **primary** mechanism (not native tool-calling), so behavior is
 deterministic and validatable.
 
+**Generation Engine V2 modes** (`agent/forge.py`, `scripts/forge.ps1`) — all reuse the same safety
+boundary, build + browser gates, bounded repair and non-destructive rollback:
+- **COMPOSE** (primary): the model returns only a schema-constrained design spec; deterministic code
+  validates it independently (enums, hex, href, WCAG-AA contrast) and assembles the Claude-authored
+  `frontend/src/foundation` primitives. The model never writes JSX/CSS/Three.js.
+- **PATCH** (secondary): schema-constrained exact-match find/replace on one existing file.
+- **CREATE** (fallback): raw single-file source for a novel component; boilerplate prevented + rejected.
+No hidden retries, no full-file fallback: schema-constrained decoding, at most one explicit logged
+corrective retry, explicit `done_reason`, bounded output budgets. The foundation is Claude-authored and
+clearly labeled; the local model makes the design/composition/customization decisions.
+
 ## Loop
 `checkpoint → select skills → read files → request ops → validate schema+paths → diff → write →
 run allowlisted validation → (≤3 bounded repairs) → pass? commit : rollback`. All steps and raw

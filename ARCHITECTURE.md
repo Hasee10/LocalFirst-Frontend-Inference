@@ -13,16 +13,35 @@ D:\Local_Frontend_Inference
 ├─ agent/
 │  ├─ localforge/         # the agent package
 │  │  ├─ core.py          # config + safety boundary + schema validation + redaction
-│  │  ├─ client.py        # Ollama HTTP client + evidence logging (redacted)
+│  │  ├─ client.py        # Ollama HTTP client (schema/stop/done_reason) + evidence logging
 │  │  ├─ skills.py        # progressive skill selection (metadata + task keywords)
-│  │  └─ agent.py         # orchestrator: task→skills→context→ops→validate→bounded repair
-│  └─ run_task.py         # CLI entry point
+│  │  ├─ agent.py         # orchestrator: task→skills→context→ops→validate→bounded repair
+│  │  └─ modes.py         # V2 generation modes: COMPOSE (primary) / PATCH / CREATE
+│  ├─ forge.py            # V2 single CLI (compose|patch|create)
+│  └─ run_task.py         # legacy JSON-ops CLI
 ├─ skills/                # compact Markdown skills with frontmatter (name/activation/priority)
 ├─ knowledge/             # reference notes (progressive-load, not injected wholesale)
 ├─ benchmark/             # bench.py harness + fixtures
-├─ frontend/              # minimal Vite+React+TS scaffold + smoke project (M6/M8)
-└─ evidence/              # preflight, benchmarks, agent_runs, isolation + handover reports
+├─ frontend/              # Vite+React+TS app
+│  └─ src/foundation/     # Claude-authored editorial hero foundation (COMPOSE assembles this)
+└─ evidence/              # preflight, benchmarks, agent_runs, demos, isolation + reports
 ```
+
+## Generation modes (V2) — `agent/forge.py` / `scripts/forge.ps1`
+A 4B CPU model wastes its budget free-generating whole files (memorized boilerplate + fabrications;
+see evidence/GENERATION_V2_DIAGNOSIS.md). V2 narrows the model's job into three modes that all reuse the
+same snapshot → build + browser-gate → bounded-repair → non-destructive rollback loop:
+- **COMPOSE (primary)** — the model returns ONLY a schema-constrained design spec (layout, palette,
+  display, geometry, motion, copy). Deterministic code validates it independently (enums, hex, href,
+  **WCAG-AA contrast**) and assembles the Claude-authored `src/foundation` primitives into
+  `src/generated/heroSpec.ts`. The model never writes JSX/CSS/Three.js.
+- **PATCH (secondary)** — schema-constrained exact-match find/replace on one existing file; deterministic
+  apply rejects missing/ambiguous/overlapping edits before any write.
+- **CREATE (fallback)** — raw single-file source for a novel component; boilerplate prevented (stop
+  sequences) + rejected; truncation rejected; no hidden recovery.
+
+Reliability rules: schema-constrained decoding (no JSON-recovery call), explicit `done_reason`, bounded
+output budgets, at most one explicit logged corrective retry, and no fallback to full-file generation.
 
 ## Data flow (one agent task)
 1. `run_task.py` loads a **task file** + a canonical **workspace** (a frontend project dir).

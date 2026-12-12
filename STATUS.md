@@ -21,8 +21,16 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | M8 | Autonomous acceptance demonstration | ✅ PASS | Local model generated hero; gates caught real a11y defect; agent repaired injected compile defect AND the contrast defect. |
 | M9 | Handover | ✅ PASS | HANDOVER.md + launch scripts; single-branch `main`; ERP post-check PASS. |
 | M10 | Hardening + audit corrections | ✅ PASS | Browser-verify in auto-repair loop (demonstrated); token budgets; write allowlist + protected files (tests 18/18); verifier fixes (keyboard/interaction/dark-scheme/fail-closed/port-ownership); decoded-pixel 3D + Claude-authored R3F reference (verified) + local-agent customization; npm audit reviewed; pushed to origin/main. |
+| V2 | Generation Engine V2 (efficiency + reliability) | ✅ PASS | Root-caused the boilerplate-budget failures; three modes **COMPOSE/PATCH/CREATE** (schema-constrained, independently validated, AA-by-construction); Claude-authored editorial `src/foundation` + configurable 3D; single standalone `forge.ps1`; Demos A–E all build + 9/9 browser gates PASS with real local inference; tests 55/55; ERP unchanged; pushed to origin/main. See `evidence/GENERATION_V2_REPORT.md`. |
 
 > Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`, in sync).
+
+## Generation Engine V2 (2026-12-12)
+The local engine now produces professional frontends efficiently without any paid inference. Ordinary use
+is one standalone command: `.\scripts\forge.ps1 compose <brief.md>` (also `patch` / `create`). COMPOSE is
+the primary path (~300 generated tokens/run); PATCH is the token-cheap editor (~133 tokens vs 424 to
+regenerate the same file); CREATE is the fallback for novel files. Full report + measured numbers:
+`evidence/GENERATION_V2_REPORT.md`; diagnosis: `evidence/GENERATION_V2_DIAGNOSIS.md`.
 
 ## Key host facts (from M0)
 - i5-8350U, 4C/8T @ 1.7GHz. No inference GPU → **CPU inference**.

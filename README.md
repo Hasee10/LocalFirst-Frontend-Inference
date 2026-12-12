@@ -21,13 +21,17 @@ Live status: `STATUS.md`. Proof: `evidence/`.
 # Benchmark the model (writes evidence/benchmarks/)
 python benchmark\bench.py --reps 3
 
-# Run a frontend task with the local agent (DEFAULT workflow:
-# generate -> production build (tsc+vite) -> browser gates (Playwright/axe) -> bounded repair)
-.\scripts\run-task.ps1 -Task frontend\TASK_hero.md     # add -NoBrowser for CLI-only, -MaxRepairs N
+# Generation Engine V2 — ONE standalone command (starts the runtime if needed; no Claude session):
+.\scripts\forge.ps1 compose frontend\BRIEF_localfirst.md   # PRIMARY: brief -> design spec -> UI
+.\scripts\forge.ps1 patch  src\EngineStatus.tsx frontend\TASK_demoB_restyle.md   # targeted edits
+.\scripts\forge.ps1 create src\Thing.tsx frontend\TASK.md  # FALLBACK: a novel small component
+.\scripts\forge.ps1 verify                                 # browser-verify the current app
 
 # Full browser verification (screenshots + a11y + responsive -> evidence\verify)
 .\scripts\verify-frontend.ps1
 ```
+Each mode runs: generate -> production build (tsc+vite) -> browser gates (Playwright/axe) -> bounded
+repair -> non-destructive rollback. Report + measured numbers: `evidence/GENERATION_V2_REPORT.md`.
 Consolidated launch commands and the first-landing-page workflow: `evidence/HANDOVER.md` §11.
 Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`).
 
