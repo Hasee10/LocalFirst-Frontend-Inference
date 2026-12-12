@@ -1,0 +1,68 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-12T21:01:49.398Z",
+  "gates": {
+    "keyboard_focus": {
+      "ok": true,
+      "detail": {
+        "interactiveCount": 12,
+        "reached": true,
+        "tag": "A",
+        "interactive": true,
+        "visibleFocus": true
+      }
+    },
+    "axe_serious_critical": {
+      "ok": true,
+      "detail": []
+    },
+    "axe_after_interaction": {
+      "ok": true,
+      "detail": {
+        "interacted": false,
+        "violations": []
+      }
+    },
+    "reduced_motion": {
+      "ok": true,
+      "detail": {
+        "new_errors": 0
+      }
+    },
+    "webgl_fallback": {
+      "ok": true,
+      "detail": {
+        "note": "webgl disabled; page still renders content"
+      }
+    },
+    "axe_dark_scheme": {
+      "ok": true,
+      "detail": {
+        "scheme": "dark",
+        "violations": []
+      }
+    },
+    "runtime_errors": {
+      "ok": true,
+      "detail": []
+    },
+    "horizontal_overflow": {
+      "ok": true,
+      "detail": {
+        "375": true,
+        "768": true,
+        "1440": true,
+        "375_after": true
+      }
+    },
+    "responsive_screenshots": {
+      "ok": true,
+      "detail": {
+        "375": "D:\\Local_Frontend_Inference\\evidence\\demos\\v3_s2_page\\screenshot_375.png",
+        "768": "D:\\Local_Frontend_Inference\\evidence\\demos\\v3_s2_page\\screenshot_768.png",
+        "1440": "D:\\Local_Frontend_Inference\\evidence\\demos\\v3_s2_page\\screenshot_1440.png"
+      }
+    }
+  },
+  "pass": true
+}

@@ -1,9 +1,9 @@
-import ComposedHero from './ComposedHero'
-import { heroSpec } from './generated/heroSpec'
+import ComposedPage from './ComposedPage'
+import { pageSpec } from './generated/pageSpec'
 
-// Stable wiring: the app always renders the Claude-authored foundation from the current design spec.
-// `forge compose` regenerates src/generated/heroSpec.ts from a local-model design decision; this file
-// does not change between runs. The 3D reference remains at src/Scene.tsx.
+// V3: the app renders a complete multi-section website from the active project's PageSpec.
+// `forge preview <project>` regenerates src/generated/pageSpec.ts from projects/<name>/page.spec.json;
+// the committed default is a Claude-authored sample. (Legacy single-hero path remains in ComposedHero.)
 export default function App() {
-  return <ComposedHero spec={heroSpec} />
+  return <ComposedPage spec={pageSpec} />
 }
