@@ -34,6 +34,12 @@ Re-hashed after the full bootstrap (including the agent runs and verification):
 
 **Conclusion: the ERP baseline was not altered in any tracked respect. Isolation held.**
 
+## M10 post-audit re-check (2026-12-12) — PASS
+Re-verified after all M10 hardening + audit corrections: manifest SHA-256s **unchanged**
+(`D84267E5DF12E19A`, `2FCBA4E039B23928`, `0BFD9B30A103A15F`), blobs **14 / 5.503 GB** unchanged, global
+`OLLAMA_MODELS` (User) still `D:\ERP_AI_Local_Lab\models\ollama`, shared `D:\Ollama\ollama.exe` intact, and
+**no ERP ollama process was started** by LocalForge. ERP remained frozen and untouched throughout.
+
 ## Known limitations
 - A full SHA-256 of all 5.503 GB of ERP blobs on every pass is time-costly; integrity is tracked via (a) the manifest hashes above and (b) blob filenames (which are themselves SHA-256 digests) plus count/size. The 7 blobs LocalForge actually reads are fully hash-verified.
 - CPU-only host: LocalForge and ERP must not run inference concurrently for acceptable performance; this is an operational note, not an isolation breach.

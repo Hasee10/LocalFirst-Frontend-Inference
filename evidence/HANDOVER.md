@@ -1,108 +1,114 @@
-# LocalForge — HANDOVER
+# LocalForge / LocalFirst — HANDOVER (final)
 
-_Bootstrap completed 2026-12-12 by Claude (Opus 4.8). This document lets another assistant or the user
-continue without Claude. The flagship 3D landing page was intentionally NOT built; it is produced later
-by the local agent._
+_Updated 2026-12-12 after M10 hardening + independent-audit corrections._
+Repo: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`).
+The flagship landing page is **not** built by Claude — it is produced next by the **local agent** (commands in §11).
 
-## 1. Milestone status
+## 1. M0–M10 acceptance matrix
 
 | ID | Milestone | Status | Evidence |
 |----|-----------|--------|----------|
-| M0 | Preflight (HW/disk/tooling) | ✅ PASS | `evidence/preflight.json` |
-| —  | ERP isolation baseline | ✅ PASS | `evidence/ERP_ISOLATION_REPORT.md`, `evidence/erp_baseline_pre.json` |
-| M1 | Isolated Ollama runtime (port 11435) | ✅ PASS | `scripts/*`, runtime serving on 127.0.0.1:11435 |
-| M2 | Primary model copy + verify | ✅ PASS | 7 blobs SHA-256 MATCH; CPU generation confirmed |
-| M3 | Real model benchmark | ✅ PASS | `evidence/benchmarks/{results.json,summary.md}` |
-| M4 | Local Python frontend agent | ✅ PASS | `agent/localforge/*`; safety boundary unit-checked |
-| M5 | Knowledge + skills | ✅ PASS | `skills/*` (11), governance `*.md` |
-| M6 | Frontend foundation | ✅ PASS | `frontend/` builds (`tsc`+`vite build` exit 0) |
-| M7 | Verification engine | ✅ PASS | `frontend/tests/verify.mjs`; 7/7 gates on scaffold |
-| M8 | Autonomous acceptance | ✅ PASS | `evidence/agent_runs/*`, `evidence/verify/*` |
-| M9 | Handover | ✅ (this file) | — |
+| M0 | HW/disk/tooling preflight | ✅ PASS | evidence/preflight.json |
+| M1 | Isolated Ollama runtime (11435) | ✅ PASS | scripts/*, runtime/ollama |
+| M2 | qwen3.5:4b copy + verify | ✅ PASS | 7 blobs SHA-256 MATCH; CPU gen |
+| M3 | Real model benchmark | ✅ PASS | evidence/benchmarks/ (6/6 caps incl. vision) |
+| M4 | Local Python agent | ✅ PASS | agent/localforge; safety suite 18/18 |
+| M5 | Knowledge + skills | ✅ PASS | 12 skills + SOURCES.md |
+| M6 | Frontend foundation | ✅ PASS | frontend/ builds (tsc+vite) |
+| M7 | Verification engine | ✅ PASS | tests/verify.mjs (keyboard/interaction/dark-scheme/fail-closed) |
+| M8 | Autonomous acceptance | ✅ PASS | hero generated + repaired; evidence/agent_runs/* |
+| M10.1 | Curated design skills + provenance | ✅ PASS | skills/design-intelligence.md, SOURCES.md (5 pinned, MIT/Apache-2.0) |
+| M10.2 | Context/token optimization | ✅ PASS | budgets enforced, truncation detect, per-call accounting |
+| M10.3 | Automatic browser-feedback repair | ✅ PASS | evidence/M10.3_browser_feedback.md (FAIL→3 repairs→PASS) |
+| M10.4 | Recovery + safety regression | ✅ PASS | evidence/safety/ (18/18) |
+| M10.5 | Genuine 3D | ✅ PASS (reference+customize) | Unaided from-scratch R3F FAILED; Claude-authored reference PASSES all 3D gates; local agent then **customized it successfully** (torus knot + orange), all 3D gates PASS. See §6. |
+| M10.6 | Local vision critique benchmark | ⬜ NOT RUN | scripts ready (benchmark/vision_critique.py + fixtures); deferred — not a correction |
+| M10.7 | Skills A/B comparison | ⬜ NOT RUN | `--no-skills` switch + TASK_card.md ready; deferred — not a correction |
+| M10.8 | GitHub single-branch sync | ✅ PASS | pushed to origin/main; hashes verified in sync |
+| M10.9 | ERP preservation audit | ✅ PASS | evidence/ERP_ISOLATION_REPORT.md (unchanged) |
+| M10.10 | Final handover | ✅ (this file) | — |
 
-**No milestones are FAILED or BLOCKED.** One capability (8192-token context) is UNVALIDATED due to RAM
-headroom — see §9.
+M10.6/M10.7 are **benchmarks, not defect corrections**; per the audit scope they were set up but not run.
+They can be run anytime (§11).
 
-## 2. Installed versions (reused; nothing new installed system-wide)
-- Node `v22.22.3`, npm `10.9.8`, Python `3.10.11` (+ py launcher 3.13.6), Git `2.55.0.windows.1`.
-- Ollama `0.40.16` (copied into `runtime/ollama`; the shared `D:\Ollama` install was not modified).
-- Model: `qwen3.5:4b-q4_K_M` (4.2B, Q4_K_M, multimodal/vision).
+## 2. Installed versions (reused; nothing new installed)
+Node v22.22.3, npm 10.9.8, Python 3.10.11, Git 2.55, Ollama 0.40.16, model `qwen3.5:4b-q4_K_M` (4.2B Q4_K_M, multimodal).
 
-## 3. Final directory structure
-```
-D:\Local_Frontend_Inference\
-├─ runtime/ollama/      independent Ollama copy (CPU)        [gitignored]
-├─ runtime/{tmp,npm-cache}  process-scoped scratch/cache     [gitignored]
-├─ models/             isolated Ollama store (qwen3.5:4b)    [gitignored]
-├─ scripts/            env/start/stop/status/benchmark/run-task/verify-frontend/review/localforge.ps1
-├─ agent/localforge/   core.py client.py skills.py agent.py  (+ run_task.py)
-├─ skills/             11 skills + SOURCES.md
-├─ benchmark/          bench.py + fixtures/vision_test.png
-├─ frontend/           Vite+React+TS scaffold, Hero.tsx (agent-authored), tests/verify.mjs
-│                      node_modules/ dist/                    [gitignored]
-├─ evidence/           preflight, benchmarks, agent_runs, verify, isolation + this handover
-├─ AGENTS.md ARCHITECTURE.md DESIGN_STANDARDS.md QUALITY_GATE.md ROADMAP.md README.md STATUS.md
-```
+## 3. Measured model performance (CPU, real)
+100% CPU (vram 0); cold load ~6 s; **~6 gen tok/s** (prompt eval ~75 tok/s); threads 4≈8 (bandwidth-bound);
+non-thinking faster than thinking. System-available-RAM drop while loaded ≈ 2.6 GB. 4096 context is the
+proven budget; **8192 NOT validated** (RAM guard). Audit fix: output budget is now clamped so prompt+output
+always fit 4096 (a 2200+2200 over-budget config caused an earlier stall).
 
-## 4. Disk consumption / remaining
-- models 3.17 GB · runtime/ollama 3.20 GB · npm-cache 0.38 GB · frontend/node_modules 0.22 GB · evidence small.
-- Project total ≈ 6.9 GB. **D: free ≈ 21.8 GB** (reserve of ≥10 GB maintained). C: untouched (~2.6 GB).
-- Playwright reused installed **Edge** (no browser download).
+## 4. Curated skills + provenance
+13 skills in `skills/` (progressive load, ≤3/task). Design intelligence adapted (original phrasing, attributed)
+from: impeccable `d5d8b75` (Apache-2.0); vercel web-interface-guidelines `434b7f9`, agent-skills `18e8440`,
+ui-ux-pro-max `24355cf` (MIT); anthropics/skills `c82f95b` (Apache-2.0, reference only). Full table: skills/SOURCES.md.
 
-## 5. Measured inference speed + memory (M3, CPU, real)
-- Placement: **100% CPU** (model ~3.0 GB resident; vram 0).
-- Cold load ~6 s. **Generation ≈ 6 tok/s** (median of 3 reps); prompt eval ≈ 75 tok/s.
-- Threads 4 vs 8: 5.03 vs 5.23 tok/s (negligible — memory-bandwidth bound).
-- Non-thinking (5.69 tok/s) faster than thinking (5.09 tok/s) for routine work → default non-thinking.
-- Memory: system available RAM dropped ~2.6 GB while loaded (the meaningful footprint). Min free during
-  runs ~3.1 GB.
+## 5. Browser repair evidence (M10.3)
+`evidence/agent_runs/20261212_165712/`: initial browser gates FAIL (axe contrast + horizontal overflow) →
+3 automatic repairs driven **only** by structured gate diagnostics (no Claude-written repair prompts) → PASS.
+Per-attempt `browser_verify_*/verify_report.json` included.
 
-## 6. Capability benchmark results (M3) — all genuine model output
-6/6 PASS: TypeScript React component · responsive CSS · broken-component repair · design-spec adherence
-· schema-valid JSON · **vision** (read "HELLO", identified blue). See `evidence/benchmarks/summary.md`.
+## 6. 3D capability (M10.5)
+- **Unconstrained local-model R3F: FAILED.** The 4B model could not produce compiling R3F TypeScript unaided —
+  it used PascalCase imported classes instead of lowercase intrinsic elements and mistyped `useRef`
+  (`evidence/agent_runs/20261212_172340`). Limiting factor: missing R3F TS idioms at 4B.
+- **Claude-authored reference foundation (labeled): PASSES all 3D gates** (`src/Scene.tsx`, clearly marked
+  "AUTHORED BY CLAUDE"): decoded-pixel geometry variance 309, animation 4.9%, responsive, reduced-motion,
+  WebGL fallback, clean runtime (`evidence/verify3d/20261212_184000`). Verifier now uses **decoded pixels**
+  (not compressed-byte diff) + a documented headless-WebGL-noise filter.
+- **Local-agent customization of the reference: PASS (one shot).** Given the working reference, the local
+  model changed the geometry to a torus knot (`torusKnotGeometry args={[0.9,0.3,128,16]}`) and the material
+  color to `#f59e0b`, preserving the typed ref, `useFrame`, reduced-motion, lights, responsive sizing, and
+  fallback. build OK + all 3D gates PASS; tokens p/g = 2021/782 (fits 4096). Evidence:
+  `evidence/agent_runs/20261212_193118/` (diff + browser_verify screenshots). **Conclusion:** the viable
+  path on this host is a Claude-authored (labeled) R3F foundation + bounded local-model customizations —
+  not unaided from-scratch R3F generation.
+  The committed `src/Scene.tsx` is the pristine Claude reference; the customization lives in the evidence diff.
 
-## 7. Autonomous smoke-test evidence (M8)
-- `frontend/TASK_hero.md` → local model wrote `src/Hero.tsx` (useState toggle, accessible button,
-  clamp() responsive). tsc + build PASS on first generation. (`evidence/agent_runs/20261212_140954`)
-- Browser gates caught a **real** serious color-contrast violation.
-- Controlled compile defect (`isDarkTypo`) injected → agent diagnosed + repaired, tsc/build PASS
-  (`evidence/agent_runs/20261212_141851`).
-- Accessibility repair task → agent set button bg `#1e3a8a` (≈8.6:1) → **all 7 browser gates PASS**
-  (`evidence/verify/20261212_143138/verify_report.json`, screenshots at 375/768/1440).
-- Claude did NOT write or repair the hero; all implementation is the local model's output (raw I/O in
-  each run's `infer_*.json`, redacted).
+## 7. Dependency vulnerabilities (`npm audit`) — 7 (3 moderate, 4 high)
+All **dev/build/test transitive** deps; none in shipped runtime; **NOT force-upgraded** (would break pinned toolchain).
 
-## 8. Exact operating commands (PowerShell, from `D:\Local_Frontend_Inference`)
+| Package | Via | Severity | Production exposure HERE | Remediation |
+|---------|-----|----------|--------------------------|-------------|
+| playwright <1.55.1 | @playwright/test | high | none — we reuse installed Edge (no browser download) | bump to ≥1.55.1 + retest (crosses pin) |
+| postcss <=8.5.22 | vite/direct | high ×4 | low — build-time over local trusted CSS | bump to patched 8.5.x + retest |
+| esbuild <=0.24.2 | vite | moderate | low — dev server is loopback-only | upgrade vite line + retest |
+| uuid <11.1.1 | @react-three/drei | moderate | low — no untrusted uuid input | bump drei + retest |
+
+Decision: not exploitable in LocalForge's loopback-only, Edge-reusing, local-trusted flow; address with
+tested upgrades before any hosted/public deployment. Full output: evidence/security/npm_audit.txt.
+
+## 8. Remaining limitations
+- ~6 tok/s CPU: generate section-by-section, keep tasks small. A browser-feedback repair iteration is a full
+  build+browser pass (~5–6 min); default is 1 repair (raise with `-MaxRepairs`).
+- 8192 context unvalidated (RAM). Local model unreliable at unaided R3F (use the reference + small customizations).
+- Dependency vulns above (dev/build-time). Public repo exposes committer email (git metadata) + local paths
+  (see evidence/security/SECURITY_REVIEW.md); no secrets. History not rewritten (policy).
+- Application-level workspace enforcement, **not** an OS sandbox; generated code untrusted until verified.
+
+## 9. Git synchronization status
+Single repo, single branch `main`, no nested repos/worktrees, no force-push. Pushed to
+origin/main; local and remote `main` hashes verified equal.
+
+## 10. ERP preservation
+Frozen baseline `D:\ERP_AI_Local_Lab` re-hashed post-M10: manifests + blob inventory **unchanged**, global env
+untouched, shared binary intact, no ERP process started. See evidence/ERP_ISOLATION_REPORT.md.
+
+## 11. Operate LocalForge / start the first real landing page (PowerShell, from D:\Local_Frontend_Inference)
 ```powershell
-.\scripts\localforge.ps1 start        # start runtime (127.0.0.1:11435)
-.\scripts\localforge.ps1 status       # runtime + loaded model
-.\scripts\localforge.ps1 benchmark    # model benchmark -> evidence/benchmarks/
-.\scripts\localforge.ps1 task -Task frontend\TASK_hero.md   # run a frontend task via the local agent
-.\scripts\localforge.ps1 review       # summarize the latest agent run (report + diffs)
-.\scripts\localforge.ps1 verify       # build + browser gates -> evidence/verify/
-.\scripts\localforge.ps1 stop         # stop ONLY LocalForge's runtime
+.\scripts\localforge.ps1 start            # start runtime (127.0.0.1:11435)
+.\scripts\localforge.ps1 status
+# Write a task file describing ONE section, e.g. frontend\TASK_landing_hero.md, then:
+.\scripts\run-task.ps1 -Task frontend\TASK_landing_hero.md        # generate -> build -> browser gates -> repair
+.\scripts\localforge.ps1 review           # inspect the latest agent run (report + diffs)
+.\scripts\verify-frontend.ps1             # full browser verification (screenshots -> evidence\verify)
+.\scripts\localforge.ps1 stop
+# Optional benchmarks (not run in the corrections pass):
+python benchmark\vision_critique.py       # local vision-critique benchmark (needs make_vision_fixtures.ps1 first)
+python agent\run_task.py --workspace frontend --task frontend\TASK_card.md --no-skills --validate "npm.cmd run build"  # A/B baseline
 ```
-
-## 9. Unresolved problems / limitations
-- **8192-token context UNVALIDATED:** M3's RAM guard skipped it (free RAM fell to ~3.1 GB). Use 4096 as
-  the proven default; retest 8192 only with more free RAM (close other apps).
-- **CPU speed:** ~6 tok/s. A ~300-token file ≈ 1 min; a full hero took ~2–5 min. Keep agent tasks small
-  and sectioned. The flagship page must be generated section-by-section, not in one call.
-- **Small-model drift:** the 4B model needs tight tasks, a schema example, and clean context (lockfiles
-  were excluded after poisoning an early run). Prop-less components and relaxed `noUnusedLocals` reduce
-  avoidable TS failures. See `agent/localforge/agent.py`.
-- **Per-process memory metric** in the benchmark under-reports (runner is a child process); rely on the
-  system-available-RAM delta.
-- **Git remote:** none configured yet. Commits are local on `main`. Provide an `origin` URL to push
-  (see §10 and `AGENTS.md` git policy). Claude did not create a remote or push externally.
-- GitHub MCP connector and Graphiti memory were unavailable this session (unrelated to LocalForge).
-
-## 10. Recommended next step toward the flagship 3D landing page
-1. Set the remote and push: `git remote add origin <URL>` then `git push -u origin main`.
-2. Warm up: run 2–3 small component tasks through the agent and pass all gates (build confidence).
-3. Write a concrete creative brief (narrative, palette, type, motion, the 3D centerpiece) as a task file.
-4. Generate **section by section** (layout → content → R3F 3D scene → motion), verifying each before the
-   next — never one giant generation (CPU speed + small-model drift make that fail).
-5. For the 3D scene use R3F + Drei, cap DPR, provide a WebGL fallback and reduced-motion path (gates 8–9).
-6. Assemble, run full verification at 375/768/1440, then have a human judge originality (vision critique
-   is advisory only). See `ROADMAP.md`.
+**Build the flagship section-by-section** (hero → sections → optional 3D centerpiece from `src/Scene.tsx`),
+run `run-task.ps1` per section, verify each before the next. Keep each task small (1 file, prop-less, under
+the 4096-ctx budget). Mount new sections by editing `src/App.tsx`.

@@ -190,8 +190,12 @@ class LocalForgeAgent:
         )
         in_tok = self._approx_tokens(SYSTEM_PROMPT + prompt)
         budget = self.cfg.limits.max_input_tokens
+        # GUARANTEE prompt + output fit the context window: clamp num_predict to the free headroom
+        # (num_ctx - actual prompt tokens - margin), so a large output budget can never exceed num_ctx.
+        npredict = max(256, min(self.cfg.limits.max_output_tokens, self.cfg.num_ctx - in_tok - 96))
+        meta_npredict = npredict
         r = self.client.generate(prompt, system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx,
-                                 num_predict=self.cfg.limits.max_output_tokens, fmt="json", tag=tag)
+                                 num_predict=npredict, fmt="json", tag=tag)
         meta = dict(r["timing"]); meta["input_tokens_est"] = in_tok; meta["input_budget"] = budget
         if r["error"]:
             raise RuntimeError(f"inference error: {r['error']}")
@@ -206,7 +210,7 @@ class LocalForgeAgent:
                 "Your previous output was not valid JSON (it may have been cut off). Return ONLY the complete "
                 "JSON object for the same task, smaller if needed:\n" + text[:3000],
                 system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx,
-                num_predict=self.cfg.limits.max_output_tokens, fmt="json", tag=tag + "_fixjson")
+                num_predict=meta_npredict, fmt="json", tag=tag + "_fixjson")
             meta["json_retry"] = True
             obj = json.loads(fix["text"].strip())
         return validate_fileops(obj, self.cfg.limits), meta

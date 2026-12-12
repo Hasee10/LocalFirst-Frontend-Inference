@@ -1,0 +1,21 @@
+### src/Scene.tsx (2556 bytes)
+--- a/src/Scene.tsx
++++ b/src/Scene.tsx
+@@ -30,8 +30,8 @@
+   })
+   return (
+     <mesh ref={ref}>
+-      <icosahedronGeometry args={[1.2, 0]} />
+-      <meshStandardMaterial color="#6ea8fe" roughness={0.35} metalness={0.2} flatShading />
++      <torusKnotGeometry args={[0.9, 0.3, 128, 16]} />
++      <meshStandardMaterial color="#f59e0b" roughness={0.35} metalness={0.2} flatShading />
+     </mesh>
+   )
+ }
+@@ -58,4 +58,4 @@
+       </Canvas>
+     </main>
+   )
+-}
++}
+

@@ -21,11 +21,15 @@ Live status: `STATUS.md`. Proof: `evidence/`.
 # Benchmark the model (writes evidence/benchmarks/)
 python benchmark\bench.py --reps 3
 
-# Run a frontend task with the local agent
-py -3.10 agent\run_task.py --workspace <project-dir> --task <task-file> `
-   --validate "npm run typecheck" --validate "npm run build"
+# Run a frontend task with the local agent (DEFAULT workflow:
+# generate -> production build (tsc+vite) -> browser gates (Playwright/axe) -> bounded repair)
+.\scripts\run-task.ps1 -Task frontend\TASK_hero.md     # add -NoBrowser for CLI-only, -MaxRepairs N
+
+# Full browser verification (screenshots + a11y + responsive -> evidence\verify)
+.\scripts\verify-frontend.ps1
 ```
-A consolidated set of launch commands is finalized in `scripts/` and `evidence/HANDOVER.md` at M9.
+Consolidated launch commands and the first-landing-page workflow: `evidence/HANDOVER.md` §11.
+Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`).
 
 ## Host & model (measured in M0/M3)
 - HP EliteBook 840 G5, i5-8350U (4C/8T), 16 GB RAM, CPU-only inference.

@@ -14,14 +14,15 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | M1 | Local inference runtime (isolated, port 11435) | ✅ PASS | Runtime copied (3.2 GB) to runtime/ollama; serving on 127.0.0.1:11435; 11434 untouched. |
 | M2 | Primary model (qwen3.5:4b) copy + verify | ✅ PASS | 7 blobs + manifest copied, all dest SHA-256 MATCH. Cold load 5.2s; gen works; 100% CPU. |
 | M3 | Real model benchmark | ✅ PASS | ~6.0 gen tok/s (CPU), prompt ~75 tok/s; 6/6 capability tests PASS incl. vision. evidence/benchmarks/. |
-| M4 | Lightweight Python frontend agent | ⏳ IN PROGRESS | agent/localforge + run_task.py written; compile-checked. |
-| M5 | Knowledge + skills | ✅ PASS | 11 skills + SOURCES.md; AGENTS/ARCHITECTURE/DESIGN_STANDARDS/QUALITY_GATE/ROADMAP/README written. |
-| M4 | Lightweight Python frontend agent | ⬜ TODO | |
-| M5 | Knowledge + skills | ⬜ TODO | |
+| M4 | Lightweight Python frontend agent | ✅ PASS | agent/localforge + run_task.py; safety boundary; recovery/safety suite 18/18. |
+| M5 | Knowledge + skills | ✅ PASS | 12 skills (+ design-intelligence) + SOURCES.md provenance; governance docs. |
 | M6 | Frontend dev foundation | ✅ PASS | Pinned Vite+React+TS+Three+R3F+Drei+Playwright+axe; node_modules 223 MB (D:); tsc+build exit 0. |
-| M7 | Verification engine | ✅ PASS | Playwright(Edge)+axe browser gates; 8/9 on scaffold (favicon 404 fixed → re-verifying). |
-| M8 | Autonomous acceptance demonstration | ✅ PASS | Local model generated hero; gates caught real a11y defect; agent repaired injected compile defect AND the contrast defect; all 7 gates PASS. |
-| M9 | Handover | ✅ PASS | HANDOVER.md + launch scripts done; single-branch `main` consolidated; ERP post-check PASS. Push pending a remote URL. |
+| M7 | Verification engine | ✅ PASS | Playwright(Edge)+axe browser gates; now incl. keyboard/post-interaction/dark-scheme, fail-closed. |
+| M8 | Autonomous acceptance demonstration | ✅ PASS | Local model generated hero; gates caught real a11y defect; agent repaired injected compile defect AND the contrast defect. |
+| M9 | Handover | ✅ PASS | HANDOVER.md + launch scripts; single-branch `main`; ERP post-check PASS. |
+| M10 | Hardening + audit corrections | ✅ PASS | Browser-verify in auto-repair loop (demonstrated); token budgets; write allowlist + protected files (tests 18/18); verifier fixes (keyboard/interaction/dark-scheme/fail-closed/port-ownership); decoded-pixel 3D + Claude-authored R3F reference (verified) + local-agent customization; npm audit reviewed; pushed to origin/main. |
+
+> Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`, in sync).
 
 ## Key host facts (from M0)
 - i5-8350U, 4C/8T @ 1.7GHz. No inference GPU → **CPU inference**.

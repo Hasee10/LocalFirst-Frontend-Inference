@@ -1,0 +1,59 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-12T14:38:42.065Z",
+  "gates": {
+    "webgl_canvas_present": {
+      "ok": true,
+      "detail": {
+        "w": 1440,
+        "h": 900,
+        "hasGL": true
+      }
+    },
+    "geometry_rendered": {
+      "ok": true,
+      "detail": {
+        "variance": 583.68,
+        "changedFrac": 0.0872
+      }
+    },
+    "geometry_animating": {
+      "ok": true,
+      "detail": {
+        "variance": 583.68,
+        "changedFrac": 0.0872
+      }
+    },
+    "responsive_no_overflow": {
+      "ok": true,
+      "detail": {
+        "375": true,
+        "768": true,
+        "1440": true
+      }
+    },
+    "reduced_motion_ok": {
+      "ok": true,
+      "detail": {
+        "new_errors": 0
+      }
+    },
+    "webgl_fallback_ok": {
+      "ok": true,
+      "detail": {
+        "note": "webgl disabled; page still shows content"
+      }
+    },
+    "runtime_errors": {
+      "ok": true,
+      "detail": {
+        "real": [],
+        "induced_by_webgl_block": [],
+        "env_webgl_warnings": [
+          "console: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Canvas has an existing context of a different type"
+        ]
+      }
+    }
+  },
+  "pass": true
+}
