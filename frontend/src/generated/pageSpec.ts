@@ -56,6 +56,56 @@ export const pageSpec: PageSpec = {
       },
     },
     {
+      id: 'metrics', type: 'metrics',
+      config: {
+        eyebrow: 'Measured', title: 'Efficiency you can verify.', columns: 4,
+        items: [
+          { value: '~300', label: 'tokens / page section' },
+          { value: '0', label: 'paid API calls' },
+          { value: '9/9', label: 'browser gates' },
+          { value: '4B', label: 'local model params' },
+        ],
+      },
+    },
+    {
+      id: 'approach', type: 'editorial', background: 'tint',
+      config: {
+        kicker: 'Why local', title: 'A design engine that stays on your machine.', align: 'left',
+        pullquote: 'The model proposes; deterministic code disposes — and a real browser is the judge.',
+        body: [
+          'LocalForge keeps the creative work with a small local model and the correctness work in '
+          + 'deterministic code. The model interprets a brief and makes design decisions; the engine '
+          + 'validates them, completes the palette for AA contrast, and assembles verified components.',
+          'Nothing leaves the machine, there is no per-token bill, and the exported source builds with '
+          + 'no AI runtime at all.',
+        ],
+      },
+    },
+    {
+      id: 'process', type: 'process',
+      config: {
+        eyebrow: 'How it runs', title: 'From brief to verified site.', orientation: 'horizontal',
+        steps: [
+          { title: 'Plan', body: 'The model drafts a compact page plan: tokens, sections, order.' },
+          { title: 'Generate', body: 'Each section spec is generated independently, within budget.' },
+          { title: 'Assemble', body: 'Deterministic code renders verified, accessible components.' },
+          { title: 'Verify', body: 'A real browser checks a11y, overflow, motion and 3D before accept.' },
+        ],
+      },
+    },
+    {
+      id: 'showcase', type: 'showcase',
+      config: {
+        eyebrow: 'In practice', title: 'Different briefs, genuinely different sites.', alternate: true,
+        items: [
+          { tag: 'Industrial', title: 'Editorial product launches', body: 'Warm surfaces, confident '
+            + 'display type and a sculptural 3D centerpiece for hardware and platform brands.' },
+          { tag: 'Enterprise', title: 'Technical architecture stories', body: 'Dense, instrument-panel '
+            + 'layouts with process diagrams and metrics for developer and infrastructure products.' },
+        ],
+      },
+    },
+    {
       id: 'start', type: 'cta', background: 'ink',
       config: {
         title: 'Generate your first site in minutes.', align: 'left',

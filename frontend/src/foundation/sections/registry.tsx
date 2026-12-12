@@ -5,6 +5,7 @@ import type { ComponentType } from 'react'
 import { HeroSection } from './HeroSection'
 import { FeatureGrid } from './FeatureGrid'
 import { CtaSection } from './CtaSection'
+import { Editorial, Showcase, Process, Metrics } from './content'
 
 export type SectionRenderer = ComponentType<{ config: any }>
 
@@ -12,6 +13,10 @@ export const SECTION_RENDERERS: Record<string, SectionRenderer> = {
   'hero': HeroSection as SectionRenderer,
   'feature-grid': FeatureGrid as SectionRenderer,
   'cta': CtaSection as SectionRenderer,
+  'editorial': Editorial as SectionRenderer,
+  'showcase': Showcase as SectionRenderer,
+  'process': Process as SectionRenderer,
+  'metrics': Metrics as SectionRenderer,
 }
 
 export function registerSection(type: string, renderer: SectionRenderer): void {

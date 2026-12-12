@@ -50,8 +50,40 @@ export interface CtaConfig {
   align: Align
 }
 
-// Section types grow via the registry (slice 3 adds editorial / showcase / process / metrics / 3d).
-export type SectionType = 'hero' | 'feature-grid' | 'cta'
+export interface EditorialConfig {
+  kicker?: string
+  title: string
+  body: string[]          // one or more paragraphs
+  pullquote?: string
+  align: Align
+}
+
+export interface ShowcaseItem { tag?: string; title: string; body: string }
+export interface ShowcaseConfig {
+  eyebrow?: string
+  title?: string
+  alternate: boolean       // alternate the accent block side row-to-row
+  items: ShowcaseItem[]
+}
+
+export interface ProcessStep { title: string; body: string }
+export interface ProcessConfig {
+  eyebrow?: string
+  title: string
+  orientation: 'vertical' | 'horizontal'
+  steps: ProcessStep[]
+}
+
+export interface MetricItem { value: string; label: string }
+export interface MetricsConfig {
+  eyebrow?: string
+  title?: string
+  columns: 2 | 3 | 4
+  items: MetricItem[]
+}
+
+export type SectionType =
+  | 'hero' | 'feature-grid' | 'cta' | 'editorial' | 'showcase' | 'process' | 'metrics'
 
 export interface Section {
   id: string
