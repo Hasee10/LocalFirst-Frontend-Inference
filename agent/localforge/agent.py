@@ -1,6 +1,6 @@
 """LocalForge orchestrator: task -> skills -> context -> structured file ops -> validate -> bounded repair."""
 from __future__ import annotations
-import difflib, json, os, re, subprocess, time
+import difflib, json, os, re, shutil, subprocess, time
 from datetime import datetime, timezone
 from .core import AgentConfig, SafetyError, resolve_in_workspace, validate_fileops
 from .client import OllamaClient
@@ -16,28 +16,57 @@ SYSTEM_PROMPT = (
     '"content": "<full file contents>"} ]}\n'
     "Rules: paths are relative to the project root (never absolute, never use ..). Provide the COMPLETE file "
     "content for every file you write. Reuse existing files and conventions. Keep the diff minimal and correct. "
-    "Do not invent backend calls or secrets. Output must be valid JSON only."
+    "Do not invent backend calls or secrets. Output must be valid JSON only.\n"
+    "EXAMPLE of the required shape (structure only, write real content for the real task):\n"
+    '{"summary":"add hero","operations":[{"op":"write","path":"src/Hero.tsx",'
+    '"content":"export default function Hero(){ return <section>Hi</section> }"}]}\n'
+    "Never output a package.json, a lockfile, or any file you were not asked to create. "
+    "The CURRENT PROJECT FILES section is read-only reference — do not copy it verbatim."
 )
 
-class GitCheckpoint:
-    def __init__(self, ws: str):
+# Files never fed into the model context (noise / poison the small model).
+_CTX_EXCLUDE_BASENAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
+_CTX_MAX_FILE_BYTES = 24000
+
+class WorkspaceSnapshot:
+    """Non-destructive task recovery. Copies workspace source files (excluding SKIP_DIRS) before a
+    task and restores them on failure. Does NOT use git (no reset/clean/branch/history edits), per the
+    repository's single-branch, revert-only policy — the authoritative `main` history is owned by the
+    operator's milestone commits, not by transient agent checkpoints."""
+    def __init__(self, ws: str, snap_dir: str):
         self.ws = ws
-        self.enabled = self._run(["rev-parse", "--is-inside-work-tree"]).returncode == 0
-    def _run(self, args, **kw):
-        return subprocess.run(["git", "-C", self.ws] + args, capture_output=True, text=True, **kw)
-    def head(self) -> str | None:
-        if not self.enabled: return None
-        r = self._run(["rev-parse", "HEAD"])
-        return r.stdout.strip() if r.returncode == 0 else None
-    def checkpoint(self, msg: str) -> str | None:
-        if not self.enabled: return None
-        self._run(["add", "-A"])
-        self._run(["commit", "-q", "-m", msg, "--allow-empty"])
-        return self.head()
-    def rollback(self, sha: str | None):
-        if not self.enabled or not sha: return
-        self._run(["reset", "--hard", sha])
-        self._run(["clean", "-fd"])
+        self.base = os.path.join(snap_dir, "pre_task_snapshot")
+
+    def _iter(self):
+        for root, dirs, files in os.walk(self.ws):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            for fn in files:
+                yield os.path.join(root, fn)
+
+    def snapshot(self) -> str:
+        for f in self._iter():
+            rel = os.path.relpath(f, self.ws)
+            dst = os.path.join(self.base, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(f, dst)
+        return self.base
+
+    def restore(self):
+        snap_rel = set()
+        for root, _, files in os.walk(self.base):
+            for fn in files:
+                snap_rel.add(os.path.relpath(os.path.join(root, fn), self.base))
+        # 1) restore snapshot files
+        for rel in snap_rel:
+            dst = os.path.join(self.ws, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(os.path.join(self.base, rel), dst)
+        # 2) remove files the task created after the snapshot (workspace only, excl SKIP_DIRS)
+        for f in self._iter():
+            rel = os.path.relpath(f, self.ws)
+            if rel not in snap_rel:
+                try: os.remove(f)
+                except OSError: pass
 
 class LocalForgeAgent:
     def __init__(self, cfg: AgentConfig):
@@ -47,7 +76,7 @@ class LocalForgeAgent:
         self.run_dir = os.path.join(cfg.evidence_dir, ts)
         os.makedirs(self.run_dir, exist_ok=True)
         self.client = OllamaClient(cfg.base_url, cfg.model, self.run_dir, cfg.limits.model_timeout_s)
-        self.git = GitCheckpoint(self.ws)
+        self.snap = WorkspaceSnapshot(self.ws, self.run_dir)
         self.log: list[str] = []
 
     def _say(self, m): self.log.append(m); print(m, flush=True)
@@ -65,8 +94,17 @@ class LocalForgeAgent:
         for root, dirs, files in os.walk(self.ws):
             dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
             for fn in files:
-                if os.path.splitext(fn)[1].lower() in SRC_EXT:
-                    out.append(os.path.relpath(os.path.join(root, fn), self.ws).replace("\\", "/"))
+                if fn in _CTX_EXCLUDE_BASENAMES:
+                    continue
+                if os.path.splitext(fn)[1].lower() not in SRC_EXT:
+                    continue
+                full = os.path.join(root, fn)
+                try:
+                    if os.path.getsize(full) > _CTX_MAX_FILE_BYTES:
+                        continue
+                except OSError:
+                    continue
+                out.append(os.path.relpath(full, self.ws).replace("\\", "/"))
         return sorted(out)
 
     def context_blob(self, rel_files: list[str], budget: int = 14000) -> str:
@@ -136,7 +174,9 @@ class LocalForgeAgent:
         for cmd in self.cfg.validation_commands:
             self._say(f"[validate] $ {' '.join(cmd)}")
             try:
-                p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=600,
+                # Windows: .cmd/.bat (e.g. npm.cmd) must be run via cmd /c, not CreateProcess.
+                run = (["cmd", "/c"] + cmd) if cmd and cmd[0].lower().endswith((".cmd", ".bat")) else cmd
+                p = subprocess.run(run, cwd=self.ws, capture_output=True, text=True, timeout=600,
                                    shell=False)
                 ok = p.returncode == 0
                 tail = (p.stdout + "\n" + p.stderr).strip()
@@ -163,24 +203,22 @@ class LocalForgeAgent:
                   "started_at": datetime.now(timezone.utc).isoformat(), "attempts": []}
         try:
             self._say(f"[localforge] ollama {self.client.version()} | ws={self.ws}")
-            baseline = self.git.checkpoint("localforge: pre-task checkpoint")
-            report["baseline_sha"] = baseline
+            report["baseline_snapshot"] = self.snap.snapshot()  # non-destructive (no git)
 
             task = self.read_task()
             all_skills = skillmod.load_all(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "skills"))
             chosen = skillmod.select(all_skills, task, max_skills=3)
             self._say(f"[skills] selected: {[s.name for s in chosen] or '(none)'}")
             skills_text = skillmod.render(chosen)
-            ctx = self.context_blob(self.project_files())
+            src_files = [f for f in self.project_files() if f.startswith("src/")] or self.project_files()
+            ctx = self.context_blob(src_files, budget=8000)
 
             ops, timing = self._request_ops(task, skills_text, ctx, tag="initial")
             self.apply_ops(ops, "initial")
             vres = self.validate()
             report["attempts"].append({"kind": "initial", "ops": [o["path"] for o in ops],
                                         "validation": vres, "timing": timing})
-            last_good = baseline
             if all(r.get("ok") for r in vres):
-                last_good = self.git.checkpoint("localforge: initial passed validation")
                 report["result"] = "PASS"
             else:
                 # bounded repair loop
@@ -188,7 +226,8 @@ class LocalForgeAgent:
                 for attempt in range(1, self.cfg.limits.max_repair_attempts + 1):
                     focus = self._focus_errors(vres)
                     self._say(f"[repair {attempt}/{self.cfg.limits.max_repair_attempts}] feeding focused errors")
-                    ctx = self.context_blob(self.project_files())
+                    src_files = [f for f in self.project_files() if f.startswith("src/")] or self.project_files()
+                    ctx = self.context_blob(src_files, budget=8000)
                     repair_task = (task + "\n\nVALIDATION IS FAILING. Fix ONLY what these errors require:\n"
                                    + focus)
                     try:
@@ -202,13 +241,12 @@ class LocalForgeAgent:
                     report["attempts"].append({"kind": f"repair{attempt}",
                                                "ops": [o["path"] for o in rops], "validation": vres})
                     if all(r.get("ok") for r in vres):
-                        last_good = self.git.checkpoint(f"localforge: repair{attempt} passed")
                         report["result"] = "PASS"
                         break
                 if report["result"] != "PASS":
-                    self._say("[repair] exhausted attempts; rolling back to last good checkpoint.")
-                    self.git.rollback(last_good)
-                    report["rolled_back_to"] = last_good
+                    self._say("[repair] exhausted attempts; restoring workspace from pre-task snapshot.")
+                    self.snap.restore()
+                    report["rolled_back"] = True
         except Exception as e:
             report["result"] = "ERROR"
             report["error"] = str(e)

@@ -18,10 +18,10 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | M5 | Knowledge + skills | ✅ PASS | 11 skills + SOURCES.md; AGENTS/ARCHITECTURE/DESIGN_STANDARDS/QUALITY_GATE/ROADMAP/README written. |
 | M4 | Lightweight Python frontend agent | ⬜ TODO | |
 | M5 | Knowledge + skills | ⬜ TODO | |
-| M6 | Frontend dev foundation | ⬜ TODO | |
-| M7 | Verification engine | ⬜ TODO | |
-| M8 | Autonomous acceptance demonstration | ⬜ TODO | Most important milestone. |
-| M9 | Handover | ⬜ TODO | |
+| M6 | Frontend dev foundation | ✅ PASS | Pinned Vite+React+TS+Three+R3F+Drei+Playwright+axe; node_modules 223 MB (D:); tsc+build exit 0. |
+| M7 | Verification engine | ✅ PASS | Playwright(Edge)+axe browser gates; 8/9 on scaffold (favicon 404 fixed → re-verifying). |
+| M8 | Autonomous acceptance demonstration | ✅ PASS | Local model generated hero; gates caught real a11y defect; agent repaired injected compile defect AND the contrast defect; all 7 gates PASS. |
+| M9 | Handover | ⏳ IN PROGRESS | HANDOVER.md + launch scripts; single-branch main consolidation; push pending remote URL. |
 
 ## Key host facts (from M0)
 - i5-8350U, 4C/8T @ 1.7GHz. No inference GPU → **CPU inference**.

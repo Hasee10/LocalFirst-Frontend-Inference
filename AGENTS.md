@@ -41,3 +41,23 @@ Skills are compact Markdown in `skills/` with frontmatter (`name`, `activation`,
 - Add databases, vector stores, services, or dashboards.
 - Touch the ERP baseline or global environment.
 - Claim success without real validation evidence.
+
+## Git workflow — PERMANENT single-branch policy (all agents, including after handover)
+- **One branch:** `main` is the sole development and production branch. Never create feature,
+  dev, experimental, temporary, or backup branches, and never create additional worktrees.
+- Do all work directly on `main`. **Never force-push or rewrite history.** For recovery use
+  `git revert` (new commits), not resets or history edits.
+- **Commit** after every meaningful, independently verified milestone, with clear conventional
+  messages (`feat:`, `fix:`, `chore:`, `docs:` …). Run tests/validation before committing.
+- **Push** each verified commit to `origin/main`, then verify local and remote are in sync. If a push
+  is rejected for divergent history, inspect safely — never force-push.
+- **Hygiene:** keep `.gitignore` current. Never commit model weights, runtime binaries, dependencies,
+  caches, venvs, credentials, or keys. Keep docs, skills, source, config, tests, and lightweight
+  evidence versioned. Update `README.md` and `STATUS.md` as milestones complete.
+- **Isolation:** run git only inside `D:\Local_Frontend_Inference`; verify repo root and remote before
+  commit/push. Never modify the ERP repository, its history, remote, or files.
+- **Agent task recovery is NON-git and non-destructive:** the LocalForge agent snapshots the workspace
+  source files before a task and restores them from that snapshot on failure. It does not run
+  `git reset --hard`, `git clean`, branch switches, or any history-altering command.
+- Before every milestone commit, verify: active branch is `main`, repo root is correct, staged changes
+  are intended, and the configured remote is right.

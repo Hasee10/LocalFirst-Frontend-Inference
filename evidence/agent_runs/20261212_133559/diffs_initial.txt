@@ -1,0 +1,90 @@
+### src/Hero.tsx (2074 bytes)
+--- a/src/Hero.tsx
++++ b/src/Hero.tsx
+@@ -1,8 +1,81 @@
+-// Placeholder. The LocalForge local agent overwrites this file when it runs TASK_hero.md.
+-export default function Hero() {
++import React, { useState } from 'react'
++
++const COLORS = {
++  light: {
++    bg: '#ffffff',
++    text: '#1a1a1a',
++    accent: '#2563eb',
++  },
++  dark: {
++    bg: '#0f172a',
++    text: '#f8fafc',
++    accent: '#60a5fa',
++  },
++}
++
++interface HeroProps {
++  theme: 'light' | 'dark'
++}
++
++export default function Hero({ theme }: HeroProps) {
++  const [isDark, setIsDark] = useState(false)
++
++  const currentColors = isDark ? COLORS.dark : COLORS.light
++
+   return (
+     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+-      <h1>Hero placeholder</h1>
++      <div
++        style={{
++          maxWidth: '640px',
++          width: '100%',
++          padding: 'clamp(1rem, 2.5vw, 3rem)',
++          margin: '0 auto',
++          color: currentColors.text,
++          backgroundColor: currentColors.bg,
++        }}
++      >
++        <h1
++          style={{
++            fontSize: 'clamp(2rem, 5vw, 4rem)',
++            fontWeight: 800,
++            lineHeight: 1.1,
++            margin: 0,
++          }}
++        >
++          {isDark ? 'Build Bold' : 'Build Beautiful'}
++        </h1>
++
++        <p
++          style={{
++            fontSize: 'clamp(1rem, 2vw, 1.25rem)',
++            lineHeight: 1.6,
++            margin: 'clamp(0.75rem, 1.5vw, 1rem) 0',
++            color: isDark ? '#cbd5e1' : '#334155',
++          }}
++        >
++          {isDark
++            ? 'Craft digital experiences that stand out in the noise.'
++            : 'Craft digital experiences that stand out in the noise.'}
++        </p>
++
++        <button
++          onClick={() => setIsDark(!isDark)}
++          style={{
++            marginTop: 'clamp(1.5rem, 3vw, 2rem)',
++            padding: 'clamp(0.75rem, 1.25rem, 1rem) clamp(1.5rem, 2rem, 2rem)',
++            fontSize: '1rem',
++            fontWeight: 600,
++            color: currentColors.text,
++            backgroundColor: currentColors.accent,
++            border: 'none',
++            borderRadius: '9999px',
++            cursor: 'pointer',
++            outline: '2px solid transparent',
++          }}
++        >
++          {isDark ? 'Switch to Light' : 'Switch to Dark'}
++        </button>
++      </div>
+     </main>
+   )
+-}
++}
+

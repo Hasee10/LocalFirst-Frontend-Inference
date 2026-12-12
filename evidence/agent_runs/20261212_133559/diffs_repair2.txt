@@ -1,0 +1,28 @@
+### src/Hero.tsx (2270 bytes)
+--- a/src/Hero.tsx
++++ b/src/Hero.tsx
+@@ -13,11 +13,10 @@
+   },
+ }
+ 
+-interface HeroProps {
+-  theme: 'light' | 'dark'
+-}
++interface HeroProps {}
+ 
+-export default function Hero({ theme }: HeroProps) {
++export default function Hero() {
++  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+   const currentColors = theme === 'dark' ? COLORS.dark : COLORS.light
+ 
+   return (
+@@ -59,6 +58,7 @@
+         <button
+           onClick={() => {
+             const newTheme = theme === 'dark' ? 'light' as const : 'dark' as const
++            setTheme(newTheme)
+             document.documentElement.setAttribute('data-theme', newTheme)
+           }}
+           style={{
+
+

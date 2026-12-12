@@ -1,0 +1,19 @@
+### src/Hero.tsx (1596 bytes)
+--- a/src/Hero.tsx
++++ b/src/Hero.tsx
+@@ -39,7 +39,7 @@
+           border: 'none',
+           borderRadius: '9999px',
+           cursor: 'pointer',
+-          backgroundColor: isDark ? '#334155' : '#3b82f6',
++          backgroundColor: isDark ? '#334155' : '#1e3a8a',
+           color: isDark ? '#e2e8f0' : '#ffffff',
+           outline: '2px solid #3b82f6',
+           outlineOffset: '2px',
+@@ -49,4 +49,4 @@
+       </button>
+     </main>
+   )
+-}
++}
+

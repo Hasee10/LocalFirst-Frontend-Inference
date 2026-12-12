@@ -1,0 +1,19 @@
+### src/Hero.tsx (1597 bytes)
+--- a/src/Hero.tsx
++++ b/src/Hero.tsx
+@@ -30,7 +30,7 @@
+       </p>
+       <button
+         type="button"
+-        onClick={() => setIsDark(!isDarkTypo)}
++        onClick={() => setIsDark(!isDark)}
+         style={{
+           marginTop: 'clamp(1rem, 2vw, 2rem)',
+           padding: 'clamp(0.75rem, 1.5vw, 1rem) clamp(1.5rem, 3vw, 2rem)',
+@@ -49,4 +49,4 @@
+       </button>
+     </main>
+   )
+-}+}
+
+

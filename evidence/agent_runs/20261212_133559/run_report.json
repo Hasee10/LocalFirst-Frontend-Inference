@@ -1,0 +1,159 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_133559",
+  "started_at": "2026-12-12T08:35:59.316078+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/Hero.tsx"
+      ],
+      "validation": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit\n\nsrc/App.tsx(5,11): error TS2741: Property 'theme' is missing in type '{}' but required in type 'HeroProps'.\nsrc/Hero.tsx(1,8): error TS6133: 'React' is declared but its value is never read.\nsrc/Hero.tsx(20,30): error TS6133: 'theme' is declared but its value is never read."
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nsrc/App.tsx(5,11): error TS2741: Property 'theme' is missing in type '{}' but required in type 'HeroProps'.\nsrc/Hero.tsx(1,8): error TS6133: 'React' is declared but its value is never read.\nsrc/Hero.tsx(20,30): error TS6133: 'theme' is declared but its value is never read."
+        }
+      ],
+      "timing": {
+        "wall_s": 190.683,
+        "load_ms": 6,
+        "prompt_tokens": 1377,
+        "gen_tokens": 748,
+        "total_ms": 190671
+      }
+    },
+    {
+      "kind": "repair1",
+      "ops": [
+        "src/Hero.tsx"
+      ],
+      "validation": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit\n\nsrc/App.tsx(5,11): error TS2741: Property 'theme' is missing in type '{}' but required in type 'HeroProps'.\nsrc/Hero.tsx(1,1): error TS6133: 'useState' is declared but its value is never read."
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nsrc/App.tsx(5,11): error TS2741: Property 'theme' is missing in type '{}' but required in type 'HeroProps'.\nsrc/Hero.tsx(1,1): error TS6133: 'useState' is declared but its value is never read."
+        }
+      ]
+    },
+    {
+      "kind": "repair2",
+      "ops": [
+        "src/Hero.tsx"
+      ],
+      "validation": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit\n\nsrc/Hero.tsx(16,11): error TS6196: 'HeroProps' is declared but never used."
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nsrc/Hero.tsx(16,11): error TS6196: 'HeroProps' is declared but never used."
+        }
+      ]
+    },
+    {
+      "kind": "repair3",
+      "ops": [
+        "src/Hero.tsx"
+      ],
+      "validation": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit\n\nsrc/Hero.tsx(16,11): error TS6196: 'HeroProps' is declared but never used."
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": false,
+          "returncode": 2,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nsrc/Hero.tsx(16,11): error TS6196: 'HeroProps' is declared but never used."
+        }
+      ]
+    }
+  ],
+  "baseline_sha": "0777d61ed4ec47d6bf9f5eed7dcba1697d0bb0a9",
+  "result": "FAIL",
+  "rolled_back_to": "0777d61ed4ec47d6bf9f5eed7dcba1697d0bb0a9",
+  "elapsed_s": 920.3,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend",
+    "[skills] selected: ['responsive-layouts', 'accessibility', 'premium-frontend-design']",
+    "[apply:initial] wrote 1 file(s): src/Hero.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] FAIL(2)",
+    "[validate] $ npm.cmd run build",
+    "[validate] FAIL(2)",
+    "[repair 1/3] feeding focused errors",
+    "[apply:repair1] wrote 1 file(s): src/Hero.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] FAIL(2)",
+    "[validate] $ npm.cmd run build",
+    "[validate] FAIL(2)",
+    "[repair 2/3] feeding focused errors",
+    "[apply:repair2] wrote 1 file(s): src/Hero.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] FAIL(2)",
+    "[validate] $ npm.cmd run build",
+    "[validate] FAIL(2)",
+    "[repair 3/3] feeding focused errors",
+    "[apply:repair3] wrote 1 file(s): src/Hero.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] FAIL(2)",
+    "[validate] $ npm.cmd run build",
+    "[validate] FAIL(2)",
+    "[repair] exhausted attempts; rolling back to last good checkpoint."
+  ]
+}

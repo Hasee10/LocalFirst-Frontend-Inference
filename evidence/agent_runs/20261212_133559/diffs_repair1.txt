@@ -1,0 +1,63 @@
+### src/Hero.tsx (2222 bytes)
+--- a/src/Hero.tsx
++++ b/src/Hero.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react'
++import { useState } from 'react'
+ 
+ const COLORS = {
+   light: {
+@@ -18,9 +18,7 @@
+ }
+ 
+ export default function Hero({ theme }: HeroProps) {
+-  const [isDark, setIsDark] = useState(false)
+-
+-  const currentColors = isDark ? COLORS.dark : COLORS.light
++  const currentColors = theme === 'dark' ? COLORS.dark : COLORS.light
+ 
+   return (
+     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+@@ -42,7 +40,7 @@
+             margin: 0,
+           }}
+         >
+-          {isDark ? 'Build Bold' : 'Build Beautiful'}
++          {theme === 'dark' ? 'Build Bold' : 'Build Beautiful'}
+         </h1>
+ 
+         <p
+@@ -50,16 +48,19 @@
+             fontSize: 'clamp(1rem, 2vw, 1.25rem)',
+             lineHeight: 1.6,
+             margin: 'clamp(0.75rem, 1.5vw, 1rem) 0',
+-            color: isDark ? '#cbd5e1' : '#334155',
++            color: theme === 'dark' ? '#cbd5e1' : '#334155',
+           }}
+         >
+-          {isDark
++          {theme === 'dark'
+             ? 'Craft digital experiences that stand out in the noise.'
+             : 'Craft digital experiences that stand out in the noise.'}
+         </p>
+ 
+         <button
+-          onClick={() => setIsDark(!isDark)}
++          onClick={() => {
++            const newTheme = theme === 'dark' ? 'light' as const : 'dark' as const
++            document.documentElement.setAttribute('data-theme', newTheme)
++          }}
+           style={{
+             marginTop: 'clamp(1.5rem, 3vw, 2rem)',
+             padding: 'clamp(0.75rem, 1.25rem, 1rem) clamp(1.5rem, 2rem, 2rem)',
+@@ -73,7 +74,7 @@
+             outline: '2px solid transparent',
+           }}
+         >
+-          {isDark ? 'Switch to Light' : 'Switch to Dark'}
++          {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+         </button>
+       </div>
+     </main>
+
+

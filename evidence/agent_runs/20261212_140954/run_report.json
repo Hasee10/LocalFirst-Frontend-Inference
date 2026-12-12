@@ -1,0 +1,55 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_140954",
+  "started_at": "2026-12-12T09:09:55.224121+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/Hero.tsx"
+      ],
+      "validation": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 typecheck\n> tsc --noEmit"
+        },
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\nvite v5.4.10 building for production...\ntransforming...\n\u00e2\u0153\u201c 32 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.47 kB \u00e2\u201d\u201a gzip:  0.30 kB\ndist/assets/index-BNHcqawX.css    5.14 kB \u00e2\u201d\u201a gzip:  1.54 kB\ndist/assets/index-CHOefs9f.js   143.69 kB \u00e2\u201d\u201a gzip: 46.31 kB\n\u00e2\u0153\u201c built in 7.05s"
+        }
+      ],
+      "timing": {
+        "wall_s": 314.184,
+        "load_ms": 18342,
+        "prompt_tokens": 1371,
+        "gen_tokens": 650,
+        "total_ms": 314132
+      }
+    }
+  ],
+  "baseline_sha": "0b28916db8a6246acb80c8b1a86f1c11c89b0987",
+  "result": "PASS",
+  "elapsed_s": 349.6,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend",
+    "[skills] selected: ['responsive-layouts', 'component-reuse', 'accessibility']",
+    "[apply:initial] wrote 1 file(s): src/Hero.tsx",
+    "[validate] $ npm.cmd run typecheck",
+    "[validate] OK",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK"
+  ]
+}
