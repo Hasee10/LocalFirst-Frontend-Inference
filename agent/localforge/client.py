@@ -26,11 +26,17 @@ class OllamaClient:
 
     def generate(self, prompt: str, *, system: str | None = None, num_ctx: int = 4096,
                  num_predict: int | None = None, think: bool = False,
-                 fmt: str | None = "json", images: list[str] | None = None,
-                 tag: str = "gen") -> dict:
+                 fmt: "str | dict | None" = "json", images: list[str] | None = None,
+                 stop: list[str] | None = None, tag: str = "gen") -> dict:
+        # fmt may be "json" (free JSON) OR a JSON-schema dict (schema-constrained decoding, verified
+        # supported on this Ollama 0.40.16 build). A schema guarantees well-formed, bounded output.
+        # stop: optional stop sequences — used to HALT generation the moment the model starts emitting
+        # prohibited boilerplate (e.g. "<path d="), so a 4B model cannot burn the budget on it.
         opts = {"num_ctx": num_ctx, "temperature": 0.2}
         if num_predict is not None:
             opts["num_predict"] = num_predict
+        if stop:
+            opts["stop"] = stop
         body = {"model": self.model, "prompt": prompt, "stream": False,
                 "think": think, "options": opts, "keep_alive": "5m"}
         if system: body["system"] = system
@@ -66,6 +72,9 @@ class OllamaClient:
                 "prompt_tokens": resp.get("prompt_eval_count"),
                 "gen_tokens": resp.get("eval_count"),
                 "num_predict": num_predict,
+                # Explicit stop reason from the runtime: "stop" (natural / stop-sequence), "length"
+                # (hit num_predict cap). Recorded verbatim for honest accounting (requirement #9).
+                "done_reason": resp.get("done_reason"),
                 # Heuristic truncation flag: generation stopped because it hit the output cap, or
                 # ollama reported a length stop. Incomplete code is caught downstream by validation.
                 "truncated": bool(num_predict and (resp.get("eval_count") or 0) >= num_predict)

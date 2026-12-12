@@ -1,0 +1,33 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_210437",
+  "num_ctx": 4096,
+  "max_output_tokens": 1000,
+  "started_at": "2026-12-12T16:04:37.434164+00:00",
+  "attempts": [],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_210437\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "responsive-layouts",
+    "design-intelligence",
+    "typography-composition"
+  ],
+  "result": "ERROR",
+  "error": "RuntimeError: Output token limit reached; discarded incomplete source without a retry",
+  "rolled_back": true,
+  "token_summary": {
+    "total_prompt_tokens": 475,
+    "total_gen_tokens": 1000,
+    "inference_calls": 1,
+    "attempts": 0
+  },
+  "elapsed_s": 228.5,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['responsive-layouts', 'design-intelligence', 'typography-composition']",
+    "[single-source] initial: src/Hero.tsx; no JSON recovery; local inference",
+    "[error] RuntimeError: Output token limit reached; discarded incomplete source without a retry",
+    "[error] workspace restored from pre-task snapshot."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_202704",
+  "num_ctx": 4096,
+  "max_output_tokens": 1400,
+  "started_at": "2026-12-12T15:27:04.703384+00:00",
+  "attempts": [],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261212_202704\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "responsive-layouts",
+    "design-intelligence",
+    "premium-frontend-design"
+  ],
+  "result": "ERROR",
+  "error": "JSONDecodeError: Unterminated string starting at: line 1 column 118 (char 117)",
+  "rolled_back": true,
+  "token_summary": {
+    "total_prompt_tokens": 3544,
+    "total_gen_tokens": 2800,
+    "inference_calls": 2,
+    "attempts": 0
+  },
+  "elapsed_s": 785.5,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['responsive-layouts', 'design-intelligence', 'premium-frontend-design']",
+    "[tokens] WARNING model output hit the length cap (1400 tok) \u2014 possible truncation; validation will reject incomplete code.",
+    "[error] JSONDecodeError: Unterminated string starting at: line 1 column 118 (char 117)",
+    "[error] workspace restored from pre-task snapshot."
+  ]
+}

@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""forge — the single documented entry point for the LocalForge local frontend engine.
+
+    python agent/forge.py compose --brief frontend/BRIEF_x.md   # primary: spec -> assembled primitives
+    python agent/forge.py patch   --task  frontend/TASK_x.md --target src/Foo.tsx   # secondary: edits
+    python agent/forge.py create  --task  frontend/TASK_x.md --target src/Foo.tsx   # fallback: novel file
+
+Ordinary use needs no Claude session and no manual multi-command PowerShell: one brief, one command.
+Every mode reuses the same safety boundary, build + browser gates, bounded repair, and non-destructive
+rollback. Runs only inside D:\\Local_Frontend_Inference against the isolated endpoint 127.0.0.1:11435.
+"""
+from __future__ import annotations
+import argparse, os, re, sys, urllib.request, json
+from pathlib import Path
+
+LF_ROOT = Path(r"D:\Local_Frontend_Inference")
+
+
+def ensure_runtime(base_url: str) -> str:
+    """Fail fast with a clear message if the isolated runtime is not reachable."""
+    try:
+        with urllib.request.urlopen(base_url.rstrip("/") + "/api/version", timeout=8) as r:
+            return json.loads(r.read().decode()).get("version", "?")
+    except Exception as e:
+        raise SystemExit(f"[forge] local runtime not reachable at {base_url} ({e}).\n"
+                         f"        Start it first:  .\\scripts\\forge.ps1 start")
+
+
+def _project_root_guard() -> Path:
+    root = Path(__file__).resolve().parent.parent
+    if os.path.normcase(str(root)) != os.path.normcase(str(LF_ROOT.resolve())):
+        raise SystemExit("[forge] must run from inside D:\\Local_Frontend_Inference")
+    sys.path.insert(0, str(root / "agent"))
+    return root
+
+
+def _task_file(root: Path, workspace: Path, rel_or_abs: str) -> str:
+    p = Path(rel_or_abs)
+    if not p.is_absolute():
+        p = root / p
+    p = p.resolve()
+    if not p.is_file() or p.suffix.lower() != ".md" or workspace not in p.parents:
+        raise SystemExit(f"[forge] task/brief must be an existing .md file inside {workspace}")
+    return str(p)
+
+
+def build_cfg(root: Path, task_file: str, *, max_output_tokens: int, max_repairs: int,
+              allowed_write_dirs=None, browser: bool = True, max_files: int = 1):
+    from localforge.core import AgentConfig, Limits
+    workspace = root / "frontend"
+    browser_cmd = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                    str(root / "scripts" / "verify-frontend.ps1"), "-SkipBuild"] if browser else [])
+    return AgentConfig(
+        workspace=str(workspace), task_file=task_file,
+        base_url="http://127.0.0.1:11435", model="qwen3.5:4b-q4_K_M", num_ctx=4096,
+        use_skills=True,
+        allowed_write_dirs=list(allowed_write_dirs or ["src"]),
+        limits=Limits(max_files_per_run=max_files, max_repair_attempts=max_repairs,
+                      max_output_tokens=max_output_tokens),
+        evidence_dir=str(root / "evidence" / "agent_runs"),
+        validation_commands=[["npm.cmd", "run", "build"]],
+        browser_verify_command=browser_cmd,
+    )
+
+
+def cmd_create(args, root: Path) -> int:
+    from localforge.modes import CreateAgent
+    workspace = root / "frontend"
+    task_file = _task_file(root, workspace, args.task)
+    target = args.target.replace("\\", "/")
+    if not re.fullmatch(r"src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:tsx|ts|jsx|js|css)", target):
+        raise SystemExit("[forge] --target must be one explicit frontend src/ source path")
+    cfg = build_cfg(root, task_file, max_output_tokens=args.max_output_tokens,
+                    max_repairs=args.max_repairs, browser=not args.no_browser)
+    ensure_runtime(cfg.base_url)
+    agent = CreateAgent(cfg, target=target, allow_svg=args.allow_svg, edit=args.edit)
+    report = agent.run()
+    return 0 if report.get("result") == "PASS" else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="forge", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="mode", required=True)
+
+    c = sub.add_parser("create", help="fallback: generate a genuinely novel small source file (raw)")
+    c.add_argument("--task", required=True, help="task Markdown file inside frontend/")
+    c.add_argument("--target", required=True, help="explicit target, e.g. src/StatusPill.tsx")
+    c.add_argument("--allow-svg", action="store_true", help="permit inline SVG (off by default)")
+    c.add_argument("--edit", action="store_true", help="include current target source for editing")
+    c.add_argument("--max-output-tokens", type=int, default=1200)
+    c.add_argument("--max-repairs", type=int, choices=(0, 1), default=1)
+    c.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+
+    args = ap.parse_args()
+    root = _project_root_guard()
+    if args.mode == "create":
+        return cmd_create(args, root)
+    ap.error(f"unknown mode {args.mode!r}")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

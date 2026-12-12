@@ -26,6 +26,8 @@ evidence/**/*.png
 evidence/**/*.mp4
 evidence/raw/
 *.log
+# ...but DO version the small, curated acceptance-demo screenshots (audit proof of visual quality)
+!evidence/demos/**/*.png
 
 # Secrets / credentials / environment — NEVER commit (public repo)
 .env

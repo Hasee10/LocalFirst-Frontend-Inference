@@ -1,7 +1,8 @@
-import Hero from './Hero'
+import EngineStatus from './EngineStatus'
 
-// App mounts the Hero component. The LocalForge agent authors src/Hero.tsx.
-// The Claude-authored 3D reference lives in src/Scene.tsx (see evidence/HANDOVER.md §6).
+// Demo A (Slice 1, CREATE): mounts the locally-generated EngineStatus component for browser
+// verification. App.tsx is set deterministically by the operator (no inference) per requirement #7.
+// The Claude-authored 3D reference lives in src/Scene.tsx (see evidence/HANDOVER.md).
 export default function App() {
-  return <Hero />
+  return <EngineStatus />
 }

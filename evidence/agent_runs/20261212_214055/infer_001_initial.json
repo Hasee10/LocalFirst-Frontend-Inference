@@ -1,0 +1,35 @@
+{
+  "index": 1,
+  "tag": "initial",
+  "at": "2026-12-12T16:43:14.501073+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "TARGET FILE: src/EngineStatus.tsx\nTASK:\n# CREATE demo (Slice 1 / Demo A): EngineStatus\n\nCreate `src/EngineStatus.tsx`: a small, self-contained status panel for the local engine.\n\nRequirements:\n- `export default function EngineStatus()` with NO props.\n- React with `useState`, and Tailwind utility classes only (no inline `style` objects).\n- Outermost element fills the viewport: `min-h-screen`, background `#F3F1EB`, text `#101214`.\n- Center the content; constrain width (e.g. `max-w-xl mx-auto`); horizontal padding `px-6` (>=16px gutter).\n- A small label `LOCAL ENGINE` and a heading `Engineered to run on your machine.`\n- One real `<button type=\"button\">` labelled `Show details` / `Hide details` that toggles a details\n  region with `useState`. The button MUST set `aria-expanded` and control the region via `aria-controls`.\n- The button MUST have a clearly visible keyboard focus style, e.g.\n  `focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#101214]`.\n- When expanded, show exactly these facts as a list (do not invent or add any others):\n  - `Model: Qwen 3.5 4B`\n  - `Endpoint: 127.0.0.1:11435`\n  - `Compute: CPU only`\n- Must stack cleanly on mobile with no horizontal overflow at 375 / 768 / 1440 px.\n\nHard constraints:\n- NO inline SVG, icons, `<path>`, images, or data URIs.\n- NO animations, gradients, theme toggle, or new dependencies.\n- NO invented product claims, model names, metrics, or marketing copy beyond the text above.\n- Keep it under 45 lines. Return the complete source of `src/EngineStatus.tsx` only.\n\nDESIGN GUIDANCE (optional):\n## SKILL: responsive-layouts\n# Responsive layouts\n\n**Do**\n- Design mobile-first. Verify at **375 / 768 / 1440 px**.\n- Prefer fluid techniques: CSS grid `auto-fit/minmax`, flexbox, `clamp()` \u2014 fewer hard breakpoints.\n- 16px minimum side gutter; ensure `scrollWidth <= clientWidth` (no horizontal overflow).\n- Images/media: `max-width:100%`, intrinsic sizing to avoid layout shift.\n\n**Avoid**: fixed widths wider than the viewport, absolute positioning that breaks on small screens.\n\n**Acceptance criteria**\n- No horizontal overflow at 375/768/1440; content remains legible and tappable on mobile.\n\nReturn only the complete source code of the target file.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 1200,
+      "stop": [
+        "<svg",
+        "<path",
+        "data:image"
+      ]
+    },
+    "keep_alive": "5m",
+    "system": "You are a precise React + TypeScript + Tailwind component author. Output ONLY the complete source of the single requested file \u2014 no JSON, no markdown prose, no explanation. Rules: default export; use the existing stack; NO new dependencies; NO inline SVG, <path>, icon sets, data: URIs, base64, or embedded assets; NO invented product claims, model names, or metrics. Keep it compact and finish the whole file within the output limit. Prefer semantic elements and Tailwind utility classes."
+  },
+  "response_text": "```tsx\nimport React, { useState } from 'react';\n\nexport default function EngineStatus() {\n  const [isExpanded, setIsExpanded] = useState(false);\n\n  return (\n    <div className=\"min-h-screen bg-[#F3F1EB] text-[#101214] flex items-center justify-center px-6\">\n      <main className=\"w-full max-w-xl\">\n        <h1 className=\"text-xs font-bold tracking-widest uppercase mb-2\">Local Engine</h1>\n        <h2 className=\"text-xl font-semibold mb-8 text-center\">Engineered to run on your machine.</h2>\n\n        <button\n          type=\"button\"\n          onClick={() => setIsExpanded(!isExpanded)}\n          aria-expanded={isExpanded}\n          aria-controls=\"engine-details\"\n          className=\"w-full py-3 px-4 bg-[#101214] text-[#F3F1EB] font-medium rounded-md focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#101214] transition-colors\"\n        >\n          {isExpanded ? 'Hide details' : 'Show details'}\n        </button>\n\n        <div\n          id=\"engine-details\"\n          role=\"region\"\n          aria-hidden={!isExpanded}\n          className={`mt-6 space-y-2 text-sm ${isExpanded ? 'block' : 'hidden'}`}\n        >\n          <p><span className=\"font-medium\">Model:</span> Qwen 3.5 4B</p>\n          <p><span className=\"font-medium\">Endpoint:</span> 127.0.0.1:11435</p>\n          <p><span className=\"font-medium\">Compute:</span> CPU only</p>\n        </div>\n      </main>\n    </div>\n  );\n}\n```",
+  "error": null,
+  "timing": {
+    "wall_s": 138.932,
+    "load_ms": 8596,
+    "prompt_tokens": 755,
+    "gen_tokens": 424,
+    "num_predict": 1200,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 138890
+  }
+}
