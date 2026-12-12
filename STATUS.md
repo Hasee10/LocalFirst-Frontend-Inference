@@ -21,7 +21,7 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | M6 | Frontend dev foundation | ✅ PASS | Pinned Vite+React+TS+Three+R3F+Drei+Playwright+axe; node_modules 223 MB (D:); tsc+build exit 0. |
 | M7 | Verification engine | ✅ PASS | Playwright(Edge)+axe browser gates; 8/9 on scaffold (favicon 404 fixed → re-verifying). |
 | M8 | Autonomous acceptance demonstration | ✅ PASS | Local model generated hero; gates caught real a11y defect; agent repaired injected compile defect AND the contrast defect; all 7 gates PASS. |
-| M9 | Handover | ⏳ IN PROGRESS | HANDOVER.md + launch scripts; single-branch main consolidation; push pending remote URL. |
+| M9 | Handover | ✅ PASS | HANDOVER.md + launch scripts done; single-branch `main` consolidated; ERP post-check PASS. Push pending a remote URL. |
 
 ## Key host facts (from M0)
 - i5-8350U, 4C/8T @ 1.7GHz. No inference GPU → **CPU inference**.

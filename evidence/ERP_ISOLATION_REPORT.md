@@ -22,8 +22,17 @@ _Frozen baseline: `D:\ERP_AI_Local_Lab` — treated as read-only throughout the 
 - All 7 blobs referenced by the `qwen3.5:4b` manifest verified: file SHA-256 == digest in filename → **MATCH** (see `erp_baseline_pre.json`).
 - Runtime source `D:\Ollama`: Ollama **0.40.16**, 3197.30 MB.
 
-## Post-bootstrap verification
-To be completed at M9: re-hash ERP manifests + blob inventory and confirm identical to the pre-baseline above. Any difference is a reportable isolation failure.
+## Post-bootstrap verification (2026-12-12, M9) — PASS
+Re-hashed after the full bootstrap (including the agent runs and verification):
+
+- Manifests (SHA-256, first 16 hex): embedding/0.6b `D84267E5DF12E19A`, qwen3.5/2b `2FCBA4E039B23928`,
+  qwen3.5/4b `0BFD9B30A103A15F` — **identical to pre-baseline.**
+- Blobs: **14 files, 5.503 GB** — unchanged.
+- Global `OLLAMA_MODELS` (User scope) still `D:\ERP_AI_Local_Lab\models\ollama` — **not modified**
+  (LocalForge used process-scoped env only; machine scope remained empty).
+- Shared `D:\Ollama\ollama.exe` intact (copied, never modified).
+
+**Conclusion: the ERP baseline was not altered in any tracked respect. Isolation held.**
 
 ## Known limitations
 - A full SHA-256 of all 5.503 GB of ERP blobs on every pass is time-costly; integrity is tracked via (a) the manifest hashes above and (b) blob filenames (which are themselves SHA-256 digests) plus count/size. The 7 blobs LocalForge actually reads are fully hash-verified.
