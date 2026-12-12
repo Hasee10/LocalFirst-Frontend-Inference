@@ -1,0 +1,66 @@
+### src/Fixture.tsx (1752 bytes)
+--- a/src/Fixture.tsx
++++ b/src/Fixture.tsx
+@@ -1,4 +1,58 @@
+-// Isolated M10.3 test fixture. The LocalForge agent overwrites this file.
++import React from 'react'
++
++const CARD_DATA = [
++  { title: 'Responsive Layout', desc: 'Fluid grids that adapt to any screen size.' },
++  { title: 'Accessibility First', desc: 'Semantic HTML and WCAG AA compliance built-in.' },
++  { title: 'Performance Core', desc: 'Optimized rendering with minimal bundle size.' },
++  { title: 'Type Safety', desc: 'Full TypeScript support for robust development.' },
++  { title: 'Component Design', desc: 'Reusable, composable UI elements with clear structure.' },
++  { title: 'State Management', desc: 'Predictable data flow without unnecessary complexity.' },
++  { title: 'Styling System', desc: 'Consistent tokens and spacing for premium look.' },
++  { title: 'Deployment Ready', desc: 'Production builds with zero runtime overhead.' }
++]
++
++const styles = {
++  container: {
++    display: 'grid',
++    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
++    gap: '16px',
++    padding: '16px',
++    maxWidth: '1400px',
++    margin: '0 auto',
++    boxSizing: 'border-box',
++  },
++  card: {
++    display: 'flex',
++    flexDirection: 'column',
++    gap: '8px',
++    padding: '16px',
++    backgroundColor: '#ffffff',
++    border: '1px solid #e2e8f0',
++    borderRadius: '8px',
++    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
++  },
++  title: {
++    fontSize: '1rem',
++    fontWeight: '600',
++    color: '#0f172a',
++    margin: '0 0 4px 0',
++  },
++  desc: {
++    fontSize: '0.875rem',
++    color: '#475569',
++    margin: '0',
++  }
++}
++
+ export default function Fixture() {
+-  return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><h1>Fixture</h1></main>
+-}
++  return (
++    <main style={styles.container}>
++      {CARD_DATA.map((item, index) => (
++        <article key={index} style={styles.card}>
++          <h2 style={styles.title}>{item.title}</h2>
++          <p style={styles.desc}>{item.desc}</p>
++        </article>
++      ))}
++    </main>
++  )
++}
+

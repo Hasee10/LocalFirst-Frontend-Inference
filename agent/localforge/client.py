@@ -65,6 +65,11 @@ class OllamaClient:
                 "load_ms": round((resp.get("load_duration", 0) or 0)/1e6),
                 "prompt_tokens": resp.get("prompt_eval_count"),
                 "gen_tokens": resp.get("eval_count"),
+                "num_predict": num_predict,
+                # Heuristic truncation flag: generation stopped because it hit the output cap, or
+                # ollama reported a length stop. Incomplete code is caught downstream by validation.
+                "truncated": bool(num_predict and (resp.get("eval_count") or 0) >= num_predict)
+                             or (resp.get("done_reason") == "length"),
                 "total_ms": round((resp.get("total_duration", 0) or 0)/1e6),
             },
         }

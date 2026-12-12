@@ -1,0 +1,24 @@
+﻿python : test_accepts_good_ops (__main__.FileOpsSchema) ... ok
+At line:3 char:1
++ python agent\tests\test_safety.py *> evidence\safety\regression_outpu ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_accepts_go...sSchema) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rejects_bad_ops (__main__.FileOpsSchema) ... ok
+test_agent_and_scripts_and_models_rejected (__main__.ForbiddenWorkspace) ... ok
+test_erp_rejected (__main__.ForbiddenWorkspace) ... ok
+test_agent_source_has_no_destructive_git (__main__.NoDestructiveGit) ... ok
+test_drive_absolute_blocked (__main__.PathBoundary) ... ok
+test_junction_escape_blocked (__main__.PathBoundary) ... ok
+test_leading_slash_is_contained_not_escape (__main__.PathBoundary) ... ok
+test_protected_components_blocked (__main__.PathBoundary) ... ok
+test_relative_ok (__main__.PathBoundary) ... ok
+test_traversal_blocked (__main__.PathBoundary) ... ok
+test_restore_does_not_touch_outside_workspace (__main__.SnapshotRecovery) ... ok
+test_restore_reverts_task_changes_and_preserves_unrelated (__main__.SnapshotRecovery) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.300s
+
+OK

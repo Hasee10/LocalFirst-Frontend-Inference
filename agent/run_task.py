@@ -21,16 +21,23 @@ def main():
     ap.add_argument("--ctx", type=int, default=4096)
     ap.add_argument("--validate", action="append", default=[],
                     help="A validation command string (repeatable). Executed by the harness in the workspace.")
+    ap.add_argument("--browser-verify", default=None,
+                    help="Optional browser-verification command string (build+preview+Playwright/axe gates). "
+                         "Run after CLI validations pass; failures feed the repair loop automatically.")
     ap.add_argument("--max-repairs", type=int, default=3)
+    ap.add_argument("--max-output-tokens", type=int, default=1600,
+                    help="num_predict output budget (keep prompt + this under --ctx).")
     args = ap.parse_args()
 
     cmds = [shlex.split(c, posix=False) for c in args.validate]
+    bverify = shlex.split(args.browser_verify, posix=False) if args.browser_verify else []
     cfg = AgentConfig(
         workspace=args.workspace,
         task_file=args.task,
         num_ctx=args.ctx,
-        limits=Limits(max_repair_attempts=args.max_repairs),
+        limits=Limits(max_repair_attempts=args.max_repairs, max_output_tokens=args.max_output_tokens),
         validation_commands=cmds,
+        browser_verify_command=bverify,
     )
     report = LocalForgeAgent(cfg).run()
     sys.exit(0 if report.get("result") == "PASS" else 1)

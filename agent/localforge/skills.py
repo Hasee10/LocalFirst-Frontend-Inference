@@ -50,9 +50,18 @@ def load_all(skills_dir: str) -> list[Skill]:
     if not os.path.isdir(skills_dir):
         return out
     for fn in sorted(os.listdir(skills_dir)):
-        if fn.lower().endswith(".md"):
-            s = _parse(os.path.join(skills_dir, fn))
-            if s: out.append(s)
+        if not fn.lower().endswith(".md"):
+            continue
+        path = os.path.join(skills_dir, fn)
+        # Only files with a frontmatter block are skills (SOURCES.md / README.md are not).
+        try:
+            head = open(path, encoding="utf-8").read(3)
+        except Exception:
+            continue
+        if head != "---":
+            continue
+        s = _parse(path)
+        if s: out.append(s)
     return out
 
 def select(skills: list[Skill], task_text: str, max_skills: int = 3) -> list[Skill]:

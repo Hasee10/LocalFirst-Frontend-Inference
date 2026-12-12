@@ -23,7 +23,9 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 try {
   if (-not $ready) { Write-Host "[verify] preview did not become ready"; exit 3 }
-  $ev = Join-Path "D:\Local_Frontend_Inference\evidence\verify" (Get-Date -Format "yyyyMMdd_HHmmss")
+  # Honor a caller-provided EVIDENCE_DIR (the agent sets this); otherwise timestamp under evidence/verify.
+  if ($env:EVIDENCE_DIR) { $ev = $env:EVIDENCE_DIR }
+  else { $ev = Join-Path "D:\Local_Frontend_Inference\evidence\verify" (Get-Date -Format "yyyyMMdd_HHmmss") }
   New-Item -ItemType Directory -Force -Path $ev | Out-Null
   $env:BASE_URL = $base; $env:EVIDENCE_DIR = $ev
   & npm.cmd run verify

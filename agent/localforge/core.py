@@ -38,6 +38,11 @@ class Limits:
     max_files_per_run: int = 25
     max_repair_attempts: int = 3
     model_timeout_s: int = 600
+    # Token budgets for the proven 4096-ctx environment (approx; chars/4 heuristic).
+    max_output_tokens: int = 1600          # num_predict; leaves input headroom within 4096 ctx
+    max_input_tokens: int = 2200           # prompt budget; warn/trim beyond this
+    skills_budget_chars: int = 2200        # progressive-skill text injected per request
+    context_budget_chars: int = 3200       # project-file context injected per request
 
 
 @dataclass
@@ -50,6 +55,9 @@ class AgentConfig:
     limits: Limits = field(default_factory=Limits)
     # Allowlisted validation commands (argv lists). Run by harness with cwd=workspace.
     validation_commands: list[list[str]] = field(default_factory=list)
+    # Optional browser-verification command (build + preview + Playwright/axe gates). Run AFTER the
+    # CLI validations pass; its verify_report.json is parsed into structured repair diagnostics.
+    browser_verify_command: list[str] = field(default_factory=list)
     evidence_dir: str = os.path.join(LF_ROOT, "evidence", "agent_runs")
 
     def canonical_workspace(self) -> str:

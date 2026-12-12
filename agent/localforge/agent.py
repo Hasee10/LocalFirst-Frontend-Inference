@@ -1,4 +1,5 @@
-"""LocalForge orchestrator: task -> skills -> context -> structured file ops -> validate -> bounded repair."""
+"""LocalForge orchestrator: task -> skills -> context -> structured file ops ->
+tsc/build + browser verification -> focused bounded repair -> accept or non-destructive restore."""
 from __future__ import annotations
 import difflib, json, os, re, shutil, subprocess, time
 from datetime import datetime, timezone
@@ -28,11 +29,27 @@ SYSTEM_PROMPT = (
 _CTX_EXCLUDE_BASENAMES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
 _CTX_MAX_FILE_BYTES = 24000
 
+# Actionable hints the local model can act on, per failing browser gate.
+_GATE_HINTS = {
+    "axe_serious_critical": "Accessibility violation (often color-contrast). Ensure text/background "
+                            "contrast >= 4.5:1 (3:1 for large text/UI) — darken/lighten colors or raise weight.",
+    "horizontal_overflow": "The page overflows horizontally at 375/768/1440px. Remove fixed widths wider "
+                           "than the viewport; use max-width:100%, flex/grid wrapping, and clamp().",
+    "runtime_errors": "The browser console/page reported JavaScript errors. Fix them so the page loads clean.",
+    "keyboard_focus": "Keyboard focus could not reach/show an interactive element. Use real focusable "
+                      "elements (<button>, <a>) with a visible focus style.",
+    "reduced_motion": "Errors or excessive motion under prefers-reduced-motion. Gate non-essential "
+                      "animation behind @media (prefers-reduced-motion: reduce).",
+    "webgl_fallback": "With WebGL disabled the page rendered no content. Provide a non-WebGL fallback "
+                      "(static markup) when the WebGL context is unavailable.",
+    "responsive_screenshots": "Responsive capture failed.",
+}
+
+
 class WorkspaceSnapshot:
     """Non-destructive task recovery. Copies workspace source files (excluding SKIP_DIRS) before a
     task and restores them on failure. Does NOT use git (no reset/clean/branch/history edits), per the
-    repository's single-branch, revert-only policy — the authoritative `main` history is owned by the
-    operator's milestone commits, not by transient agent checkpoints."""
+    repository's single-branch, revert-only policy."""
     def __init__(self, ws: str, snap_dir: str):
         self.ws = ws
         self.base = os.path.join(snap_dir, "pre_task_snapshot")
@@ -56,17 +73,16 @@ class WorkspaceSnapshot:
         for root, _, files in os.walk(self.base):
             for fn in files:
                 snap_rel.add(os.path.relpath(os.path.join(root, fn), self.base))
-        # 1) restore snapshot files
         for rel in snap_rel:
             dst = os.path.join(self.ws, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy2(os.path.join(self.base, rel), dst)
-        # 2) remove files the task created after the snapshot (workspace only, excl SKIP_DIRS)
         for f in self._iter():
             rel = os.path.relpath(f, self.ws)
             if rel not in snap_rel:
                 try: os.remove(f)
                 except OSError: pass
+
 
 class LocalForgeAgent:
     def __init__(self, cfg: AgentConfig):
@@ -80,6 +96,10 @@ class LocalForgeAgent:
         self.log: list[str] = []
 
     def _say(self, m): self.log.append(m); print(m, flush=True)
+
+    @staticmethod
+    def _approx_tokens(s: str) -> int:
+        return (len(s) + 3) // 4
 
     # ---- context ----
     def read_task(self) -> str:
@@ -107,7 +127,11 @@ class LocalForgeAgent:
                 out.append(os.path.relpath(full, self.ws).replace("\\", "/"))
         return sorted(out)
 
-    def context_blob(self, rel_files: list[str], budget: int = 14000) -> str:
+    def src_files(self) -> list[str]:
+        pf = self.project_files()
+        return [f for f in pf if f.startswith("src/")] or pf
+
+    def context_blob(self, rel_files: list[str], budget: int) -> str:
         parts, used = [], 0
         for rel in rel_files:
             try:
@@ -122,32 +146,41 @@ class LocalForgeAgent:
         return "\n".join(parts)
 
     # ---- model call producing validated ops ----
-    def _request_ops(self, task: str, skills_text: str, ctx: str, tag: str) -> list[dict]:
+    def _request_ops(self, task: str, skills_text: str, ctx: str, tag: str):
         prompt = (
             f"PROJECT TASK:\n{task}\n\n"
             f"RELEVANT SKILLS (apply these):\n{skills_text}\n\n"
-            f"CURRENT PROJECT FILES:\n{ctx if ctx.strip() else '(empty project)'}\n\n"
+            f"CURRENT PROJECT FILES (read-only reference):\n{ctx if ctx.strip() else '(empty project)'}\n\n"
             "Return the JSON object now."
         )
+        in_tok = self._approx_tokens(SYSTEM_PROMPT + prompt)
+        budget = self.cfg.limits.max_input_tokens
+        if in_tok > budget:
+            self._say(f"[tokens] input ~{in_tok} > budget {budget} — relying on budgeted skill/context trims.")
         r = self.client.generate(prompt, system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx,
-                                 num_predict=2048, fmt="json", tag=tag)
+                                 num_predict=self.cfg.limits.max_output_tokens, fmt="json", tag=tag)
+        meta = dict(r["timing"]); meta["input_tokens_est"] = in_tok; meta["input_budget"] = budget
         if r["error"]:
             raise RuntimeError(f"inference error: {r['error']}")
+        if meta.get("truncated"):
+            self._say(f"[tokens] WARNING model output hit the length cap ({meta.get('num_predict')} tok) — "
+                      f"possible truncation; validation will reject incomplete code.")
         text = r["text"].strip()
         try:
             obj = json.loads(text)
         except json.JSONDecodeError:
-            # one corrective retry
             fix = self.client.generate(
-                "Your previous output was not valid JSON. Return ONLY the JSON object for the same task:\n"
-                + text[:4000], system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx, num_predict=2048,
-                fmt="json", tag=tag + "_fixjson")
+                "Your previous output was not valid JSON (it may have been cut off). Return ONLY the complete "
+                "JSON object for the same task, smaller if needed:\n" + text[:3000],
+                system=SYSTEM_PROMPT, num_ctx=self.cfg.num_ctx,
+                num_predict=self.cfg.limits.max_output_tokens, fmt="json", tag=tag + "_fixjson")
+            meta["json_retry"] = True
             obj = json.loads(fix["text"].strip())
-        return validate_fileops(obj, self.cfg.limits), r["timing"]
+        return validate_fileops(obj, self.cfg.limits), meta
 
-    # ---- apply with diff review ----
+    # ---- apply with diff review (skips no-op writes) ----
     def apply_ops(self, ops: list[dict], label: str) -> list[dict]:
-        diffs = []
+        diffs, written = [], []
         for op in ops:
             target = resolve_in_workspace(self.ws, op["path"])
             old = ""
@@ -155,6 +188,9 @@ class LocalForgeAgent:
                 try: old = open(target, encoding="utf-8").read()
                 except Exception: old = ""
             new = op["content"]
+            if new == old:
+                self._say(f"[apply:{label}] no-op (unchanged): {op['path']}")
+                continue
             diff = "".join(difflib.unified_diff(
                 old.splitlines(keepends=True), new.splitlines(keepends=True),
                 fromfile=f"a/{op['path']}", tofile=f"b/{op['path']}"))
@@ -162,85 +198,147 @@ class LocalForgeAgent:
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, "w", encoding="utf-8", newline="\n") as f:
                 f.write(new)
+            written.append(op["path"])
         with open(os.path.join(self.run_dir, f"diffs_{label}.txt"), "w", encoding="utf-8") as f:
             for d in diffs:
                 f.write(f"### {d['path']} ({d['bytes']} bytes)\n{d['diff']}\n\n")
-        self._say(f"[apply:{label}] wrote {len(ops)} file(s): " + ", ".join(o["path"] for o in ops))
+        self._say(f"[apply:{label}] wrote {len(written)} file(s): " + (", ".join(written) or "(none)"))
         return diffs
 
-    # ---- allowlisted validation ----
+    # ---- allowlisted CLI validation ----
     def validate(self) -> list[dict]:
         results = []
         for cmd in self.cfg.validation_commands:
             self._say(f"[validate] $ {' '.join(cmd)}")
             try:
-                # Windows: .cmd/.bat (e.g. npm.cmd) must be run via cmd /c, not CreateProcess.
                 run = (["cmd", "/c"] + cmd) if cmd and cmd[0].lower().endswith((".cmd", ".bat")) else cmd
-                p = subprocess.run(run, cwd=self.ws, capture_output=True, text=True, timeout=600,
-                                   shell=False)
+                p = subprocess.run(run, cwd=self.ws, capture_output=True, text=True, timeout=600, shell=False)
                 ok = p.returncode == 0
                 tail = (p.stdout + "\n" + p.stderr).strip()
-                results.append({"cmd": cmd, "ok": ok, "returncode": p.returncode,
-                                "output_tail": tail[-4000:]})
+                results.append({"cmd": cmd, "ok": ok, "returncode": p.returncode, "output_tail": tail[-4000:]})
                 self._say(f"[validate] {'OK' if ok else 'FAIL('+str(p.returncode)+')'}")
             except Exception as e:
                 results.append({"cmd": cmd, "ok": False, "error": str(e)})
                 self._say(f"[validate] ERROR {e}")
         return results
 
+    # ---- browser verification (M10.3): build + preview + Playwright/axe gates ----
+    def _gate_hint(self, name: str, detail) -> str:
+        base = _GATE_HINTS.get(name, name)
+        d = json.dumps(detail, ensure_ascii=False) if detail is not None else ""
+        if d and d not in ("null", "[]", "{}", '""'):
+            base += f" Details: {d[:280]}"
+        return base
+
+    def browser_verify(self, label: str) -> dict | None:
+        cmd = self.cfg.browser_verify_command
+        if not cmd:
+            return None
+        ev = os.path.join(self.run_dir, f"browser_verify_{label}")
+        os.makedirs(ev, exist_ok=True)
+        env = os.environ.copy(); env["EVIDENCE_DIR"] = ev
+        run = (["cmd", "/c"] + cmd) if cmd[0].lower().endswith((".cmd", ".bat", ".ps1")) else cmd
+        self._say(f"[browser-verify:{label}] $ {' '.join(cmd)}")
+        try:
+            p = subprocess.run(run, cwd=self.ws, env=env, capture_output=True, text=True, timeout=600)
+        except Exception as e:
+            return {"ok": False, "diag": f"BROWSER VERIFICATION could not run: {e}", "evidence": ev,
+                    "gates_failed": ["<run-error>"]}
+        report = os.path.join(ev, "verify_report.json")
+        j = None
+        if os.path.exists(report):
+            try: j = json.load(open(report, encoding="utf-8"))
+            except Exception: j = None
+        gates_failed = []
+        if j is not None:
+            for name, g in j.get("gates", {}).items():
+                if not g.get("ok"):
+                    gates_failed.append((name, g.get("detail")))
+            ok = bool(j.get("pass")) and p.returncode == 0
+            fatal = j.get("fatal")
+        else:
+            ok = False
+            fatal = "no verify_report.json produced (build/preview likely failed):\n" + \
+                    ((p.stdout or "") + (p.stderr or ""))[-800:]
+        diag = ""
+        if not ok:
+            lines = ["BROWSER VERIFICATION FAILED. Fix these specific issues and return the corrected file(s):"]
+            for name, detail in gates_failed:
+                lines.append(f"- {name}: {self._gate_hint(name, detail)}")
+            if fatal:
+                lines.append(f"- fatal: {str(fatal)[:300]}")
+            diag = "\n".join(lines)
+            self._say(f"[browser-verify:{label}] FAIL gates={[n for n, _ in gates_failed] or 'build/fatal'}")
+        else:
+            self._say(f"[browser-verify:{label}] PASS")
+        return {"ok": ok, "diag": diag, "evidence": ev, "gates_failed": [n for n, _ in gates_failed]}
+
+    # ---- unified validation: CLI first, browser only if CLI passed ----
+    def _run_validations(self, label: str):
+        cli = self.validate()
+        cli_ok = all(r.get("ok") for r in cli)
+        browser = self.browser_verify(label) if (cli_ok and self.cfg.browser_verify_command) else None
+        ok = cli_ok and (browser is None or browser["ok"])
+        return cli, browser, ok
+
     @staticmethod
-    def _focus_errors(vres: list[dict], max_chars: int = 2500) -> str:
+    def _focus(cli: list[dict], browser: dict | None, max_chars: int = 3000) -> str:
         chunks = []
-        for r in vres:
+        for r in cli:
             if not r.get("ok"):
-                chunks.append(f"$ {' '.join(r['cmd'])}\n{r.get('output_tail') or r.get('error','')}")
+                chunks.append(f"$ {' '.join(r['cmd'])}\n{r.get('output_tail') or r.get('error', '')}")
+        if browser and not browser["ok"]:
+            chunks.append(browser["diag"])
         return ("\n\n".join(chunks))[:max_chars]
 
     # ---- main run ----
     def run(self) -> dict:
         t_start = time.time()
         report = {"workspace": self.ws, "model": self.cfg.model, "run_dir": self.run_dir,
+                  "num_ctx": self.cfg.num_ctx, "max_output_tokens": self.cfg.limits.max_output_tokens,
                   "started_at": datetime.now(timezone.utc).isoformat(), "attempts": []}
         try:
-            self._say(f"[localforge] ollama {self.client.version()} | ws={self.ws}")
+            self._say(f"[localforge] ollama {self.client.version()} | ws={self.ws} | ctx={self.cfg.num_ctx}")
             report["baseline_snapshot"] = self.snap.snapshot()  # non-destructive (no git)
 
             task = self.read_task()
-            all_skills = skillmod.load_all(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "skills"))
+            skills_root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "skills")
+            all_skills = skillmod.load_all(skills_root)
             chosen = skillmod.select(all_skills, task, max_skills=3)
             self._say(f"[skills] selected: {[s.name for s in chosen] or '(none)'}")
-            skills_text = skillmod.render(chosen)
-            src_files = [f for f in self.project_files() if f.startswith("src/")] or self.project_files()
-            ctx = self.context_blob(src_files, budget=8000)
+            skills_text = skillmod.render(chosen, budget_chars=self.cfg.limits.skills_budget_chars)
 
-            ops, timing = self._request_ops(task, skills_text, ctx, tag="initial")
+            def build_ctx():
+                return self.context_blob(self.src_files(), budget=self.cfg.limits.context_budget_chars)
+
+            ops, meta = self._request_ops(task, skills_text, build_ctx(), tag="initial")
             self.apply_ops(ops, "initial")
-            vres = self.validate()
-            report["attempts"].append({"kind": "initial", "ops": [o["path"] for o in ops],
-                                        "validation": vres, "timing": timing})
-            if all(r.get("ok") for r in vres):
+            cli, browser, ok = self._run_validations("initial")
+            report["attempts"].append({"kind": "initial", "ops": [o["path"] for o in ops], "meta": meta,
+                                        "cli": cli, "browser": (browser or {}).get("gates_failed"),
+                                        "browser_ok": None if browser is None else browser["ok"]})
+            if ok:
                 report["result"] = "PASS"
             else:
-                # bounded repair loop
                 report["result"] = "FAIL"
                 for attempt in range(1, self.cfg.limits.max_repair_attempts + 1):
-                    focus = self._focus_errors(vres)
+                    focus = self._focus(cli, browser)
                     self._say(f"[repair {attempt}/{self.cfg.limits.max_repair_attempts}] feeding focused errors")
-                    src_files = [f for f in self.project_files() if f.startswith("src/")] or self.project_files()
-                    ctx = self.context_blob(src_files, budget=8000)
-                    repair_task = (task + "\n\nVALIDATION IS FAILING. Fix ONLY what these errors require:\n"
-                                   + focus)
+                    repair_task = (task + "\n\nVALIDATION IS FAILING. Fix ONLY what these errors require, and "
+                                   "return the complete corrected file(s):\n" + focus)
                     try:
-                        rops, rt = self._request_ops(repair_task, skills_text, ctx, tag=f"repair{attempt}")
+                        rops, rmeta = self._request_ops(repair_task, skills_text, build_ctx(), tag=f"repair{attempt}")
                         self.apply_ops(rops, f"repair{attempt}")
-                        vres = self.validate()
-                    except (SafetyError, Exception) as e:
+                        cli, browser, ok = self._run_validations(f"repair{attempt}")
+                    except Exception as e:
                         self._say(f"[repair {attempt}] aborted: {e}")
                         report["attempts"].append({"kind": f"repair{attempt}", "error": str(e)})
                         break
-                    report["attempts"].append({"kind": f"repair{attempt}",
-                                               "ops": [o["path"] for o in rops], "validation": vres})
-                    if all(r.get("ok") for r in vres):
+                    report["attempts"].append({"kind": f"repair{attempt}", "ops": [o["path"] for o in rops],
+                                               "meta": rmeta, "cli": cli,
+                                               "browser": (browser or {}).get("gates_failed"),
+                                               "browser_ok": None if browser is None else browser["ok"]})
+                    if ok:
                         report["result"] = "PASS"
                         break
                 if report["result"] != "PASS":
@@ -251,9 +349,16 @@ class LocalForgeAgent:
             report["result"] = "ERROR"
             report["error"] = str(e)
             self._say(f"[error] {e}")
+
+        # token + duration accounting
+        pt = sum((a.get("meta") or {}).get("prompt_tokens") or 0 for a in report["attempts"])
+        gt = sum((a.get("meta") or {}).get("gen_tokens") or 0 for a in report["attempts"])
+        report["token_summary"] = {"total_prompt_tokens": pt, "total_gen_tokens": gt,
+                                   "model_calls": len(report["attempts"])}
         report["elapsed_s"] = round(time.time() - t_start, 1)
         report["log"] = self.log
         with open(os.path.join(self.run_dir, "run_report.json"), "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2)
-        self._say(f"[done] result={report.get('result')} evidence={self.run_dir}")
+        self._say(f"[done] result={report.get('result')} tokens(p/g)={pt}/{gt} "
+                  f"elapsed={report['elapsed_s']}s evidence={self.run_dir}")
         return report
