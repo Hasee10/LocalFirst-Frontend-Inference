@@ -72,6 +72,15 @@ export const CATALOG: RegistryEntry[] = [
     skills: ['visual-critique'], provenance: 'Claude (Opus 4.8); MIT.', verification: 'browser gates.',
   },
   {
+    id: 'scene', use: 'A dedicated genuine 3D moment (full-width).',
+    characteristics: 'Layered metallic orbital sculpture or a configurable primitive; captioned, centered.',
+    compatibleWith: ['hero', 'editorial', 'metrics', 'cta'], config: 'eyebrow,title,caption,scene{kind,color,motion}',
+    responsive: 'Square canvas scales to container; adaptive quality on mobile.',
+    accessibility: 'Decorative canvas; pointer parallax is user-initiated; reduced-motion stills the orbit; WebGL fallback text.',
+    skills: ['threejs-engineering', 'animation-motion'], provenance: 'Claude (Opus 4.8); MIT.',
+    verification: 'decoded-pixel render + animation + pointer-interaction + fallback gates (verify3d).',
+  },
+  {
     id: 'cta', use: 'Conversion band — one clear action.',
     characteristics: 'Row or centered; strong on an ink/panel background (tokens auto-invert).',
     compatibleWith: ['feature-grid', 'process', 'showcase', 'metrics'], config: 'title,body,cta,align',

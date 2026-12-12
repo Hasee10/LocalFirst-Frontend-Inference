@@ -6,6 +6,7 @@
 // Sections carry their own `id` so one can be regenerated/refined without touching the others.
 // =============================================================================================
 import type { Palette, DisplayFamily, MotionPreset, SceneSpec, MetaItem } from './types'
+export type { SceneSpec } from './types'
 
 export type Density = 'compact' | 'comfortable' | 'spacious'
 export type SectionBackground = 'surface' | 'panel' | 'tint' | 'ink'
@@ -82,8 +83,15 @@ export interface MetricsConfig {
   items: MetricItem[]
 }
 
+export interface SceneSectionConfig {
+  eyebrow?: string
+  title?: string
+  caption?: string
+  scene: SceneSpec
+}
+
 export type SectionType =
-  | 'hero' | 'feature-grid' | 'cta' | 'editorial' | 'showcase' | 'process' | 'metrics'
+  | 'hero' | 'feature-grid' | 'cta' | 'editorial' | 'showcase' | 'process' | 'metrics' | 'scene'
 
 export interface Section {
   id: string

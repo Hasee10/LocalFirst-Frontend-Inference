@@ -23,7 +23,8 @@ export interface Palette {
 
 export interface SceneSpec {
   enabled: boolean
-  geometry: Geometry
+  kind?: 'primitive' | 'orbital'   // 'orbital' = the advanced metallic sculpture (default 'primitive')
+  geometry: Geometry               // used by the 'primitive' scene
   color: string
   wireframe?: boolean
   motion: MotionPreset

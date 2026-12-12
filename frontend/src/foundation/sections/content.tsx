@@ -2,7 +2,26 @@
 // process/architecture steps, and a metrics row. Each supports real configurable variation (alignment,
 // orientation, alternation, column count) rather than a single rigid template.
 import { SectionHead } from './Section'
-import type { EditorialConfig, ShowcaseConfig, ProcessConfig, MetricsConfig } from '../page'
+import { Scene3D } from '../Scene3D'
+import { OrbitalScene } from '../OrbitalScene'
+import type { EditorialConfig, ShowcaseConfig, ProcessConfig, MetricsConfig, SceneSectionConfig } from '../page'
+
+export function SceneSection({ config }: { config: SceneSectionConfig }) {
+  const cfg = config
+  const s = cfg.scene
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--lf-stack)', alignItems: 'center' }}>
+      {(cfg.title || cfg.eyebrow) && <SectionHead eyebrow={cfg.eyebrow} title={cfg.title || ''} align="center" />}
+      <div style={{ width: '100%', maxWidth: 640 }}>
+        {s.kind === 'orbital'
+          ? <OrbitalScene accent={s.color} motion={s.motion} />
+          : <Scene3D geometry={s.geometry} color={s.color} wireframe={s.wireframe} motion={s.motion} />}
+      </div>
+      {cfg.caption && <p style={{ margin: 0, maxWidth: '52ch', textAlign: 'center',
+        fontFamily: 'var(--lf-text)', color: 'var(--lf-muted)', lineHeight: 1.5 }}>{cfg.caption}</p>}
+    </div>
+  )
+}
 
 export function Editorial({ config }: { config: EditorialConfig }) {
   const cfg = config

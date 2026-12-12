@@ -3,16 +3,17 @@
 // Reuses the foundation primitives so colors/focus/motion follow the active theme.
 import { Eyebrow, CTA, TextLink, MetaPanel } from '../primitives'
 import { Scene3D } from '../Scene3D'
+import { OrbitalScene } from '../OrbitalScene'
 import type { HeroConfig } from '../page'
 
 function Aside({ cfg }: { cfg: HeroConfig }) {
   if (!cfg.scene?.enabled && !cfg.meta) return null
+  const s = cfg.scene
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--lf-stack)' }}>
-      {cfg.scene?.enabled && (
-        <Scene3D geometry={cfg.scene.geometry} color={cfg.scene.color}
-          wireframe={cfg.scene.wireframe} motion={cfg.scene.motion} />
-      )}
+      {s?.enabled && (s.kind === 'orbital'
+        ? <OrbitalScene accent={s.color} motion={s.motion} />
+        : <Scene3D geometry={s.geometry} color={s.color} wireframe={s.wireframe} motion={s.motion} />)}
       {cfg.meta && <MetaPanel label={cfg.meta.label} items={cfg.meta.items} />}
     </div>
   )

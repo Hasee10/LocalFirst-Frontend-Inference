@@ -97,6 +97,40 @@ try {
   await page.waitForTimeout(500)
   set('reduced_motion_ok', errors.length === before, { new_errors: errors.length - before })
 
+  // 4b) meaningful POINTER INTERACTION: still under reduced motion (autonomous orbit is off), moving the
+  //     pointer over the canvas must change the rendered frame (proves pointer parallax drives rendering,
+  //     not just idle animation). Decoded-pixel comparison, same method as the animation gate.
+  {
+    const c = await page.$('canvas')
+    let it = { changedFrac: 0 }
+    if (c) {
+      const b = await c.boundingBox()
+      await page.mouse.move(b.x + b.width * 0.28, b.y + b.height * 0.5)
+      await page.waitForTimeout(300)
+      const f1 = (await c.screenshot()).toString('base64')
+      await page.mouse.move(b.x + b.width * 0.74, b.y + b.height * 0.36, { steps: 10 })
+      await page.waitForTimeout(400)
+      const f2 = (await c.screenshot()).toString('base64')
+      fs.writeFileSync(path.join(OUT, 'interact_a.png'), Buffer.from(f1, 'base64'))
+      fs.writeFileSync(path.join(OUT, 'interact_b.png'), Buffer.from(f2, 'base64'))
+      it = await page.evaluate(async ([a64, b64]) => {
+        async function px(u) {
+          const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + u)).blob())
+          const cc = new OffscreenCanvas(64, 64); const g = cc.getContext('2d')
+          g.drawImage(bmp, 0, 0, 64, 64); return g.getImageData(0, 0, 64, 64).data
+        }
+        const da = await px(a64), db = await px(b64); let diff = 0
+        for (let i = 0; i < da.length; i += 4) {
+          const la = 0.299 * da[i] + 0.587 * da[i + 1] + 0.114 * da[i + 2]
+          const lb = 0.299 * db[i] + 0.587 * db[i + 1] + 0.114 * db[i + 2]
+          if (Math.abs(la - lb) > 8) diff++
+        }
+        return { changedFrac: Number((diff / (da.length / 4)).toFixed(4)) }
+      }, [f1, f2])
+    }
+    set('pointer_interaction', it.changedFrac > 0.01, it)
+  }
+
   // 5) WebGL-unavailable fallback: block WebGL, reload, expect visible text content (not a crash).
   //    Errors during this phase are deliberately induced by the block; they are not real defects.
   blockingWebGL = true

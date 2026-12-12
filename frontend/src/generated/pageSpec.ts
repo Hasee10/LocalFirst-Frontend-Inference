@@ -36,7 +36,8 @@ export const pageSpec: PageSpec = {
           { k: 'Endpoint', v: '127.0.0.1:11435' }, { k: 'Compute', v: 'CPU only' },
         ] },
         layout: 'split-right', motion: 'calm',
-        scene: { enabled: true, geometry: 'octahedron', color: '#C2692E', wireframe: false, motion: 'calm' },
+        scene: { enabled: true, kind: 'orbital', geometry: 'octahedron', color: '#C2692E',
+          wireframe: false, motion: 'calm' },
       },
     },
     {
