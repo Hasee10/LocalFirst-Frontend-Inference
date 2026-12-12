@@ -1,0 +1,113 @@
+{
+  "workspace": "D:\\Local_Frontend_Inference\\frontend",
+  "model": "qwen3.5:4b-q4_K_M",
+  "run_dir": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261213_004142",
+  "num_ctx": 4096,
+  "max_output_tokens": 650,
+  "started_at": "2026-12-12T19:41:42.658676+00:00",
+  "attempts": [
+    {
+      "kind": "initial",
+      "ops": [
+        "src/generated/heroSpec.ts"
+      ],
+      "meta": {
+        "wall_s": 107.332,
+        "load_ms": 14148,
+        "prompt_tokens": 486,
+        "gen_tokens": 298,
+        "num_predict": 650,
+        "done_reason": "stop",
+        "truncated": false,
+        "total_ms": 107320,
+        "mode": "compose",
+        "input_tokens_est": 455,
+        "spec": {
+          "brand": "VANTERRA",
+          "eyebrow": "Precision engineering studio.",
+          "title": "Local-first inference.",
+          "lede": "Render complex logic directly in your browser without a backend.",
+          "cta": {
+            "label": "View source",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          },
+          "meta": {
+            "label": "Runtime",
+            "items": [
+              {
+                "k": "Project",
+                "v": "VANTERRA"
+              },
+              {
+                "k": "Verification",
+                "v": "VT-54337"
+              },
+              {
+                "k": "Status",
+                "v": "Concept demonstration"
+              }
+            ]
+          },
+          "palette": {
+            "surface": "#1A2F23",
+            "ink": "#E8E4D9",
+            "muted": "#A6AA9F",
+            "accent": "#C6A87C",
+            "accentInk": "#0B0B0B",
+            "panel": "#E8E4D9",
+            "panelInk": "#1A2F23"
+          },
+          "display": "serif",
+          "layout": "split-left",
+          "motion": "calm",
+          "scene": {
+            "enabled": true,
+            "geometry": "icosahedron",
+            "color": "#C6A87C",
+            "wireframe": false,
+            "motion": "calm"
+          }
+        }
+      },
+      "cli": [
+        {
+          "cmd": [
+            "npm.cmd",
+            "run",
+            "build"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "output_tail": "> localforge-frontend@0.0.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v5.4.10 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m\u00e2\u0153\u201c\u001b[39m 59 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip:   0.30 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-C3o2mV4o.css  \u001b[39m\u001b[1m\u001b[2m  8.11 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip:   2.46 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-duEcpteA.js   \u001b[39m\u001b[1m\u001b[33m965.94 kB\u001b[39m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip: 267.67 kB\u001b[22m\n\u001b[32m\u00e2\u0153\u201c built in 19.65s\u001b[39m\n\n\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m"
+        }
+      ],
+      "browser": [],
+      "browser_ok": true
+    }
+  ],
+  "baseline_snapshot": "D:\\Local_Frontend_Inference\\evidence\\agent_runs\\20261213_004142\\pre_task_snapshot",
+  "use_skills": true,
+  "skills_selected": [
+    "design-intelligence",
+    "premium-frontend-design",
+    "creative-direction"
+  ],
+  "result": "PASS",
+  "token_summary": {
+    "total_prompt_tokens": 486,
+    "total_gen_tokens": 298,
+    "inference_calls": 1,
+    "attempts": 1
+  },
+  "elapsed_s": 184.8,
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['design-intelligence', 'premium-frontend-design', 'creative-direction']",
+    "[compose] initial: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | no recovery",
+    "[apply:initial] wrote 1 file(s): src/generated/heroSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ]
+}
