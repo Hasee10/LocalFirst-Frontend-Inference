@@ -1,0 +1,198 @@
+{
+  "index": 1,
+  "tag": "initial",
+  "at": "2026-12-12T17:20:44.390394+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\n# COMPOSE brief (Demo C): LOCALFIRST \u2014 industrial technology hero\n\nBrand: **LOCALFIRST** \u2014 a local-first frontend engineering engine that runs entirely on your own\nmachine with zero paid AI inference.\n\nVisual direction:\n- Editorial, industrial, confident \u2014 not playful, not generic SaaS.\n- Warm ivory surface, near-black text, a restrained metallic **copper** accent.\n- Strong display typography and a clear primary call to action.\n- A genuine 3D geometry as the centerpiece.\n\nPrimary CTA: label `Read the handover`,\nhref `https://github.com/Hasee10/LocalFirst-Frontend-Inference`\nSecondary (optional): `How it works`,\nhref `https://github.com/Hasee10/LocalFirst-Frontend-Inference#readme`\n\nTechnical metadata panel \u2014 use these facts EXACTLY, invent nothing else:\n- Model: Qwen 3.5 4B\n- Context: 4096 tokens\n- Endpoint: 127.0.0.1:11435\n- Compute: CPU only\n\nWrite punchy, specific copy. You choose the layout, display family, 3D geometry, motion preset, and\nthe exact colors (keep near-black text on the ivory surface for strong contrast).\n\nAllowed layouts: ['split-right', 'split-left', 'editorial-centered']\nAllowed display families: ['grotesk', 'serif', 'mono']\nAllowed motion: ['none', 'calm', 'lively']\nAllowed 3D geometry: ['icosahedron', 'torusKnot', 'octahedron', 'sphere', 'box']\nReturn the design spec now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 650
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director for a local-first engineering brand. You do NOT write code. You return ONE JSON design spec that configures a pre-built editorial hero. Make deliberate, distinctive choices: a layout, a display type family, a color identity, a 3D geometry, motion, and real, specific copy (no lorem, no invented product facts beyond the brief). Keep the title punchy (<= ~8 words) and the lede to one or two sentences. The metadata panel: 'meta.label' is a SHORT 1-3 word panel title (e.g. 'Specs', 'Runtime', 'Local engine') \u2014 put the actual facts ONLY in 'meta.items' as key/value rows, and never repeat them in the label. Colors are #RRGGBB: pick a confident surface and a strongly contrasting ink (dark text on a light surface, or light text on a dark surface \u2014 aim high), plus a saturated but deep accent that white or near-black text can sit on legibly.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lede": {
+          "type": "string"
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ]
+        },
+        "secondary": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ]
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "k": {
+                    "type": "string"
+                  },
+                  "v": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "k",
+                  "v"
+                ]
+              }
+            }
+          },
+          "required": [
+            "label",
+            "items"
+          ]
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "split-right",
+            "split-left",
+            "editorial-centered"
+          ]
+        },
+        "display": {
+          "type": "string",
+          "enum": [
+            "grotesk",
+            "serif",
+            "mono"
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "none",
+            "calm",
+            "lively"
+          ]
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent"
+          ]
+        },
+        "scene": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "geometry": {
+              "type": "string",
+              "enum": [
+                "icosahedron",
+                "torusKnot",
+                "octahedron",
+                "sphere",
+                "box"
+              ]
+            },
+            "color": {
+              "type": "string"
+            },
+            "wireframe": {
+              "type": "boolean"
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "none",
+                "calm",
+                "lively"
+              ]
+            }
+          },
+          "required": [
+            "geometry"
+          ]
+        }
+      },
+      "required": [
+        "brand",
+        "eyebrow",
+        "title",
+        "lede",
+        "cta",
+        "meta",
+        "layout",
+        "display",
+        "motion",
+        "colors",
+        "scene"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"LOCALFIRST\",\n  \"eyebrow\": \"Local-first inference engine\",\n  \"title\": \"Run AI on your machine\",\n  \"lede\": \"Zero paid inference. Full control.\",\n  \"cta\": {\n    \"label\": \"Read the handover\",\n    \"href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\"\n  },\n  \"meta\": {\n    \"label\": \"Runtime\",\n    \"items\": [\n      {\"k\": \"Model\", \"v\": \"Qwen 3.5 4B\"},\n      {\"k\": \"Context\", \"v\": \"4096 tokens\"},\n      {\"k\": \"Endpoint\", \"v\": \"127.0.0.1:11435\"},\n      {\"k\": \"Compute\", \"v\": \"CPU only\"}\n    ]\n  },\n  \"layout\": \"split-right\",\n  \"display\": \"grotesk\",\n  \"motion\": \"calm\",\n  \"colors\": {\n    \"surface\": \"#F3F0E6\",\n    \"ink\": \"#1A1815\",\n    \"accent\": \"#B87C42\"\n  },\n  \"scene\": {\n    \"geometry\": \"octahedron\",\n    \"color\": \"#B87C42\",\n    \"motion\": \"calm\"\n  }\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 87.176,
+    "load_ms": 7772,
+    "prompt_tokens": 600,
+    "gen_tokens": 323,
+    "num_predict": 650,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 87146
+  }
+}

@@ -1,0 +1,10 @@
+﻿[forge] runtime ready: Ollama 0.40.16 on 127.0.0.1:11435
+[localforge] ollama 0.40.16 | ws=D:\Local_Frontend_Inference\frontend | ctx=4096
+[skills] use_skills=True selected: ['design-intelligence', 'premium-frontend-design', 'creative-direction']
+[compose] initial: src/generated/heroSpec.ts | cap=650 tok | schema-constrained | no recovery
+[apply:initial] wrote 1 file(s): src/generated/heroSpec.ts
+[validate] $ npm.cmd run build
+[validate] OK
+[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\Local_Frontend_Inference\scripts\verify-frontend.ps1 -SkipBuild
+[browser-verify:initial] PASS
+[done] result=PASS tokens(p/g)=600/323 elapsed=113.2s evidence=D:\Local_Frontend_Inference\evidence\agent_runs\20261212_221917
