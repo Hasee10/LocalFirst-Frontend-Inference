@@ -207,6 +207,8 @@ def validate_and_complete_plan(raw: dict, req: "rq.Requirements | None" = None) 
     primary = primary.strip()[:200]
     nav_cta = (req.cta_label[:24] if req.cta_label else
                (_s(raw, "nav_cta", 24, "nav_cta", clamp=True) if raw.get("nav_cta") else "Get started"))
+    if req.kind == "application" and not req.wants_cta:
+        nav_cta = None          # an internal tool has no marketing CTA unless the brief asks for one
     tk = raw.get("tokens") or {}
     palette = complete_palette(tk.get("surface"), tk.get("ink"), tk.get("accent"))
     if tk.get("display") not in DISPLAYS:
@@ -571,11 +573,18 @@ def assemble_page(plan: dict, sections: list[dict]) -> dict:
     groups = []
     if nav_links:
         groups.append({"title": "Explore", "links": nav_links})
-    groups.append({"title": "Start", "links": [{"label": plan["nav_cta"], "href": plan["primary_href"]}]})
+    if plan.get("nav_cta"):
+        groups.append({"title": "Start", "links": [{"label": plan["nav_cta"], "href": plan["primary_href"]}]})
+    if plan.get("kind") == "application":
+        # Application pages: figures the model writes are illustrative -> label them as example data.
+        for s in out_sections:
+            if s["type"] == "metrics":
+                s["config"]["exampleData"] = True
     return {
         "brand": plan["brand"],
         "tokens": tokens,
-        "nav": {"links": nav_links, "cta": {"label": plan["nav_cta"], "href": plan["primary_href"]}},
+        "nav": {"links": nav_links, **({"cta": {"label": plan["nav_cta"], "href": plan["primary_href"]}}
+                                       if plan.get("nav_cta") else {})},
         "sections": out_sections,
         "footer": {"blurb": plan["tagline"], "groups": groups, "copyright": f"© 2026 {plan['brand']}"},
     }

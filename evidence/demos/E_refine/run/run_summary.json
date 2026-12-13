@@ -1,0 +1,38 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "num_ctx": 4096,
+  "started_at": "2026-12-13T16:04:50.184508+00:00",
+  "result": "PASS",
+  "error": null,
+  "token_summary": {
+    "total_prompt_tokens": 251,
+    "total_gen_tokens": 102,
+    "inference_calls": 1,
+    "attempts": 1
+  },
+  "elapsed_s": 74.5,
+  "skills_selected": [
+    "component-reuse",
+    "premium-frontend-design"
+  ],
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['component-reuse', 'premium-frontend-design']",
+    "[compose-page] refine_process | cap=450 tok",
+    "[refine] regenerated section 'process' (process); others untouched.",
+    "[apply:initial] wrote 1 file(s): src/generated/pageSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ],
+  "meta": {
+    "mode": "refine",
+    "requirements": null,
+    "normalized": null,
+    "design": null,
+    "sections": null
+  },
+  "page_spec": null,
+  "source_run": "20261213_210450"
+}

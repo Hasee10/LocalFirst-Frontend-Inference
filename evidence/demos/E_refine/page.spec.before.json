@@ -1,0 +1,220 @@
+{
+  "brand": "MONOLITH",
+  "tokens": {
+    "palette": {
+      "surface": "#F5F3EF",
+      "ink": "#0A0A0A",
+      "muted": "#555553",
+      "accent": "#C0B8AA",
+      "accentInk": "#0A0A0A",
+      "panel": "#0A0A0A",
+      "panelInk": "#F5F3EF"
+    },
+    "display": "mono",
+    "density": "compact",
+    "direction": "swiss"
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Start",
+        "href": "#hero"
+      },
+      {
+        "label": "About",
+        "href": "#intro"
+      },
+      {
+        "label": "Work",
+        "href": "#capabilities"
+      },
+      {
+        "label": "Projects",
+        "href": "#selected"
+      }
+    ],
+    "cta": {
+      "label": "Explore prototype source",
+      "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+    }
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "config": {
+        "title": "MONOLITH",
+        "lede": "Architecting the invisible infrastructure of digital reality.",
+        "cta": {
+          "label": "Explore prototype source",
+          "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+        },
+        "layout": "monumental",
+        "motion": "calm",
+        "scene": {
+          "enabled": true,
+          "kind": "orbital",
+          "geometry": "icosahedron",
+          "color": "#C0B8AA",
+          "wireframe": false,
+          "motion": "calm",
+          "lighting": "studio",
+          "framing": "close",
+          "interaction": "both"
+        },
+        "_model_layout": "split-right"
+      }
+    },
+    {
+      "id": "intro",
+      "type": "editorial",
+      "config": {
+        "title": "Studio Manifesto",
+        "align": "left",
+        "body": [
+          "MONOLITH does not build websites; we engineer the invisible infrastructure of digital reality. We operate at the intersection of Swiss precision and architectural ambition, stripping away the decorative to reveal the structural integrity required for enterprise-scale digital experiences.",
+          "Our philosophy is rooted in restraint: every pixel serves a function, every curve supports a load. By fusing rigorous engineering with avant-garde design systems, we construct platforms that are not merely visible but structurally sound, capable of holding the weight of complex data without compromising aesthetic"
+        ],
+        "pullquote": "Architecture is the honest expression of structure.",
+        "variant": "statement"
+      }
+    },
+    {
+      "id": "capabilities",
+      "type": "feature-grid",
+      "config": {
+        "title": "Engineering Capabilities",
+        "eyebrow": "",
+        "intro": "",
+        "columns": 3,
+        "align": "left",
+        "items": [
+          {
+            "title": "Experience Design (hand-tuned by engineer)",
+            "body": "Architecting seamless, high-fidelity interfaces that translate complex data into intuitive user journeys."
+          },
+          {
+            "title": "Interactive WebGL Engineering",
+            "body": "Rendering performant 3D environments and physics simulations within the browser core."
+          },
+          {
+            "title": "Enterprise Frontend Development",
+            "body": "Building scalable, type-safe architectures that integrate legacy systems with modern web standards."
+          },
+          {
+            "title": "Design Systems",
+            "body": "Standardizing visual language and component logic to ensure consistency across distributed digital products."
+          }
+        ],
+        "variant": "index"
+      },
+      "background": "tint"
+    },
+    {
+      "id": "selected",
+      "type": "showcase",
+      "config": {
+        "eyebrow": "",
+        "title": "",
+        "alternate": true,
+        "items": [
+          {
+            "tag": "",
+            "title": "NEURAL",
+            "body": "A distributed inference engine visualized as a living lattice of predictive nodes.",
+            "visual": "nodes"
+          },
+          {
+            "tag": "",
+            "title": "FLUX",
+            "body": "Real-time data pipeline architecture rendering fluid state transitions.",
+            "visual": "signal"
+          },
+          {
+            "tag": "",
+            "title": "STRUCTURE",
+            "body": "Modular frontend design systems assembled from atomic geometric primitives.",
+            "visual": "assembly"
+          }
+        ],
+        "variant": "alternating"
+      }
+    },
+    {
+      "id": "process",
+      "type": "process",
+      "config": {
+        "title": "Process",
+        "eyebrow": "",
+        "orientation": "horizontal",
+        "steps": [
+          {
+            "title": "Deconstruct",
+            "body": "We map the invisible data flows and structural constraints of your enterprise environment."
+          },
+          {
+            "title": "Architect",
+            "body": "We engineer modular design systems that function as the load-bearing walls of digital reality."
+          },
+          {
+            "title": "Deploy",
+            "body": "We execute precise, frictionless frontends that render complex logic with architectural clarity."
+          }
+        ],
+        "variant": "timeline"
+      },
+      "background": "tint"
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "background": "ink",
+      "config": {
+        "title": "Source Code",
+        "body": "Architecting the invisible infrastructure of digital reality.",
+        "cta": {
+          "label": "Explore prototype source",
+          "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+        },
+        "align": "center",
+        "variant": "split"
+      }
+    }
+  ],
+  "footer": {
+    "blurb": "Architecting the invisible infrastructure of digital reality.",
+    "groups": [
+      {
+        "title": "Explore",
+        "links": [
+          {
+            "label": "Start",
+            "href": "#hero"
+          },
+          {
+            "label": "About",
+            "href": "#intro"
+          },
+          {
+            "label": "Work",
+            "href": "#capabilities"
+          },
+          {
+            "label": "Projects",
+            "href": "#selected"
+          }
+        ]
+      },
+      {
+        "title": "Start",
+        "links": [
+          {
+            "label": "Explore prototype source",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          }
+        ]
+      }
+    ],
+    "copyright": "\u00a9 2026 MONOLITH"
+  }
+}

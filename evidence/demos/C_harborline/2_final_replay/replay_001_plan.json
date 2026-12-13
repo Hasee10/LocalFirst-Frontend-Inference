@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:58:44.966813+00:00",
+  "tag": "plan",
+  "response_text": "{\n  \"brand\": \"HARBORLINE OPS\",\n  \"tagline\": \"Precision logistics, zero latency.\",\n  \"primary_href\": \"#1a1a1a\",\n  \"tokens\": {\n    \"surface\": \"#ffffff\",\n    \"ink\": \"#050505\",\n    \"accent\": \"#2563eb\",\n    \"display\": \"mono\",\"direction\": \"technical\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"kpi-grid\",\n      \"type\": \"metrics\",\n      \"intent\": \"Display critical shift KPIs in dense bento panels with monospace counters.\",\n      \"nav\": \"overview\"\n    },\n    \"s2\": {\n      \"id\": \"cargo-log\",\n      \"type\": \"data-table\",\n      \"intent\": \"Present sortable, filterable shipment rows with status pills and precise timestamps.\",\n      \"nav\": \"status\"\n    },\n    \"s3\": {\n      \"id\": \"dispatch-input\",\n      \"type\": \"form\",\n      \"intent\": \"Provide a structured input form for dispatch requests with clear field labels.\",\n      \"nav\": \"action\"\n    }\n  }\n}",
+  "original_timing": {
+    "wall_s": 72.788,
+    "load_ms": 6145,
+    "prompt_tokens": 537,
+    "gen_tokens": 291,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 72779
+  }
+}

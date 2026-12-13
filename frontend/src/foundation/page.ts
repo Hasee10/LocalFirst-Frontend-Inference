@@ -99,6 +99,7 @@ export interface MetricsConfig {
   columns: 2 | 3 | 4
   items: MetricItem[]
   variant?: 'row' | 'ruled'
+  exampleData?: boolean   // application pages: figures are illustrative, rendered with a label
 }
 
 export interface SceneSectionConfig {

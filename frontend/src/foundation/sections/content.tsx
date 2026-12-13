@@ -181,6 +181,7 @@ export function Metrics({ config }: { config: MetricsConfig }) {
   return (
     <div>
       {(cfg.title || cfg.eyebrow) && <SectionHead eyebrow={cfg.eyebrow} title={cfg.title || ''} />}
+      {cfg.exampleData && <p className="lf-tag" style={{ margin: '0 0 1rem' }}>Example data</p>}
       <dl className={ruled ? 'lf-metrics lf-metrics--ruled' : 'lf-metrics'}
         style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` }}>
         {cfg.items.map((it, i) => (

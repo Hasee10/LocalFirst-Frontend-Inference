@@ -1,0 +1,91 @@
+{
+  "index": 3,
+  "tag": "section_cargo-log",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T16:00:32.302482+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: HARBORLINE OPS\nTAGLINE: Precision logistics, zero latency.\nBRIEF:\nPage type: application\nBrand: HARBORLINE OPS\nProduct: An internal operations dashboard for a freight forwarding team.\nUsers: Dispatchers and shift supervisors.\n\nCreate a functional operations interface with:\n1. Key shift metrics at a glance.\n2. A shipments table with status, origin, destination and ETA that can be filtered and sorted.\n3. A dispatch request form with the fields a dispatcher needs.\n\nKeep it clean, dense and accessible. Use clearly fictional example data.\nDo not invent real companies or real people.\n\nSECTION TYPE: data-table\nTHIS SECTION SHOULD: Present sortable, filterable shipment rows with status pills and precise timestamps.\nTHE BRIEF REQUIRES FOR THIS SECTION: A shipments table with status, origin, destination and ETA that can be filtered and sorted.\nDESIGN GUIDANCE: 4-6 columns and 5-8 rows of clearly EXAMPLE data that matches the domain. Keep cells short.\nsurface/ink/accent are set globally; art direction=technical, display=mono, density=compact.\nReturn the section content now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 450
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "number",
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "kind"
+            ]
+          }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 8,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "title",
+        "columns",
+        "rows"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"Live Shipment Feed\",\n  \"columns\": [\n    { \"key\": \"id\", \"label\": \"ID\", \"kind\": \"text\" },\n    { \"key\": \"status\", \"label\": \"Status\", \"kind\": \"status\" },\n    { \"key\": \"origin\", \"label\": \"Origin\", \"kind\": \"text\" },\n    { \"key\": \"destination\", \"label\": \"Destination\", \"kind\": \"text\" },\n    { \"key\": \"eta\", \"label\": \"ETA\", \"kind\": \"text\" }\n  ],\n  \"rows\": [\n    [\n      \"HL-9021\",\n      \"In Transit\",\n      \"Rotterdam, NL\",\n      \"Singapore, SG\",\n      \"14:30\"\n    ],\n    [\n      \"HL-8842\",\n      \"Customs Hold\",\n      \"Los Angeles, US\",\n      \"New York, US\",\n      \"TOMORROW 09:00\"\n    ],\n    [\n      \"HL-7731\",\n      \"Delivered\",\n      \"Hamburg, DE\",\n      \"Berlin, DE\",\n      \"Yesterday 18:45\"\n    ],\n    [\n      \"HL-6654\",\n      \"Departed\",\n      \"Shanghai, CN\",\n      \"Tokyo, JP\",\n      \"02:15\"\n    ],\n    [\n      \"HL-5590\",\n      \"Pending Gate-In\",\n      \"Mumbai, IN\",\n      \"Dubai, AE\",\n      \"TODAY 16:00\"\n    ]\n  ],\n  \"intro\": \"Filter by status or sort by ETA to prioritize critical movements.\"\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 79.869,
+    "load_ms": 9,
+    "prompt_tokens": 313,
+    "gen_tokens": 409,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 79863
+  }
+}

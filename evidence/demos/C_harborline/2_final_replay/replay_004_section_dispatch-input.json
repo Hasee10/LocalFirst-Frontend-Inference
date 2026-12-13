@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T16:01:41.677319+00:00",
+  "tag": "section_dispatch-input",
+  "response_text": "{\n  \"title\": \"New Dispatch Request\",\n  \"submitLabel\": \"Submit Manifest\",\n  \"fields\": [\n    {\n      \"label\": \"Shipment ID\",\n      \"type\": \"text\",\n      \"required\": true,\n      \"placeholder\": \"e.g., HL-2024-X9\"\n    },\n    {\n      \"label\": \"Origin Terminal\",\n      \"type\": \"select\",\n      \"required\": true,\n      \"options\": [\n        \"Port of Los Angeles\",\n        \"Port of Long Beach\",\n        \"Inland Port Seattle\",\n        \"Hub Chicago\"\n      ]\n    },\n    {\n      \"label\": \"Destination Terminal\",\n      \"type\": \"select\",\n      \"required\": true,\n      \"options\": [\n        \"Port of Rotterdam\",\n        \"Antwerp Container Yard\",\n        \"Hamburg Free Zone\",\n        \"Dubai Port\"\n      ]\n    },\n    {\n      \"label\": \"Container Count\",\n      \"type\": \"number\",\n      \"required\": true,\n      \"placeholder\": \"0\"\n    },\n    {\n      \"label\": \"Priority Level\",\n      \"type\": \"select\",\n      \"required\": false,\n      \"options\": [\n        \"Standard\",\n        \"Expedited\",\n        \"Critical (Zero Latency)\"\n      ]\n    }\n  ],\n  \"intro\": \"Enter details for the next outbound manifest. Required fields are marked with an asterisk.\"\n}",
+  "original_timing": {
+    "wall_s": 69.372,
+    "load_ms": 10,
+    "prompt_tokens": 299,
+    "gen_tokens": 344,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 69365
+  }
+}

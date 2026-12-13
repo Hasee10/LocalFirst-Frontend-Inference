@@ -1,0 +1,72 @@
+{
+  "index": 1,
+  "tag": "refine_process",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T16:05:18.380403+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: MONOLITH\nSECTION TYPE: process\nCURRENT CONTENT:\n{\"title\": \"Process\", \"eyebrow\": \"\", \"orientation\": \"horizontal\", \"steps\": [{\"title\": \"Deconstruct\", \"body\": \"We map the invisible data flows and structural constraints of your enterprise environment.\"}, {\"title\": \"Architect\", \"body\": \"We engineer modular design systems that function as the load-bearing walls of digital reality.\"}, {\"title\": \"Deploy\", \"body\": \"We execute precise, frictionless frontends that render complex logic with architectural clarity.\"}], \"variant\": \"timeline\"}\n\nREFINEMENT REQUEST:\nMake the process section more concrete: keep exactly three stages, name each stage after the\ndeliverable it produces, and keep each description to one specific sentence. Do not invent clients or numbers.\n\nReturn the full updated section content now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 450
+    },
+    "keep_alive": "5m",
+    "system": "You are refining ONE section of an existing website. You do NOT write code \u2014 return ONLY the full updated JSON content for this section (all fields, not a diff). Apply the refinement request while keeping the section coherent and on-brief. No lorem, no invented facts.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
+    }
+  },
+  "response_text": "{\"title\": \"Process\", \"steps\": [{\"title\": \"Blueprints\", \"body\": \"We map the invisible data flows and structural constraints of your enterprise environment.\"}, {\"title\": \"Frameworks\", \"body\": \"We engineer modular design systems that function as the load-bearing walls of digital reality.\"}, {\"title\": \"Interfaces\", \"body\": \"We execute precise, frictionless frontends that render complex logic with architectural clarity.\"}], \"eyebrow\": \"\", \"orientation\": \"horizontal\"}",
+  "error": null,
+  "timing": {
+    "wall_s": 28.054,
+    "load_ms": 7,
+    "prompt_tokens": 251,
+    "gen_tokens": 102,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 28035
+  }
+}

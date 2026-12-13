@@ -1,0 +1,12 @@
+{
+  "section_hashes": {
+    "hero": "520cf6c45b5a2f98",
+    "intro": "6ae697d57a0795a0",
+    "capabilities": "fc61f513aaa6f3d4",
+    "selected": "aab3057b859d0ff0",
+    "process": "6b02ca236e52e8fb",
+    "cta": "2d50323a8bb4353e"
+  },
+  "globals_hash": "242eaada4b39779c",
+  "manual_edit": "capabilities.items[0].title = \"Experience Design (hand-tuned by engineer)\""
+}

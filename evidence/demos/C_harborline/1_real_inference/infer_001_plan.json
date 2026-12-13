@@ -1,0 +1,190 @@
+{
+  "index": 1,
+  "tag": "plan",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T15:58:44.966813+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\nPage type: application\nBrand: HARBORLINE OPS\nProduct: An internal operations dashboard for a freight forwarding team.\nUsers: Dispatchers and shift supervisors.\n\nCreate a functional operations interface with:\n1. Key shift metrics at a glance.\n2. A shipments table with status, origin, destination and ETA that can be filtered and sorted.\n3. A dispatch request form with the fields a dispatcher needs.\n\nKeep it clean, dense and accessible. Use clearly fictional example data.\nDo not invent real companies or real people.\n\nPAGE KIND: application\nREQUIRED SECTIONS (fixed by the brief - keep this exact order and these types):\n  s1: metrics - Key shift metrics at a glance.\n  s2: data-table - A shipments table with status, origin, destination and ETA that can be filtered and sorted.\n  s3: form - A dispatch request form with the fields a dispatcher needs.\nRELEVANT DESIGN VOCABULARY (registered capabilities):\n- dir.technical: Technical data-forward: monospace display, dense bento panels, tight radius, metrics and interface previews.\u2026\n- sec.data-table: Interactive data table with filtering, sortable columns, status pills and example data for operations\u2026\n- proc.timeline: Connected timeline: horizontal rule with nodes on desktop, vertical on mobile, numbered stages of a method,\u2026\n- visual.interface: Product interface preview: application window with navigation, KPI tiles, chart and table rows, clearly\u2026\nAllowed section types: ['metrics', 'data-table', 'form', 'feature-grid', 'editorial', 'process', 'cta']\nReturn the plan now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director planning a complete website for a brand. You do NOT write code. Return ONE JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly contrasting ink, and a deep accent that white or near-black text sits on), a display family, an art direction, a density, a primary link, and the sections. Follow the REQUIRED STRUCTURE exactly when one is given. For each section give a short id, a one-line 'intent' describing what it should say, and an optional 1-word 'nav' label. Art directions: swiss (grotesk, strict grid, oversized type), cinematic (dark, full-bleed), editorial (serif magazine), architectural (uppercase, blueprint grid), luxe (light serif, calm), technical (mono, data-forward).",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "primary_href": {
+          "type": "string"
+        },
+        "nav_cta": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "grotesk",
+                "serif",
+                "mono"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "swiss",
+                "cinematic",
+                "editorial",
+                "architectural",
+                "luxe",
+                "technical"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent",
+            "display",
+            "direction",
+            "density"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "properties": {
+            "s1": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "metrics"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s2": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "data-table"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s3": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "form"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            }
+          },
+          "required": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        }
+      },
+      "required": [
+        "brand",
+        "tagline",
+        "primary_href",
+        "tokens",
+        "slots"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"HARBORLINE OPS\",\n  \"tagline\": \"Precision logistics, zero latency.\",\n  \"primary_href\": \"#1a1a1a\",\n  \"tokens\": {\n    \"surface\": \"#ffffff\",\n    \"ink\": \"#050505\",\n    \"accent\": \"#2563eb\",\n    \"display\": \"mono\",\"direction\": \"technical\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"kpi-grid\",\n      \"type\": \"metrics\",\n      \"intent\": \"Display critical shift KPIs in dense bento panels with monospace counters.\",\n      \"nav\": \"overview\"\n    },\n    \"s2\": {\n      \"id\": \"cargo-log\",\n      \"type\": \"data-table\",\n      \"intent\": \"Present sortable, filterable shipment rows with status pills and precise timestamps.\",\n      \"nav\": \"status\"\n    },\n    \"s3\": {\n      \"id\": \"dispatch-input\",\n      \"type\": \"form\",\n      \"intent\": \"Provide a structured input form for dispatch requests with clear field labels.\",\n      \"nav\": \"action\"\n    }\n  }\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 72.788,
+    "load_ms": 6145,
+    "prompt_tokens": 537,
+    "gen_tokens": 291,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 72779
+  }
+}

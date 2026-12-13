@@ -1,0 +1,34 @@
+{
+  "unchanged": [
+    "hero",
+    "intro",
+    "capabilities",
+    "selected",
+    "cta"
+  ],
+  "changed": [
+    "process"
+  ],
+  "globals_unchanged": true,
+  "manual_edit_intact": "Experience Design (hand-tuned by engineer)",
+  "process_variant_kept": "timeline",
+  "process_before": [
+    "Deconstruct",
+    "Architect",
+    "Deploy"
+  ],
+  "process_after": [
+    [
+      "Blueprints",
+      "We map the invisible data flows and structural constraints of your enterprise environment."
+    ],
+    [
+      "Frameworks",
+      "We engineer modular design systems that function as the load-bearing walls of digital reality."
+    ],
+    [
+      "Interfaces",
+      "We execute precise, frictionless frontends that render complex logic with architectural clarity."
+    ]
+  ]
+}

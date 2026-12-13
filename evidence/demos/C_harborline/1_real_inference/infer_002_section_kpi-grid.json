@@ -1,0 +1,72 @@
+{
+  "index": 2,
+  "tag": "section_kpi-grid",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T15:59:12.431341+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: HARBORLINE OPS\nTAGLINE: Precision logistics, zero latency.\nBRIEF:\nPage type: application\nBrand: HARBORLINE OPS\nProduct: An internal operations dashboard for a freight forwarding team.\nUsers: Dispatchers and shift supervisors.\n\nCreate a functional operations interface with:\n1. Key shift metrics at a glance.\n2. A shipments table with status, origin, destination and ETA that can be filtered and sorted.\n3. A dispatch request form with the fields a dispatcher needs.\n\nKeep it clean, dense and accessible. Use clearly fictional example data.\nDo not invent real companies or real people.\n\nSECTION TYPE: metrics\nTHIS SECTION SHOULD: Display critical shift KPIs in dense bento panels with monospace counters.\nTHE BRIEF REQUIRES FOR THIS SECTION: Key shift metrics at a glance.\nDESIGN GUIDANCE: 3-4 headline numbers with short labels. Use real, specific figures from the brief; never invent.\nsurface/ink/accent are set globally; art direction=technical, display=mono, density=compact.\nReturn the section content now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 450
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer",
+          "enum": [
+            2,
+            3,
+            4
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    }
+  },
+  "response_text": "{\n  \"items\": [\n    {\n      \"value\": \"142\",\n      \"label\": \"Active Shipments\"\n    },\n    {\n      \"value\": \"08:42\",\n      \"label\": \"Avg. Latency (min)\"\n    },\n    {\n      \"value\": \"98%\",\n      \"label\": \"On-Time Delivery\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 27.46,
+    "load_ms": 11,
+    "prompt_tokens": 301,
+    "gen_tokens": 96,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 27455
+  }
+}
