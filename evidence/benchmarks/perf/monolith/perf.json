@@ -1,0 +1,80 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "at": "2026-12-13T16:43:23.456Z",
+  "profiles": {
+    "desktop": {
+      "throttling": {
+        "cpu": 1,
+        "network": null
+      },
+      "load_event_ms": 2674,
+      "fcp_ms": 636,
+      "lcp_ms": 1468,
+      "cls": 0.0002,
+      "long_task_ms": 684,
+      "interaction_latency_ms_max": 64,
+      "interactions_observed": 7,
+      "transfer_bytes": {
+        "js": 1026820,
+        "css": 34815,
+        "font": 83184,
+        "other": 965
+      },
+      "has_3d": true,
+      "canvas_dpr": 1,
+      "fps_scene_in_view": {
+        "fps": 60,
+        "frame_ms_p95": 16.8
+      },
+      "fps_scene_scrolled_away": {
+        "fps": 60,
+        "frame_ms_p95": 16.9
+      },
+      "runtime_errors": [],
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "throttling": {
+        "cpu": 4,
+        "network": {
+          "latency": 150,
+          "downloadThroughput": 200000,
+          "uploadThroughput": 93750
+        }
+      },
+      "load_event_ms": 5077,
+      "fcp_ms": 10972,
+      "lcp_ms": 10972,
+      "cls": 0.0008,
+      "long_task_ms": 7989,
+      "interaction_latency_ms_max": 432,
+      "interactions_observed": 7,
+      "transfer_bytes": {
+        "js": 1026820,
+        "css": 34815,
+        "font": 83184,
+        "other": 965
+      },
+      "has_3d": false,
+      "canvas_dpr": 1,
+      "fps_scene_in_view": {
+        "fps": 5,
+        "frame_ms_p95": 1466.2
+      },
+      "fps_scene_scrolled_away": {
+        "fps": 59,
+        "frame_ms_p95": 16.8
+      },
+      "runtime_errors": [],
+      "horizontal_overflow": false
+    }
+  },
+  "note": "lab measurements on one machine (headless, software WebGL); INP is a lab proxy, not field data",
+  "targets": {
+    "lcp_le_2500ms_mobile": false,
+    "cls_le_0_1": true,
+    "interaction_le_200ms_lab": false,
+    "zero_runtime_errors": true,
+    "zero_overflow": true
+  }
+}

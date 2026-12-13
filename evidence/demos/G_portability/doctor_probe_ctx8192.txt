@@ -1,0 +1,19 @@
+LocalForge doctor  (root: D:\Local_Frontend_Inference)
+  os      : Windows 11 (build 26300)  python 3.10.11
+  cpu     : Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz  (8 logical cores)
+  ram     : 15.8 GB total, 0.4 GB available
+  gpu     : Parsec Virtual Display Adapter  vram=None GB  dedicated=False
+  gpu     : Intel(R) UHD Graphics 620  vram=1.0 GB  dedicated=False
+  disk    : 21.6 GB free on D:\Local_Frontend_Inference
+  model   : qwen3.5:4b-q4_K_M  4.2B Q4_K_M  3.1 GB  caps=completion,vision,tools,thinking
+  profile : current = lite (qwen3.5:4b-q4_K_M, ctx 4096)
+  advice  : recommended = lite (15.8 GB RAM, no dedicated inference GPU detected)
+[probe] qwen3.5:4b-q4_K_M @ ctx 8192 - real bounded inference calls; this takes a few minutes on CPU ...
+  PASS  availability       {"name": "qwen3.5:4b-q4_K_M", "size_gb": 3.1, "params": "4.2B", "quant": "Q4_K_M", "family": "qwen35", "capabilities": ["completion", "vision", "tools
+  PASS  structured_output  {"color": "red", "count": 3}
+  PASS  stop_reasons       {"capped": "length", "natural": "stop", "capped_eval": 12}
+  PASS  streaming          {"chunks": 19, "done_reason": "length", "eval_count": 24}
+  PASS  context_capacity   {"prompt_tokens": 5772, "target_ctx": 8192, "recalled": true, "s": 268.9, "prompt_tok_per_s": 21.6}
+  PASS  image_input        {"answer": "red"}
+  gen speed: 5.16 tok/s   compatible=True
+exit=0

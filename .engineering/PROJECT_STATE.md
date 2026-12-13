@@ -14,30 +14,24 @@ no force-push; no paid inference; Claude must not author final demo specs.
 - MONOLITH: NOT running. Last run 20261213_131750 = ERROR "plan must include a 'hero' section"
   (model typed id 'hero' as 'scene'). Preserved privately: projects/monolith/{BRIEF.md,preserved/}.
 
-## Completed
-1. Confidentiality (0ad56ab): briefs -> examples/briefs; private dirs ignored; generated seeds; export
-   isolation; test_confidentiality.py.
-2. ae00b8e: requirement-driven planning (MONOLITH fix, requirements.py, slots schema, probes in
-   evidence/demos/monolith_fix), profiles + doctor + probes (lite probe 5/6 pass; context probe
-   miscalibrated -> fixed, rerun pending), streaming client, V4 foundation (6 directions, OFL fonts,
-   3 hero compositions, variants, assembly+monolith scenes, lazy 3D, reveal motion, interface
-   sections, visuals), design_rules.py, verifier scroll-through.
-3. Uncommitted (in progress): explore/select/reject/adopt/status/replay CLI, preferences.py,
-   retrieval.py + benchmark fixtures, MiniLM downloaded (23.5 MB, models/micro, sha verified),
-   perf.mjs, shoot.mjs, docs (PLAYBOOK, ENGINEER_GUIDE, MODELS, ASSETS), copy cleanup, heading wrap.
-
-## MONOLITH evidence
-- Original fail: run 20261213_131750 (plan typed hero as 'scene'; 1 call, 469/450 tok, 117 s).
-- Rerun (real inference): run 20261213_142740 -> plan OK first call, 7 calls, 3490/1319 tok, 608.7 s,
-  0 normalizations; FAILED browser gate horizontal_overflow @375 (model title "01_STUDIO_MANIFESTO"
-  unbreakable; foundation lacked overflow-wrap on .lf-statement__title). Rolled back correctly.
-- Fix: heading wrap CSS + semantic copy cleanup; zero-token `forge replay` of the recorded outputs.
+## Completed (all pushed to origin/main)
+- Confidentiality isolation; requirement-driven planning (MONOLITH fix); profiles + doctor + probes;
+  V4 foundation (directions, fonts, compositions, assembly/monolith 3D, motion, visuals, interface
+  sections); design_rules; retrieval (MiniLM kept); preferences; explore/select/reject/adopt/replay/status;
+  rollback scoped to run-written files; npm audit 5 -> 0; perf/interface/shoot/vision tooling; docs.
+- Demos: A KESTREL, B MONOLITH, C HARBORLINE, D explore, E refine, F export, G portability. Evidence in
+  evidence/demos/*; final report evidence/V4_REPORT.md; ERP re-check evidence/erp_check_v4.json (unchanged).
 
 ## Current task
-Replay MONOLITH; then retrieval bench, vision bench, demos A/C/D/E/F/G, perf, npm audit, docs, report.
+None — V4 delivered. Runtime left STOPPED (start with forge.ps1 start).
+
+## Remaining (needs humans / other hardware)
+Independent visual review (rubric), fresh-workstation install test, three-engineer pilot, validation of a
+standard/pro model on stronger hardware, optional SSG prerender for low-end mobile LCP.
 
 ## Test results (latest)
-146/146 Python tests; tsc 0; 3 fixture directions pass all 9 browser gates.
+152/152 Python tests; tsc 0; 9 browser gates on demos A/B/C + export; 8 3D gates (assembly);
+interface 7/7; npm audit 0.
 
 ## Blockers
 None.

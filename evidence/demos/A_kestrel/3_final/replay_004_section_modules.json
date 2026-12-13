@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:49:19.738004+00:00",
+  "tag": "section_modules",
+  "response_text": "{\n  \"title\": \"Modular Intelligence\",\n  \"items\": [\n    {\n      \"title\": \"Swappable Actuators\",\n      \"body\": \"High-torque electric drives designed for rapid module replacement.\"\n    },\n    {\n      \"title\": \"Adaptive Sensors\",\n      \"body\": \"LiDAR and vision arrays that recalibrate instantly to new environments.\"\n    },\n    {\n      \"title\": \"Precision Grippers\",\n      \"body\": \"Force-controlled end-effectors optimized for fragile or heavy payloads.\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 37.941,
+    "load_ms": 13,
+    "prompt_tokens": 417,
+    "gen_tokens": 127,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 37933
+  }
+}

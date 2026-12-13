@@ -18,3 +18,7 @@ foundation.
 - 3D gates on this page (assembly scene): canvas, decoded-pixel geometry, animation, responsive,
   reduced motion, pointer interaction, WebGL fallback, runtime errors: all pass.
 - Screenshots (same accepted build): `2_final_replay/screenshot_{1440,768,375,dark_375}.png`.
+
+**Final accepted build:** `3_final` (20261213_213048). This is the same recorded model output, replayed
+at 0 tokens on the final foundation (sentence-aware copy clamp, mobile full-bleed scrim). Its desktop,
+tablet, mobile and dark-mobile screenshots come from that one build.

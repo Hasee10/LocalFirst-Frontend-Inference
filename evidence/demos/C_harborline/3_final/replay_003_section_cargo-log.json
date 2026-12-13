@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T16:00:32.302482+00:00",
+  "tag": "section_cargo-log",
+  "response_text": "{\n  \"title\": \"Live Shipment Feed\",\n  \"columns\": [\n    { \"key\": \"id\", \"label\": \"ID\", \"kind\": \"text\" },\n    { \"key\": \"status\", \"label\": \"Status\", \"kind\": \"status\" },\n    { \"key\": \"origin\", \"label\": \"Origin\", \"kind\": \"text\" },\n    { \"key\": \"destination\", \"label\": \"Destination\", \"kind\": \"text\" },\n    { \"key\": \"eta\", \"label\": \"ETA\", \"kind\": \"text\" }\n  ],\n  \"rows\": [\n    [\n      \"HL-9021\",\n      \"In Transit\",\n      \"Rotterdam, NL\",\n      \"Singapore, SG\",\n      \"14:30\"\n    ],\n    [\n      \"HL-8842\",\n      \"Customs Hold\",\n      \"Los Angeles, US\",\n      \"New York, US\",\n      \"TOMORROW 09:00\"\n    ],\n    [\n      \"HL-7731\",\n      \"Delivered\",\n      \"Hamburg, DE\",\n      \"Berlin, DE\",\n      \"Yesterday 18:45\"\n    ],\n    [\n      \"HL-6654\",\n      \"Departed\",\n      \"Shanghai, CN\",\n      \"Tokyo, JP\",\n      \"02:15\"\n    ],\n    [\n      \"HL-5590\",\n      \"Pending Gate-In\",\n      \"Mumbai, IN\",\n      \"Dubai, AE\",\n      \"TODAY 16:00\"\n    ]\n  ],\n  \"intro\": \"Filter by status or sort by ETA to prioritize critical movements.\"\n}",
+  "original_timing": {
+    "wall_s": 79.869,
+    "load_ms": 9,
+    "prompt_tokens": 313,
+    "gen_tokens": 409,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 79863
+  }
+}

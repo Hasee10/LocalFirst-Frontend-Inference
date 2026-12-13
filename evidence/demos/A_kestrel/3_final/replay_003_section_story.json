@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:48:41.794530+00:00",
+  "tag": "section_story",
+  "response_text": "{\n  \"title\": \"The Architecture of Adaptability\",\n  \"body\": [\n    \"In the rhythm of the night shift, flexibility is the only constant. KESTREL rejects the rigidity of fixed automation in favor of a system that breathes with operational demand. Our robotic arm is not a monolithic machine; it is a collection of high-performance modules\u2014actuator, sensor, gripper\u2014engineered to snap together and tear apart without losing precision.\",\n    \"This modularity transforms hardware into intelligence. By decoupling the physical form from its function, we enable logistics teams to reconfigure their fleet instantly, swapping capabilities to match shifting inventory patterns rather than waiting for new builds.\",\n    \"\\\"The machine doesn't just pick; it evolves with your workflow.\\\"\"\n  ],\n  \"pullquote\": \"The machine doesn't just pick; it evolves with your workflow.\",\n  \"align\": \"center\"\n}",
+  "original_timing": {
+    "wall_s": 50.194,
+    "load_ms": 12,
+    "prompt_tokens": 408,
+    "gen_tokens": 195,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 50184
+  }
+}

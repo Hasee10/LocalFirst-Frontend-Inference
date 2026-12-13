@@ -1,0 +1,327 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "num_ctx": 4096,
+  "started_at": "2026-12-13T16:32:11.587210+00:00",
+  "result": "PASS",
+  "error": null,
+  "token_summary": {
+    "total_prompt_tokens": 0,
+    "total_gen_tokens": 0,
+    "inference_calls": 0,
+    "attempts": 1
+  },
+  "elapsed_s": 78.0,
+  "skills_selected": [
+    "creative-direction",
+    "design-intelligence"
+  ],
+  "log": [
+    "[replay] re-applying current validators/composer/gates to 20261213_205731 (0 inference tokens)",
+    "[localforge] ollama replay | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['creative-direction', 'design-intelligence']",
+    "[requirements] kind=application slots=['metrics', 'data-table', 'form'] count=None 3d=no cta=None",
+    "[retrieval] minilm: ['dir.technical', 'sec.data-table', 'proc.timeline', 'visual.interface']",
+    "[compose-page] plan | cap=700 tok",
+    "[compose-page] plan: HARBORLINE OPS | direction=technical | 3 sections ['metrics', 'data-table', 'form']",
+    "[compose-page] section_kpi-grid | cap=450 tok",
+    "[compose-page] section_cargo-log | cap=450 tok",
+    "[compose-page] section_dispatch-input | cap=450 tok",
+    "[design] direction=technical (model plan); kpi-grid:ruled  (deterministic, 0 tokens)",
+    "[apply:initial] wrote 1 file(s): src/generated/pageSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ],
+  "meta": {
+    "mode": "compose-page",
+    "requirements": {
+      "kind": "application",
+      "slots": [
+        {
+          "slot": 1,
+          "type": "metrics",
+          "text": "Key shift metrics at a glance.",
+          "scene": null
+        },
+        {
+          "slot": 2,
+          "type": "data-table",
+          "text": "A shipments table with status, origin, destination and ETA that can be filtered and sorted.",
+          "scene": null
+        },
+        {
+          "slot": 3,
+          "type": "form",
+          "text": "A dispatch request form with the fields a dispatcher needs.",
+          "scene": null
+        }
+      ],
+      "count": null,
+      "wants_3d": false,
+      "scene_family": null,
+      "wants_cta": false,
+      "cta_label": null,
+      "cta_href": null,
+      "notes": []
+    },
+    "normalized": [],
+    "design": {
+      "direction": "technical",
+      "direction_source": "model plan",
+      "variants": {
+        "kpi-grid": "ruled"
+      },
+      "backgrounds": {
+        "kpi-grid": "tint",
+        "cargo-log": "surface",
+        "dispatch-input": "surface"
+      },
+      "summary": "direction=technical (model plan); kpi-grid:ruled"
+    },
+    "sections": [
+      {
+        "id": "kpi-grid",
+        "type": "metrics",
+        "gen_tokens": 96,
+        "guidance_used": "metrics",
+        "required_scene": null
+      },
+      {
+        "id": "cargo-log",
+        "type": "data-table",
+        "gen_tokens": 409,
+        "guidance_used": "data-table",
+        "required_scene": null
+      },
+      {
+        "id": "dispatch-input",
+        "type": "form",
+        "gen_tokens": 344,
+        "guidance_used": "form",
+        "required_scene": null
+      }
+    ]
+  },
+  "page_spec": {
+    "brand": "HARBORLINE OPS",
+    "tokens": {
+      "palette": {
+        "surface": "#ffffff",
+        "ink": "#050505",
+        "muted": "#555555",
+        "accent": "#2563eb",
+        "accentInk": "#FFFFFF",
+        "panel": "#050505",
+        "panelInk": "#ffffff"
+      },
+      "display": "mono",
+      "density": "compact",
+      "direction": "technical"
+    },
+    "nav": {
+      "links": [
+        {
+          "label": "Overview",
+          "href": "#kpi-grid"
+        },
+        {
+          "label": "Status",
+          "href": "#cargo-log"
+        },
+        {
+          "label": "Action",
+          "href": "#dispatch-input"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "id": "kpi-grid",
+        "type": "metrics",
+        "config": {
+          "eyebrow": "",
+          "title": "",
+          "columns": 3,
+          "items": [
+            {
+              "value": "142",
+              "label": "Active Shipments"
+            },
+            {
+              "value": "08:42",
+              "label": "Avg. Latency (min)"
+            },
+            {
+              "value": "98%",
+              "label": "On-Time Delivery"
+            }
+          ],
+          "exampleData": true,
+          "variant": "ruled"
+        },
+        "background": "tint"
+      },
+      {
+        "id": "cargo-log",
+        "type": "data-table",
+        "config": {
+          "eyebrow": "",
+          "title": "Live Shipment Feed",
+          "intro": "Filter by status or sort by ETA to prioritize critical movements.",
+          "columns": [
+            {
+              "key": "id",
+              "label": "ID",
+              "kind": "text"
+            },
+            {
+              "key": "status",
+              "label": "Status",
+              "kind": "status"
+            },
+            {
+              "key": "origin",
+              "label": "Origin",
+              "kind": "text"
+            },
+            {
+              "key": "destination",
+              "label": "Destination",
+              "kind": "text"
+            },
+            {
+              "key": "eta",
+              "label": "ETA",
+              "kind": "text"
+            }
+          ],
+          "rows": [
+            {
+              "id": "HL-9021",
+              "status": "In Transit",
+              "origin": "Rotterdam, NL",
+              "destination": "Singapore, SG",
+              "eta": "14:30"
+            },
+            {
+              "id": "HL-8842",
+              "status": "Customs Hold",
+              "origin": "Los Angeles, US",
+              "destination": "New York, US",
+              "eta": "TOMORROW 09:00"
+            },
+            {
+              "id": "HL-7731",
+              "status": "Delivered",
+              "origin": "Hamburg, DE",
+              "destination": "Berlin, DE",
+              "eta": "Yesterday 18:45"
+            },
+            {
+              "id": "HL-6654",
+              "status": "Departed",
+              "origin": "Shanghai, CN",
+              "destination": "Tokyo, JP",
+              "eta": "02:15"
+            },
+            {
+              "id": "HL-5590",
+              "status": "Pending Gate-In",
+              "origin": "Mumbai, IN",
+              "destination": "Dubai, AE",
+              "eta": "TODAY 16:00"
+            }
+          ],
+          "searchable": true,
+          "exampleData": true
+        }
+      },
+      {
+        "id": "dispatch-input",
+        "type": "form",
+        "config": {
+          "eyebrow": "",
+          "title": "New Dispatch Request",
+          "intro": "Enter details for the next outbound manifest. Required fields are marked with an asterisk.",
+          "fields": [
+            {
+              "name": "shipment-id",
+              "label": "Shipment ID",
+              "type": "text",
+              "required": true,
+              "placeholder": "e.g., HL-2024-X9"
+            },
+            {
+              "name": "origin-terminal",
+              "label": "Origin Terminal",
+              "type": "select",
+              "required": true,
+              "options": [
+                "Port of Los Angeles",
+                "Port of Long Beach",
+                "Inland Port Seattle",
+                "Hub Chicago"
+              ]
+            },
+            {
+              "name": "destination-terminal",
+              "label": "Destination Terminal",
+              "type": "select",
+              "required": true,
+              "options": [
+                "Port of Rotterdam",
+                "Antwerp Container Yard",
+                "Hamburg Free Zone",
+                "Dubai Port"
+              ]
+            },
+            {
+              "name": "container-count",
+              "label": "Container Count",
+              "type": "number",
+              "required": true,
+              "placeholder": "0"
+            },
+            {
+              "name": "priority-level",
+              "label": "Priority Level",
+              "type": "select",
+              "required": false,
+              "options": [
+                "Standard",
+                "Expedited",
+                "Critical (Zero Latency)"
+              ]
+            }
+          ],
+          "submitLabel": "Submit Manifest"
+        }
+      }
+    ],
+    "footer": {
+      "blurb": "Precision logistics, zero latency.",
+      "groups": [
+        {
+          "title": "Explore",
+          "links": [
+            {
+              "label": "Overview",
+              "href": "#kpi-grid"
+            },
+            {
+              "label": "Status",
+              "href": "#cargo-log"
+            },
+            {
+              "label": "Action",
+              "href": "#dispatch-input"
+            }
+          ]
+        }
+      ],
+      "copyright": "© 2026 HARBORLINE OPS"
+    }
+  },
+  "source_run": "20261213_213211"
+}

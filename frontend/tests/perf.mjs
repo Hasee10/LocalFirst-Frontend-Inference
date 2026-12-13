@@ -18,7 +18,7 @@ fs.mkdirSync(OUT, { recursive: true })
 
 const PROFILES = {
   desktop: { viewport: { width: 1440, height: 900 }, cpu: 1, net: null },
-  mobile: { viewport: { width: 375, height: 812 }, cpu: 4, mobile: true,
+  mobile: { viewport: { width: 375, height: 812 }, cpu: Number(process.env.MOBILE_CPU || 4), mobile: true,
             net: { latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 } },
 }
 

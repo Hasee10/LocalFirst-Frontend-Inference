@@ -7,7 +7,7 @@
       "avx2": null
     },
     "ram_total_gb": 15.8,
-    "ram_available_gb": 5.3,
+    "ram_available_gb": 0.9,
     "gpus": [
       {
         "name": "Parsec Virtual Display Adapter",
@@ -22,7 +22,7 @@
         "dedicated": false
       }
     ],
-    "disk_free_gb": 21.8,
+    "disk_free_gb": 21.6,
     "disk_path": "D:\\Local_Frontend_Inference",
     "python": "3.10.11"
   },
@@ -55,7 +55,7 @@
   "probe": {
     "model": "qwen3.5:4b-q4_K_M",
     "num_ctx": 4096,
-    "at": "2026-12-13T13:46:35",
+    "at": "2026-12-13T21:22:42",
     "probes": {
       "availability": {
         "ok": true,
@@ -80,8 +80,8 @@
           "color": "red",
           "count": 3
         },
-        "s": 15.9,
-        "load_ms": 8660
+        "s": 3.6,
+        "load_ms": 5
       },
       "stop_reasons": {
         "ok": true,
@@ -100,13 +100,13 @@
         }
       },
       "context_capacity": {
-        "ok": false,
+        "ok": true,
         "detail": {
-          "prompt_tokens": 2186,
+          "prompt_tokens": 2901,
           "target_ctx": 4096,
           "recalled": true,
-          "s": 130.5,
-          "prompt_tok_per_s": 16.9
+          "s": 131.7,
+          "prompt_tok_per_s": 22.2
         }
       },
       "image_input": {
@@ -116,7 +116,7 @@
         }
       }
     },
-    "gen_tok_per_s": 5.37,
-    "compatible": false
+    "gen_tok_per_s": 6.21,
+    "compatible": true
   }
 }

@@ -52,9 +52,12 @@ pass. Image input is advisory.
 
 Only models actually installed on this laptop were tested.
 
-| Model | Profile | Results | Gen speed |
-|---|---|---|---|
-| qwen3.5:4b-q4_K_M | lite, ctx 4096 | see `evidence/demos/G_portability/` | ~5–6 tok/s (CPU) |
+| Model | Context | Probes (availability / structured / stop / streaming / context / image) | Gen speed | Compatible |
+|---|---|---|---|---|
+| qwen3.5:4b-q4_K_M | 4096 (lite) | 6/6 PASS (context: 2901 prompt tokens, code word recalled) | 6.21 tok/s | yes |
+| qwen3.5:4b-q4_K_M | 8192 | 6/6 PASS (context: 5772 prompt tokens, recalled) | 5.16 tok/s | yes |
+
+Evidence: `evidence/demos/G_portability/` (2026-12-13, i5-8350U, CPU only).
 
 Larger models (9B, 14B+) have **not** been validated: this laptop has no GPU and 16 GB RAM, and the
 brief forbids downloading large models here. The profile mechanism is ready for them, and they must
@@ -67,10 +70,10 @@ and numbers live in `evidence/V4_REPORT.md`.
 
 | Specialist | Status | Notes |
 |---|---|---|
-| Semantic retrieval (all-MiniLM-L6-v2, quantized ONNX, 23 MB) | see report | optional; engine falls back to BM25 when missing |
+| Semantic retrieval (all-MiniLM-L6-v2, quantized ONNX, 23 MB) | **kept** (default when installed) | vs BM25 on 20 labelled briefs: Recall@5 0.54 vs 0.49, MRR 0.96 vs 0.89, art direction top-1 16/20 vs 12/20; 6 ms/query, +85 MB RAM; BM25 fallback when missing |
 | Deterministic visual intelligence | always on | palette AA completion, direction systems, composition rules, scoring (`design_rules.py`) |
 | Preference ranking | data collection only | `feedback.jsonl` per project; no model trained until real engineer feedback exists |
-| Vision critique (existing qwen3.5 vision) | see report | advisory only; no extra vision model downloaded |
+| Vision critique (existing qwen3.5 vision) | **not useful at 4B** | found 1 of 9 known defects on controlled web-UI fixtures, ~77 s/image; never a gate; no extra vision model downloaded |
 
 ### Optional retrieval model setup (other workstations)
 

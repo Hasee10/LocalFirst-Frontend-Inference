@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:50:39.571712+00:00",
+  "tag": "section_deployment",
+  "response_text": "{\n  \"title\": \"Deployment\",\n  \"steps\": [\n    {\n      \"title\": \"Mount and Power\",\n      \"body\": \"Secure the base frame to the gantry or overhead structure, then connect high-voltage power lines.\"\n    },\n    {\n      \"title\": \"Calibrate Sensors\",\n      \"body\": \"Run the automated alignment sequence to synchronize LiDAR and vision modules with the warehouse coordinate system.\"\n    },\n    {\n      \"title\": \"Load Fleet Profile\",\n      \"body\": \"Upload the specific SKU parameters and pick-path data from the central operations dashboard.\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 40.187,
+    "load_ms": 10,
+    "prompt_tokens": 404,
+    "gen_tokens": 141,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 40181
+  }
+}

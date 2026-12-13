@@ -35,3 +35,7 @@ output, replayed at 0 tokens after two further deterministic improvements: an ed
 merely repeated the pull quote is dropped, and dark bands are dark relative to the palette. It runs on
 the patched toolchain (vite 6.4.6, postcss 8.5.34, @playwright/test 1.65.1; `npm audit`: 0
 vulnerabilities). All 9 browser gates pass.
+
+**Current accepted revision:** `5_final_after_refine`. This is the stage-4 page after Demo E (one-section
+refine + an engineer's manual edit), rendered on the final foundation; all 9 gates pass. Its
+`page.spec.json` is included.

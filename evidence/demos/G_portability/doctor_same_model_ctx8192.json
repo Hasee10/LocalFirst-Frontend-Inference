@@ -1,0 +1,122 @@
+{
+  "hardware": {
+    "os": "Windows 11 (build 26300)",
+    "cpu": {
+      "name": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+      "logical_cores": 8,
+      "avx2": null
+    },
+    "ram_total_gb": 15.8,
+    "ram_available_gb": 0.4,
+    "gpus": [
+      {
+        "name": "Parsec Virtual Display Adapter",
+        "vram_gb": null,
+        "source": "Win32_VideoController (AdapterRAM unreliable >4 GB)",
+        "dedicated": false
+      },
+      {
+        "name": "Intel(R) UHD Graphics 620",
+        "vram_gb": 1.0,
+        "source": "Win32_VideoController (AdapterRAM unreliable >4 GB)",
+        "dedicated": false
+      }
+    ],
+    "disk_free_gb": 21.6,
+    "disk_path": "D:\\Local_Frontend_Inference",
+    "python": "3.10.11"
+  },
+  "inventory": [
+    {
+      "name": "qwen3.5:4b-q4_K_M",
+      "size_gb": 3.1,
+      "params": "4.2B",
+      "quant": "Q4_K_M",
+      "family": "qwen35",
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "declared_context": 262144
+    }
+  ],
+  "recommendation": {
+    "profile": "lite",
+    "reason": "15.8 GB RAM, no dedicated inference GPU detected",
+    "note": ""
+  },
+  "current_profile": {
+    "name": "lite",
+    "model": "qwen3.5:4b-q4_K_M",
+    "num_ctx": 4096
+  },
+  "probe": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "num_ctx": 8192,
+    "at": "2026-12-13T21:25:20",
+    "probes": {
+      "availability": {
+        "ok": true,
+        "detail": {
+          "name": "qwen3.5:4b-q4_K_M",
+          "size_gb": 3.1,
+          "params": "4.2B",
+          "quant": "Q4_K_M",
+          "family": "qwen35",
+          "capabilities": [
+            "completion",
+            "vision",
+            "tools",
+            "thinking"
+          ],
+          "declared_context": 262144
+        }
+      },
+      "structured_output": {
+        "ok": true,
+        "detail": {
+          "color": "red",
+          "count": 3
+        },
+        "s": 13.6,
+        "load_ms": 9092
+      },
+      "stop_reasons": {
+        "ok": true,
+        "detail": {
+          "capped": "length",
+          "natural": "stop",
+          "capped_eval": 12
+        }
+      },
+      "streaming": {
+        "ok": true,
+        "detail": {
+          "chunks": 19,
+          "done_reason": "length",
+          "eval_count": 24
+        }
+      },
+      "context_capacity": {
+        "ok": true,
+        "detail": {
+          "prompt_tokens": 5772,
+          "target_ctx": 8192,
+          "recalled": true,
+          "s": 268.9,
+          "prompt_tok_per_s": 21.6
+        }
+      },
+      "image_input": {
+        "ok": true,
+        "detail": {
+          "answer": "red"
+        }
+      }
+    },
+    "gen_tok_per_s": 5.16,
+    "compatible": true
+  }
+}

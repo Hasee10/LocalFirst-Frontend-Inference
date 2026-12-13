@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:51:05.780400+00:00",
+  "tag": "section_pilot",
+  "response_text": "{\n  \"title\": \"Deploy intelligence before dawn.\",\n  \"ctaLabel\": \"Request a pilot\",\n  \"body\": \"Stop building custom solutions. Swap modules to scale your night shift.\",\n  \"align\": \"center\"\n}",
+  "original_timing": {
+    "wall_s": 26.206,
+    "load_ms": 9,
+    "prompt_tokens": 403,
+    "gen_tokens": 53,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 26199
+  }
+}

@@ -23,3 +23,5 @@ To make it real, wire a data source and the form `action`; see `docs/ENGINEER_GU
 
 **Limitation:** the planner supports one-page application layouts (metrics, table, form, text). It does
 not yet generate multi-view apps, routing, authentication or persistent state.
+
+**Final accepted build:** `3_final` (20261213_213211), with `interface_report.json` re-run on that build (7/7).

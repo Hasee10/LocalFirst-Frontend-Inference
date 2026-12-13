@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:59:12.431341+00:00",
+  "tag": "section_kpi-grid",
+  "response_text": "{\n  \"items\": [\n    {\n      \"value\": \"142\",\n      \"label\": \"Active Shipments\"\n    },\n    {\n      \"value\": \"08:42\",\n      \"label\": \"Avg. Latency (min)\"\n    },\n    {\n      \"value\": \"98%\",\n      \"label\": \"On-Time Delivery\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 27.46,
+    "load_ms": 11,
+    "prompt_tokens": 301,
+    "gen_tokens": 96,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 27455
+  }
+}
