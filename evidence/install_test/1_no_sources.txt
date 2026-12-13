@@ -1,0 +1,17 @@
+## step 1: setup with no runtime/model sources (expected: clear FAIL, nothing downloaded)
+[setup] install root: D:\LF_install_test\LocalFirst  (mode: apply)
+[setup] OK       python >= 3.10 - 3.10.11
+[setup] OK       node - v22.22.3
+[setup] OK       git - git version 2.55.0.windows.1
+[setup] OK       npm - 10.9.8
+[setup] FAIL     runtime - no Ollama binary. Install Ollama, then pass --ollama-bin <path to ollama.exe> or --copy-runtime-from <ollama install dir> (found one on PATH: --ollama-bin "D:\Ollama\ollama.EXE")
+[setup] FAIL     model - qwen3.5:4b-q4_K_M not installed. Use --copy-model-from <ollama store> (authorised copy, verified) or --pull-model (explicit ~3.3 GB download). Nothing was downloaded.
+[setup] OK       frontend deps - npm ci (exact lockfile)
+[setup] OK       browser - Microsoft Edge found (used by the verification gates)
+[setup] SKIP     retrieval (optional) - not requested; engine uses BM25 (pass --with-retrieval for MiniLM)
+[setup] SKIP     profile - current: lite (default)
+
+[setup] summary: 2 step(s) need attention
+  - runtime: no Ollama binary. Install Ollama, then pass --ollama-bin <path to ollama.exe> or --copy-runtime-from <ollama install dir> (found one on PATH: --ollama-bin "D:\Ollama\ollama.EXE")
+  - model: qwen3.5:4b-q4_K_M not installed. Use --copy-model-from <ollama store> (authorised copy, verified) or --pull-model (explicit ~3.3 GB download). Nothing was downloaded.
+exit=1

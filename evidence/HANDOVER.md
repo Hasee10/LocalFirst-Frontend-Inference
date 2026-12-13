@@ -1,5 +1,10 @@
 # LocalForge / LocalFirst — HANDOVER (final)
 
+> **Current handover (V4 release gate, 2026-12-13):** install with `scripts/setup.py` (`docs/QUICKSTART.md`),
+> operate with `docs/ENGINEER_GUIDE.md`, results and remaining blockers in `evidence/V4_REPORT.md`
+> (see the "Release gate addendum"). The sections below are the earlier M0–M10 / V2 record.
+
+
 _Updated 2026-12-12 after M10 hardening + independent-audit corrections._
 Repo: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`).
 The flagship landing page is **not** built by Claude — it is produced next by the **local agent** (commands in §11).

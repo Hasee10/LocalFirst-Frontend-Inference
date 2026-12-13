@@ -258,3 +258,110 @@ files. The size reads 5.909 GB (decimal) = 5.503 GiB, identical to the baseline'
 `OLLAMA_*` user/machine variables are identical to the baseline. Shared runtime `D:\Ollama` is still
 0.40.16. No process is listening on the ERP port 11434. No git command was run inside the ERP folder,
 and nothing was written there.
+
+---
+
+# Release gate addendum (2026-12-13, after `1439821`)
+
+## R1. Low-end mobile performance: methodology, bottleneck, fix
+
+**Benchmark validity.** The profile was unchanged: 375x812, CPU throttled 4x through CDP, 150 ms RTT,
+1.6 Mbps. Two checks were added, without changing any threshold:
+- A static control page with no JS paints at **600 ms** under the identical profile, so the environment
+  can paint quickly.
+- This host's Lighthouse-style CPU benchmark index is ~3,700–3,980 unthrottled and **~350 at 4x**
+  (`benchmarks/perf_after/host_benchmark_index.jsonl`). Lighthouse documents its default 4x multiplier
+  as calibrated for a high-end desktop host, so on this laptop the profile emulates a considerably weaker
+  device than Lighthouse's default mobile run. The thresholds stay as defined; results below are
+  reported against them unchanged.
+
+**Bottleneck (`frontend/tests/perf_diag.mjs`).** HTML, CSS and JS had all arrived by ~0.9 s, but the page
+was client-rendered: `#root` stayed empty until the bundle downloaded, executed and React rendered, so
+nothing painted for 6–12 s. Bisection after the fix showed that the remaining cost is the emulated CPU's
+style, layout and paint of a normal-sized page. A tiny body with the same CSS paints at 1.0 s, the full
+page without CSS at 2.8 s, the full page at ~4.5 s. No single CSS feature dominates: backdrop-filter,
+text-wrap, @font-face count and content-visibility were each tested; system fonts saved ~0.5 s.
+
+**Changes (no framework migration):**
+1. **Build-time prerender + hydration.** `frontend/src/entry-server.tsx` + `frontend/scripts/prerender.mjs`
+   render the active PageSpec into `dist/index.html` (plus title, description, and preloads of the two
+   basic-Latin faces the direction uses). `main.tsx` hydrates; candidate previews render client-side.
+2. **No reveal flash.** Content in the first viewport is marked shown in a layout effect before the
+   motion hide rule applies, so prerendered text never disappears during hydration.
+3. **Deferred WebGL with poster.** three.js loads after `window.load`, at idle, near the viewport, behind
+   an on-brand SVG poster of the same size (no layout shift). Save-Data keeps the poster.
+4. **Measured-capability 3D.** DPR drops below ~40 FPS; on-demand rendering applies if still below ~20 FPS
+   (pointer/scroll still update the scene). Offscreen suspension is unchanged.
+5. Table filtering uses `useDeferredValue` (keeps typing responsive on long tables; no measurable gain here).
+6. Font preload bug fixed (it initially preloaded `latin-ext` faces, ~100 KB wasted).
+
+**Before/after**, same accepted specs, zero new inference; every clean run shown:
+
+| Site | Profile | LCP before | LCP after (each clean run) | LCP median after | Max interaction before | after (runs) | CLS before / after (worst) | FPS in view before / after |
+|---|---|---|---|---|---|---|---|---|
+| KESTREL | desktop (no throttle) | 744 ms | 620 / 612 ms | **616 ms** | 64 ms | 56 / 48 ms | 0.0001 / 0 | 60 / 60 / 60 |
+| KESTREL | mobile 4x CPU + 1.6 Mbps | 12132 ms | 4112 / 4688 ms | **4400 ms** | 376 ms | 112 / 168 ms | 0.0001 / 0 | 2 / 4 / 10 |
+| MONOLITH | desktop (no throttle) | 1468 ms | 656 / 608 ms | **632 ms** | 64 ms | 56 / 72 ms | 0.0002 / 0 | 60 / 60 / 60 |
+| MONOLITH | mobile 4x CPU + 1.6 Mbps | 10972 ms | 3968 / 5404 ms | **4686 ms** | 432 ms | 168 / 192 ms | 0.0008 / 0 | 5 / 14 / 8 |
+| HARBORLINE | desktop (no throttle) | 616 ms | 756 / 524 / 668 ms | **668 ms** | 72 ms | 136 / 88 / 80 ms | 0.0106 / 0 | 60 / 60 / 60 / 60 |
+| HARBORLINE | mobile 4x CPU + 1.6 Mbps | 10672 ms | 9488 / 7276 / 3444 ms | **7276 ms** | 1672 ms | 672 / 968 / 1656 ms | 0.0002 / 0.0068 | 48 / 59 / 60 / 55 |
+| KESTREL | mobile network-only (1x CPU) | - | 1040 ms | **1040 ms** | - | 64 ms | - / 0 | - |
+| MONOLITH | mobile network-only (1x CPU) | - | 1196 ms | **1196 ms** | - | 64 ms | - / 0 | - |
+| HARBORLINE | mobile network-only (1x CPU) | - | 884 ms | **884 ms** | - | 40 ms | - / 0 | - |
+
+HARBORLINE on the 4x profile is unstable even when run alone. Across all 8 clean samples on the final
+code (3 benchmark runs above, 2 further benchmark runs and 3 timeline runs) LCP ranges 3.4–9.5 s,
+median **5.0 s**. In every case LCP equals first paint, so this is paint-scheduling variance in throttled
+headless Edge, not a late element.
+
+**Verdict:**
+- **Improved.** Low-end LCP fell 53–64% (from ~10.7–12.1 s to medians of ~4.4–5.0 s). KESTREL and MONOLITH
+  interaction latency now meets ≤200 ms on the 4x profile (112–192 ms). CLS is 0 to 0.007 everywhere.
+  Desktop LCP is 0.6–0.8 s, and network-only mobile LCP is 0.9–1.2 s. One small regression, within target: HARBORLINE desktop interaction is 80–136 ms (72 ms before), consistent with hydration work that the CSR build did not do.
+- **Still failing:** LCP ≤ 2.5 s on the 4x profile (all three sites), and HARBORLINE interaction on the
+  4x profile (672–1656 ms: focusing the filter input costs ~290 ms alone on the emulated CPU). Smooth
+  3D on that profile is also not achieved (4–14 FPS); on-demand mode protects interactivity instead.
+- No functionality was removed. 9 browser gates pass on all three builds; the 3D gates pass (8/8,
+  `verify3d` now waits for the deferred canvas and still requires real rendering); interface checks pass
+  (7/7).
+- Found along the way: on the dark band the assembly scene's ring, pins and cap were nearly invisible
+  (band-coloured or fully metallic without an environment). Fixed, plus a subtle idle "breathing" of the
+  layers, which is off under reduced motion. The animation gate prompted the inspection; its threshold
+  was not changed.
+
+## R2. Reproducible engineer installation
+
+`scripts/setup.py` (wrapper `setup.ps1`) is idempotent, resumable, and explicit about every download. It:
+- reuses an existing Ollama binary (`--ollama-bin`, recorded in the ignored `config/local.json`) or copies
+  a runtime;
+- copies the model with per-blob SHA-256 verification, or pulls it only with `--pull-model`;
+- runs `npm ci`, checks for Edge (`--install-chromium` otherwise), and optionally installs MiniLM
+  project-locally (`runtime/pylib`, pinned, hash-checked);
+- sets the profile and runs doctor. Global Ollama settings are never touched.
+
+`stop-runtime.ps1` now stops only the PID this install started, and only if it listens on 11435, so a
+shared binary (e.g. the ERP runtime) is never matched. The isolated fresh-clone test and the defect it
+found are in `install_test/README.md`. That test is **not** a second workstation.
+
+## R3. Final verification
+
+| Check | Result |
+|---|---|
+| Regression tests | **160/160** (152 + 8 setup tests); 160/160 also inside the fresh clone |
+| Export without AI | KESTREL (3D) export: build + 9 browser gates + 3D gates PASS with the runtime down; fresh-install HARBORLINE-style export: PASS |
+| Dependency security | `npm audit`: 0 vulnerabilities (`security/npm_audit_release.txt`) |
+| Confidentiality | test suite passes against real ignore rules; the fresh clone's `git status` stays clean after setup + generation |
+| Accepted projects / manual edits | MONOLITH spec byte-identical to the Demo E accepted spec (manual edit + refined process intact); KESTREL and HARBORLINE specs untouched except zero-token replays |
+| ERP | re-verified read-only (`erp_check_release.json`): manifests, 14 blobs / 5,909,097,435 bytes, global env identical; nothing on 11434 |
+| Git | main only, no force-push |
+
+## R4. Remaining release blockers
+
+1. **Independent three-engineer pilot** (including at least one real second workstation) has not
+   happened. Enterprise readiness is **not** claimed.
+2. Independent human visual review (85/100 rubric): not done; no score claimed.
+3. Low-end mobile (4x profile): LCP ~4.4–5.0 s median vs the 2.5 s target; HARBORLINE interaction still
+   above 200 ms; 3D below 30 FPS. Next options (not implemented): reduce main-thread rendering cost
+   further (smaller DOM per section, fewer layers of colour-mix and filters on low-end), or serve a
+   lighter variant to devices that report low capability.
+4. Standard/pro profiles: no larger model validated (no suitable hardware here).

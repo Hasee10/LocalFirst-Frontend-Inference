@@ -23,14 +23,15 @@ no force-push; no paid inference; Claude must not author final demo specs.
   evidence/demos/*; final report evidence/V4_REPORT.md; ERP re-check evidence/erp_check_v4.json (unchanged).
 
 ## Current task
-None — V4 delivered. Runtime left STOPPED (start with forge.ps1 start).
+None. V4 release gate delivered (prerender/hydration, deferred 3D, setup.py, PID-safe runtime, fresh-install
+test in D:\LF_install_test). Runtime left STOPPED (start with forge.ps1 start).
 
 ## Remaining (needs humans / other hardware)
 Independent visual review (rubric), fresh-workstation install test, three-engineer pilot, validation of a
 standard/pro model on stronger hardware, optional SSG prerender for low-end mobile LCP.
 
 ## Test results (latest)
-152/152 Python tests; tsc 0; 9 browser gates on demos A/B/C + export; 8 3D gates (assembly);
+160/160 Python tests (also 160/160 in a fresh clone); tsc 0; 9 browser gates on demos A/B/C + export; 8 3D gates (assembly);
 interface 7/7; npm audit 0.
 
 ## Blockers

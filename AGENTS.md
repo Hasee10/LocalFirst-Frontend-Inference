@@ -60,6 +60,13 @@ Retrieval (optional MiniLM ONNX, BM25 fallback) adds ≤600 chars of guidance on
 the reusable foundation only; demonstration sites must come from local inference (replays reuse
 recorded local-model output verbatim).
 
+**Release gate (2026-12-13).** Builds are prerendered (`frontend/scripts/prerender.mjs` renders the active
+PageSpec into `dist/index.html`; the client hydrates), WebGL loads after window load / idle / in view
+behind an SVG poster, and 3D drops to on-demand rendering on measured slow devices. Workstations are
+provisioned with `scripts/setup.py`: an existing Ollama binary is reused or copied, the model is copied
+with per-blob SHA-256 verification, or pulled only with explicit `--pull-model`. Global Ollama settings
+are never touched, and the runtime is stopped by recorded PID only.
+
 ## Loop
 `checkpoint → select skills → read files → request ops → validate schema+paths → diff → write →
 run allowlisted validation → (≤3 bounded repairs) → pass? commit : rollback`. All steps and raw

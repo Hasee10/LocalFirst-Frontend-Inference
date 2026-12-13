@@ -3,29 +3,65 @@
 Generate complete, professional frontends from a natural-language brief, entirely on your own machine.
 **Zero paid inference. No Claude, Codex, Cursor or cloud model needed to operate.**
 
-## Fresh-workstation install checklist
-1. **Windows 10/11**, PowerShell. ~10 GB free on the drive you install to.
-2. Install (once): **Node 18+**, **Python 3.10+**, **Git**, and **Ollama**.
-3. Clone the repo and `cd` into it:
-   ```powershell
-   git clone https://github.com/Hasee10/LocalFirst-Frontend-Inference
-   cd LocalFirst-Frontend-Inference
-   ```
-4. Install frontend deps (once, exact lockfile versions):
-   ```powershell
-   cd frontend; npm ci; cd ..
-   ```
-5. Make sure the local model `qwen3.5:4b-q4_K_M` is available to the runtime (the runtime serves on
-   `127.0.0.1:11435`; it is independent of any other Ollama you may run on 11434).
-6. Health check:
-   ```powershell
-   .\scripts\forge.ps1 doctor
-   ```
-   You should see the runtime, model, node, npm, python and free disk. If the runtime is "NOT running",
-   `.\scripts\forge.ps1 start` (or just run `generate` — it auto-starts).
+## Fresh-workstation install
 
-> Portable paths: the engine derives its root from the repo location. To install elsewhere, set
-> `$env:LF_ROOT` (and optionally `$env:LF_PROJECTS` for where projects live).
+The repository contains no runtime binaries and no model weights. `scripts/setup.py` provisions them
+into the install folder: idempotent, resumable, and explicit about every download. It never changes
+global Ollama settings: LocalForge's server always runs with process-scoped `OLLAMA_*` variables, its
+own model store (`models\`) and its own port (127.0.0.1:11435).
+
+**Prerequisites (install once):** Windows 10/11, PowerShell, **Git**, **Python 3.10+**,
+**Node 18+** (npm included), **Microsoft Edge** (preinstalled on Windows; used by the browser checks),
+**Ollama** (any recent install; only its binary is reused). Plan for about 5 GB free disk (model 3.1 GiB,
+dependencies ~0.3 GB).
+
+```powershell
+git clone https://github.com/Hasee10/LocalFirst-Frontend-Inference D:\LocalFirst
+cd D:\LocalFirst
+```
+
+Then run **one** of the following. Paths are examples; use your own.
+
+```powershell
+# A) Copy the model from another LocalForge/Ollama store you are authorised to use (USB drive, team
+#    share, another install). Every blob's SHA-256 is verified; the source is only read.
+python scripts\setup.py --ollama-bin "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" --copy-model-from "E:\localforge-models"
+```
+
+```powershell
+# B) Download the model from the Ollama registry (explicit opt-in, about 3.3 GB).
+python scripts\setup.py --ollama-bin "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" --pull-model
+```
+
+Useful options:
+
+| Option | Effect |
+|---|---|
+| `--copy-runtime-from <Ollama install dir>` | copy the runtime into `runtime\ollama` instead of reusing its binary (~3 GB; fully self-contained) |
+| `--with-retrieval` | optional MiniLM retrieval: Python deps installed project-locally into `runtime\pylib`, plus the 23.5 MB pinned, SHA-256-checked model. Without it the engine uses BM25. |
+| `--install-chromium` | only if Edge is missing: Playwright Chromium (~150 MB) into `runtime\pw-browsers` |
+| `--profile lite\|standard\|pro [--profile-model <tag>]` | choose this workstation's model profile (see `docs/MODELS.md`) |
+| `--root <dir>` | install root, if not the checkout running the script |
+| `--check` | report what is present or missing; change nothing |
+
+Each step prints `OK`, `SKIP` (already done) or `FAIL` with the exact fix. After fixing a failure, run
+the **same command again**; finished steps are skipped. The final line is `summary: READY`.
+
+Then validate the model for real (bounded inference calls, a few minutes on CPU):
+
+```powershell
+.\scripts\forge.ps1 doctor -Probe
+```
+
+Notes:
+- The reused Ollama binary may be shared with other Ollama installs. LocalForge only ever stops the
+  server process it started (recorded PID, listening on 11435), never another install's server.
+- To move projects elsewhere, set `$env:LF_PROJECTS`. To run from a different root, set `$env:LF_ROOT`
+  (both process-scoped).
+- What was tested: on 2026-12-13 a fresh clone from GitHub into an isolated folder on the reference
+  laptop went from `FAIL` (no sources; nothing downloaded) to `READY` in 70 s with option A. It then
+  passed 160 tests and generated, exported and built a site (`evidence/install_test/`). A real second
+  workstation has **not** been tested yet.
 
 ## Your first website
 ```powershell

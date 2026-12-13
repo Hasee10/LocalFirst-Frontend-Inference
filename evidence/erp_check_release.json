@@ -1,0 +1,21 @@
+﻿{
+    "checked_at":  "2026-12-13T23:31:41",
+    "method":  "read-only: Get-FileHash / Get-ChildItem / GetEnvironmentVariable; no writes, no git, no ERP process",
+    "manifests_sha256_16":  {
+                                "qwen3-embedding/0.6b":  "D84267E5DF12E19A",
+                                "qwen3.5/2b-q4_K_M":  "2FCBA4E039B23928",
+                                "qwen3.5/4b-q4_K_M":  "0BFD9B30A103A15F"
+                            },
+    "blobs":  {
+                  "count":  14,
+                  "total_bytes":  5909097435
+              },
+    "global_env":  {
+                       "OLLAMA_NO_CLOUD":  "1",
+                       "OLLAMA_MODELS":  "D:\\ERP_AI_Local_Lab\\models\\ollama",
+                       "OLLAMA_HOST":  "127.0.0.1:11434",
+                       "OLLAMA_NUM_PARALLEL":  "1",
+                       "OLLAMA_MAX_LOADED_MODELS":  "2"
+                   },
+    "erp_port_11434_listeners":  0
+}

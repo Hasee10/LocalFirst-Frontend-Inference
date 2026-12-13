@@ -6,6 +6,25 @@
 ```
 Shows the runtime, model, node/npm/python and free disk. Most problems show up here.
 
+## Installation (scripts\setup.py)
+
+Run `python scripts\setup.py --check` to see what is present without changing anything. Every failure
+prints its fix; re-run the same command after fixing it (completed steps are skipped).
+
+| Message | Fix |
+|---|---|
+| `runtime - no Ollama binary` | Install Ollama, then pass `--ollama-bin <path to ollama.exe>` (the hint shows one found on PATH), or `--copy-runtime-from <Ollama install dir>`. |
+| `model - ... not installed` | `--copy-model-from <store>` (an Ollama `models` folder that contains `manifests\registry.ollama.ai\library\qwen3.5\4b-q4_K_M`) or `--pull-model`. Nothing downloads without `--pull-model`. |
+| `SHA-256 mismatch ... removed` | The source blob is corrupt. Copy from another source; the bad file was deleted and the model is not registered. |
+| `pull failed` | Network or registry issue. Re-run; Ollama resumes partial downloads. |
+| `port 11435 is busy` | Another LocalForge install is running. `.\scripts\forge.ps1 stop` in that install, or stop that process. |
+| `frontend deps` FAIL | Check Node 18+ and network (or a filled npm cache at `runtime\npm-cache`), then `--reinstall-npm`. |
+| `browser` FAIL | Install Microsoft Edge, or pass `--install-chromium`. |
+| `retrieval model ... mismatch` | Re-run `--with-retrieval`. The engine keeps working with BM25 meanwhile. |
+
+To undo an install, delete the clone folder. Setup writes nothing outside it, except Ollama's own
+per-user key file, which any Ollama server creates on first start.
+
 ## Common issues
 **"runtime not reachable / NOT running"**
 - `.\scripts\forge.ps1 start` (or just run `generate` — it auto-starts). Check `runtime\server.log`.

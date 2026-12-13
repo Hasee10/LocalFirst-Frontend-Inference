@@ -1,0 +1,16 @@
+## step 3: re-run (idempotent: everything SKIP)
+[setup] install root: D:\LF_install_test\LocalFirst  (mode: apply)
+[setup] OK       python >= 3.10 - 3.10.11
+[setup] OK       node - v22.22.3
+[setup] OK       git - git version 2.55.0.windows.1
+[setup] OK       npm - 10.9.8
+[setup] OK       runtime - using existing binary D:\Local_Frontend_Inference\runtime\ollama\ollama.exe (recorded in config/local.json; settings stay process-scoped)
+[setup] SKIP     model - qwen3.5:4b-q4_K_M already in D:\LF_install_test\LocalFirst\models
+[setup] SKIP     frontend deps - node_modules present (use --reinstall-npm to force npm ci)
+[setup] OK       browser - Microsoft Edge found (used by the verification gates)
+[setup] SKIP     retrieval (optional) - not requested; engine uses BM25 (pass --with-retrieval for MiniLM)
+[setup] SKIP     profile - current: lite
+
+[setup] summary: READY
+[setup] next: .\scripts\forge.ps1 doctor -Probe   then   .\scripts\forge.ps1 new <name>
+exit=0

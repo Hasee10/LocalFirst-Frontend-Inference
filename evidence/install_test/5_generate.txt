@@ -1,0 +1,28 @@
+## step 5: real generation in the fresh install (Demo C brief, Lite, -MaxRepairs 0)
+[forge] runtime not up - starting isolated Ollama on 127.0.0.1:11435 ...
+LocalForge Ollama started. pid=23460 version=0.40.16 host=127.0.0.1:11435 models=D:\LF_install_test\LocalFirst\models
+[forge] runtime ready: Ollama 0.40.16 on 127.0.0.1:11435
+[forge] inference budget: max-repairs=0 corrective=False
+[forge] profile=lite model=qwen3.5:4b-q4_K_M ctx=4096 cap=450 call-budget=24 stream=True
+[localforge] ollama 0.40.16 | ws=D:\LF_install_test\LocalFirst\frontend | ctx=4096
+[skills] use_skills=True selected: ['creative-direction', 'design-intelligence']
+[requirements] kind=application slots=['metrics', 'data-table', 'form'] count=None 3d=no cta=None
+[retrieval] bm25: ['sec.data-table', 'visual.interface', 'sec.form', 'sec.metrics', 'dir.technical']
+[compose-page] plan | cap=700 tok
+[compose-page] plan: HARBORLINE OPS | direction=technical | 3 sections ['metrics', 'data-table', 'form']
+[compose-page] section_kpi-grid | cap=450 tok
+[compose-page] section_cargo-log | cap=450 tok
+[compose-page] section_dispatch-pad | cap=450 tok
+[design] direction=technical (model plan); kpi-grid:ruled  (deterministic, 0 tokens)
+[apply:initial] wrote 1 file(s): src/generated/pageSpec.ts
+[validate] $ npm.cmd run build
+[validate] OK
+[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LF_install_test\LocalFirst\scripts\verify-frontend.ps1 -SkipBuild
+[browser-verify:initial] PASS
+[done] result=PASS tokens(p/g)=1452/1230 elapsed=455.6s evidence=D:\LF_install_test\LocalFirst\evidence\agent_runs\20261213_230106
+[persist] project 'offline-check' saved (post-accept transaction).
+exit=0
+## stop (PID-scoped)
+No LocalForge Ollama process running (ERP/other installs untouched).
+runtime: DOWN
+ERP port 11434 listeners: 0

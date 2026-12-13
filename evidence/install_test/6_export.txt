@@ -1,0 +1,12 @@
+## step 6: export from the fresh install; build + browser gates with NO runtime
+[forge] exported 'offline-check' -> D:\LF_install_test\LocalFirst\exports\offline-check
+[forge] build it independently (no AI runtime needed):  npm install && npm run build
+runtime: DOWN (no AI service)
+added 172 packages in 23s
+> tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs
+[32m✓ built in 14.52s[39m
+[32m✓ built in 6.18s[39m
+[prerender] HARBORLINE OPS: 12028 chars of HTML, preloads=2
+  "pass": true,
+[verify] result exit=0  evidence=D:/Local_Frontend_Inference/evidence/install_test/6_export_verify
+1

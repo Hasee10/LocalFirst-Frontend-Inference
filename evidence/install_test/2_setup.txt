@@ -1,0 +1,32 @@
+## step 2: setup with an existing Ollama binary + authorised, SHA-verified model copy
+[setup] install root: D:\LF_install_test\LocalFirst  (mode: apply)
+[setup] OK       python >= 3.10 - 3.10.11
+[setup] OK       node - v22.22.3
+[setup] OK       git - git version 2.55.0.windows.1
+[setup] OK       npm - 10.9.8
+[setup] OK       runtime - using existing binary D:\Local_Frontend_Inference\runtime\ollama\ollama.exe (recorded in config/local.json; settings stay process-scoped)
+[setup] OK       model - copied qwen3.5:4b-q4_K_M: 7 blobs, 3.10 GiB, all SHA-256 verified
+[setup] SKIP     frontend deps - node_modules present (use --reinstall-npm to force npm ci)
+[setup] OK       browser - Microsoft Edge found (used by the verification gates)
+[setup] SKIP     retrieval (optional) - not requested; engine uses BM25 (pass --with-retrieval for MiniLM)
+[setup] OK       profile - lite
+LocalForge doctor  (root: D:\LF_install_test\LocalFirst)
+  os      : Windows 11 (build 26300)  python 3.10.11
+  cpu     : Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz  (8 logical cores)
+  ram     : 15.8 GB total, 6.2 GB available
+  gpu     : Parsec Virtual Display Adapter  vram=None GB  dedicated=False
+  gpu     : Intel(R) UHD Graphics 620  vram=1.0 GB  dedicated=False
+  disk    : 18.1 GB free on D:\LF_install_test\LocalFirst
+  model   : qwen3.5:4b-q4_K_M  4.2B Q4_K_M  3.1 GB  caps=completion,vision,tools,thinking
+  profile : current = lite (qwen3.5:4b-q4_K_M, ctx 4096)
+  advice  : recommended = lite (15.8 GB RAM, no dedicated inference GPU detected)
+
+[setup] OK       doctor - runtime reachable, inventory listed
+
+[setup] summary: READY
+[setup] next: .\scripts\forge.ps1 doctor -Probe   then   .\scripts\forge.ps1 new <name>
+
+real	1m10.073s
+user	0m0.016s
+sys	0m0.140s
+exit=0

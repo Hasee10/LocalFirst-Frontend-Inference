@@ -113,6 +113,14 @@ To connect a real API:
 - Do this in the **exported** copy (or in a component you own). The engine never rewrites exports.
 - Never put secrets in the frontend. Call your backend, and let it hold credentials.
 
+## Builds are prerendered
+
+`npm run build` now also renders the active page to static HTML (`frontend/scripts/prerender.mjs`), and
+the browser hydrates it. Content is readable before JavaScript runs, and 3D loads later behind a poster.
+If you add a section component, keep its first render deterministic, with no `window`/`document` access
+during render (use effects). A hydration mismatch shows up as a console error, which fails the browser
+gates.
+
 ## Models and profiles
 
 `lite` is the default (validated on this laptop). On a stronger workstation:
