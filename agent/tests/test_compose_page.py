@@ -1,11 +1,13 @@
 """V3 multi-section composer tests: plan + per-section validation, deterministic refine, assembly.
 Pure logic — no inference, no network."""
 from __future__ import annotations
-import os, sys, unittest
+import os, sys, json, tempfile, shutil, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from localforge import compose_page as cp  # noqa: E402
+from localforge import project as project  # noqa: E402
+from localforge.core import AgentConfig, Limits  # noqa: E402
 from localforge.modes import ComposeError  # noqa: E402
 
 CTX = {"primary_href": "https://example.com", "accent": "#9A3412"}
@@ -127,6 +129,81 @@ class TestAssemble(unittest.TestCase):
         self.assertIn("export const pageSpec: PageSpec =", ts)
         import json as _j
         self.assertEqual(_j.loads(ts.split("=", 1)[1].strip())["brand"], "ACME")
+
+
+class TestTransactionalPersistence(unittest.TestCase):
+    """A run that FAILS validation must leave the project spec + history unchanged (post-accept save)."""
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="forge_ws_")
+        os.makedirs(os.path.join(self.ws, "src", "generated"), exist_ok=True)
+        self.ev = tempfile.mkdtemp(prefix="forge_ev_")
+        self.proot = tempfile.mkdtemp(prefix="forge_proj_")
+        self._op = project.PROJECTS_ROOT
+        project.PROJECTS_ROOT = self.proot
+        project.create("acme")
+        plan = cp.validate_and_complete_plan(good_plan())
+        spec = cp.assemble_page(plan, [{"id": s["id"], "type": s["type"], "nav": s.get("nav", ""),
+                                        "config": {"title": "x"}} for s in plan["sections"]])
+        project.save_spec("acme", spec)
+        self.before_spec = json.dumps(project.load_spec("acme"), sort_keys=True)
+        self.before_hist = len(project.load_meta("acme").get("history", []))
+
+    def tearDown(self):
+        project.PROJECTS_ROOT = self._op
+        for d in (self.ws, self.ev, self.proot):
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_failed_validation_preserves_project(self):
+        req = os.path.join(self.ws, "req.md")
+        with open(req, "w", encoding="utf-8") as f:
+            f.write("change the accent to #1F6F5C")   # deterministic recolor (0 inference)
+        cfg = AgentConfig(workspace=self.ws, task_file=req,
+                          validation_commands=[["cmd", "/c", "exit 1"]],   # build FAILS
+                          limits=Limits(max_repair_attempts=0), evidence_dir=self.ev)
+        report = cp.RefinePageAgent(cfg, project="acme").run()
+        self.assertIn(report.get("result"), ("FAIL", "ERROR"))
+        self.assertEqual(json.dumps(project.load_spec("acme"), sort_keys=True), self.before_spec)
+        self.assertEqual(len(project.load_meta("acme").get("history", [])), self.before_hist)
+
+
+class TestExportIsolation(unittest.TestCase):
+    """Export contains ONLY the intended project; excludes briefs/refine requests; resets the hero seed."""
+    def setUp(self):
+        from localforge import core
+        self.root = core.LF_ROOT
+        self.proot = tempfile.mkdtemp(prefix="forge_proj_")
+        self._op = project.PROJECTS_ROOT
+        project.PROJECTS_ROOT = self.proot
+        project.create("zedexport")
+        plan = cp.validate_and_complete_plan(good_plan())
+        spec = cp.assemble_page(plan, [{"id": s["id"], "type": s["type"], "nav": s.get("nav", ""),
+                                        "config": {"title": "x"}} for s in plan["sections"]])
+        spec["brand"] = "ZEDEXPORTBRAND"
+        project.save_spec("zedexport", spec)
+        self.dest = os.path.join(tempfile.mkdtemp(prefix="forge_exp_"), "out")
+
+    def tearDown(self):
+        project.PROJECTS_ROOT = self._op
+        shutil.rmtree(self.proot, ignore_errors=True)
+        shutil.rmtree(os.path.dirname(self.dest), ignore_errors=True)
+
+    def test_export_is_isolated_and_sanitized(self):
+        import pathlib
+        cp.export_project(self.root, "zedexport", self.dest)
+        d = pathlib.Path(self.dest)
+        page = (d / "src" / "generated" / "pageSpec.ts").read_text(encoding="utf-8")
+        self.assertIn("ZEDEXPORTBRAND", page)                       # only this project's spec
+        hero = (d / "src" / "generated" / "heroSpec.ts").read_text(encoding="utf-8")
+        self.assertIn("sampleSpec as heroSpec", hero)               # neutral seed, no leak
+        self.assertEqual(list(d.rglob("BRIEF_*.md")), [])            # no private briefs
+        self.assertEqual(list(d.rglob("REFINE_*.md")), [])
+        self.assertFalse((d / "node_modules").exists())
+        self.assertTrue((d / "package.json").exists())              # buildable standalone app
+
+    def test_export_refuses_existing_dir(self):
+        os.makedirs(self.dest)
+        with self.assertRaises(Exception):
+            cp.export_project(self.root, "zedexport", self.dest)
 
 
 if __name__ == "__main__":

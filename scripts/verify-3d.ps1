@@ -1,13 +1,15 @@
 # Build (or reuse) the frontend, serve a loopback preview, run the 3D verification (decoded-pixel).
 # Port-ownership safe: refuses to start if the port is held by another process; only stops OUR tree.
 param(
-  [string]$Workspace = "D:\Local_Frontend_Inference\frontend",
+  [string]$Workspace,
   [int]$Port = 4173,
   [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
-$env:NPM_CONFIG_CACHE = "D:\Local_Frontend_Inference\runtime\npm-cache"
-$env:PLAYWRIGHT_BROWSERS_PATH = "D:\Local_Frontend_Inference\runtime\pw-browsers"
+$root = if ($env:LF_ROOT) { $env:LF_ROOT } else { Split-Path $PSScriptRoot -Parent }
+if (-not $Workspace) { $Workspace = Join-Path $root 'frontend' }
+$env:NPM_CONFIG_CACHE = Join-Path $root 'runtime\npm-cache'
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $root 'runtime\pw-browsers'
 Set-Location $Workspace
 
 function Get-Descendants([int]$ppid) {
@@ -47,7 +49,7 @@ try {
     Write-Host "[verify3d] port $Port owned by PID $owner outside our tree; aborting without killing it."; $code = 5; return
   }
   if ($env:EVIDENCE_DIR) { $ev = $env:EVIDENCE_DIR }
-  else { $ev = Join-Path "D:\Local_Frontend_Inference\evidence\verify3d" (Get-Date -Format "yyyyMMdd_HHmmss") }
+  else { $ev = Join-Path (Join-Path $root 'evidence\verify3d') (Get-Date -Format "yyyyMMdd_HHmmss") }
   New-Item -ItemType Directory -Force -Path $ev | Out-Null
   $env:BASE_URL = $base; $env:EVIDENCE_DIR = $ev
   & node tests\verify3d.mjs

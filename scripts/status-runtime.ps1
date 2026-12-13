@@ -9,5 +9,5 @@ try {
   Write-Host ("Models in store: " + $(if ($names.Count) { $names -join ', ' } else { "(none)" }))
 } catch {}
 Get-CimInstance Win32_Process -Filter "Name='ollama.exe'" |
-  Where-Object { $_.ExecutablePath -like 'D:\Local_Frontend_Inference\runtime\*' } |
+  Where-Object { $_.ExecutablePath -like ((Join-Path (Split-Path $PSScriptRoot -Parent) 'runtime') + '\*') } |
   ForEach-Object { Write-Host "Process: PID $($_.ProcessId)  $($_.ExecutablePath)" }

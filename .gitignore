@@ -18,6 +18,14 @@ evidence/agent_runs/**/pre_task_snapshot/
 # Per-engineer projects (may hold confidential briefs / generated client code) — never pushed.
 /projects/
 
+# Confidential BY DEFAULT: project briefs, tasks, refine requests, and private inference records.
+# (Curated demo briefs/runs that are already committed stay tracked; NEW ones are excluded. Publish a
+#  specific sanitized demo with `git add -f`.)
+frontend/BRIEF_*.md
+frontend/TASK_*.md
+frontend/REFINE_*.md
+evidence/agent_runs/
+
 # Python
 __pycache__/
 *.pyc

@@ -2,7 +2,7 @@
 # generation -> production build (tsc+vite) -> browser verification (reusing that build) -> bounded repair.
 param(
   [Parameter(Mandatory = $true)][string]$Task,       # path to a task .md file
-  [string]$Workspace = "D:\Local_Frontend_Inference\frontend",
+  [string]$Workspace,
   [int]$Ctx = 4096,
   [int]$MaxRepairs = 1,                               # routine default: 1 generation + 1 repair
   [int]$MaxOutputTokens = 1600,
@@ -10,7 +10,8 @@ param(
   [switch]$NoBrowser                                  # skip browser gates (CLI-only)
 )
 . "$PSScriptRoot\env.ps1"
-Set-Location "D:\Local_Frontend_Inference"
+if (-not $Workspace) { $Workspace = Join-Path $LF_ROOT 'frontend' }
+Set-Location $LF_ROOT
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\start-runtime.ps1" | Out-Null
 
 # `npm run build` already runs `tsc --noEmit && vite build`, so a separate typecheck is redundant.

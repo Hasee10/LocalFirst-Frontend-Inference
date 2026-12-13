@@ -181,23 +181,11 @@ def cmd_preview(args, root: Path) -> int:
 
 
 def cmd_export(args, root: Path) -> int:
-    import shutil
-    from localforge import project as proj, compose_page as cp
-    if not proj.exists(args.project):
-        raise SystemExit(f"[forge] no such project {args.project!r}")
-    spec = proj.load_spec(args.project)
-    if spec is None:
-        raise SystemExit(f"[forge] project {args.project!r} has no page yet; generate first")
-    dest = Path(args.dir).resolve()
-    if dest.exists():
-        raise SystemExit(f"[forge] export dir already exists: {dest} (choose a new path; no overwrite)")
-    src = root / "frontend"
-    ignore = shutil.ignore_patterns("node_modules", "dist", ".vite", "*.log", "BRIEF_*.md",
-                                    "TASK_*", "REFINE_*", "preview.*.log", "test-results")
-    shutil.copytree(src, dest, ignore=ignore)
-    gen = dest / "src" / "generated"
-    gen.mkdir(parents=True, exist_ok=True)
-    (gen / "pageSpec.ts").write_text(cp.page_spec_ts(spec), encoding="utf-8")
+    from localforge import compose_page as cp
+    try:
+        dest = cp.export_project(root, args.project, Path(args.dir).resolve())
+    except Exception as e:
+        raise SystemExit(f"[forge] {e}")
     print(f"[forge] exported {args.project!r} -> {dest}")
     print("[forge] build it independently (no AI runtime needed):  npm install && npm run build")
     return 0

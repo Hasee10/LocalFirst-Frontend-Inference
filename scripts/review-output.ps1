@@ -1,5 +1,6 @@
 # Review the most recent LocalForge agent run (report + diffs + evidence location).
-$runsDir = "D:\Local_Frontend_Inference\evidence\agent_runs"
+$root = if ($env:LF_ROOT) { $env:LF_ROOT } else { Split-Path $PSScriptRoot -Parent }
+$runsDir = Join-Path $root "evidence\agent_runs"
 $runs = Get-ChildItem $runsDir -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending
 if (-not $runs) { Write-Host "No agent runs yet ($runsDir empty)."; return }
 $latest = $runs[0]

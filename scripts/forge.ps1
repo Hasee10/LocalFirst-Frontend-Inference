@@ -23,6 +23,7 @@ param(
   [switch]$NoBrowser,
   [switch]$AllowSvg,
   [switch]$Force,
+  [switch]$Corrective,          # explicit opt-in: allow ONE corrective inference retry per call
   [int]$MaxRepairs = 0,
   [int]$MaxOutputTokens = 0
 )
@@ -43,9 +44,12 @@ function Ensure-Runtime {
 }
 
 function Gen-Extra {
-  $e = @("--max-repairs", "$MaxRepairs", "--allow-corrective")
+  # Corrective inference is OFF unless -Corrective is passed (even when MaxRepairs=0). No auto opt-in.
+  $e = @("--max-repairs", "$MaxRepairs")
+  if ($Corrective) { $e += "--allow-corrective" }
   if ($NoBrowser) { $e += "--no-browser" }
   if ($MaxOutputTokens -gt 0) { $e += @("--max-output-tokens", "$MaxOutputTokens") }
+  Write-Host ("[forge] inference budget: max-repairs=$MaxRepairs corrective=" + [bool]$Corrective)
   return $e
 }
 
@@ -56,18 +60,33 @@ switch ($Cmd.ToLower()) {
   "verify" { & "$PSScriptRoot\verify-frontend.ps1"; exit $LASTEXITCODE }
   "doctor" {
     . "$PSScriptRoot\env.ps1"
-    Write-Host "LocalForge doctor"
-    try { $v = Invoke-RestMethod "$LF_BASEURL/api/version" -TimeoutSec 3
+    Write-Host "LocalForge doctor (root: $LF_ROOT)"
+    $missing = @()
+    $running = $false
+    try { $v = Invoke-RestMethod "$LF_BASEURL/api/version" -TimeoutSec 3; $running = $true
       Write-Host ("  runtime : RUNNING (Ollama " + $v.version + ") on 127.0.0.1:11435") }
-    catch { Write-Host "  runtime : NOT running  (start it with: forge.ps1 start)" }
-    try { $t = Invoke-RestMethod "$LF_BASEURL/api/tags" -TimeoutSec 3
-      Write-Host ("  model   : " + (@($t.models | ForEach-Object { $_.name }) -join ', ')) } catch {}
-    try { Write-Host ("  node    : " + (node --version)) } catch { Write-Host "  node    : MISSING" }
-    try { Write-Host ("  npm     : " + (& npm.cmd --version)) } catch { Write-Host "  npm     : MISSING" }
-    try { Write-Host ("  python  : " + (python --version)) } catch { Write-Host "  python  : MISSING" }
-    $d = Get-PSDrive D -ErrorAction SilentlyContinue
-    if ($d) { Write-Host ("  disk D: : {0:N1} GB free" -f ($d.Free / 1GB)) }
-    exit 0
+    catch {
+      $bin = Join-Path $LF_ROOT "runtime\ollama\ollama.exe"
+      if (Test-Path $bin) { Write-Host "  runtime : installed, NOT running (start: forge.ps1 start)" }
+      else { Write-Host "  runtime : MISSING - no runtime\ollama\ollama.exe (install Ollama or copy the binary there)"; $missing += "runtime" }
+    }
+    if ($running) {
+      try { $t = Invoke-RestMethod "$LF_BASEURL/api/tags" -TimeoutSec 3
+        $names = @($t.models | ForEach-Object { $_.name })
+        Write-Host ("  model   : " + ($names -join ', '))
+        if (-not ($names -match 'qwen3\.5:4b')) { Write-Host "  model   : REQUIRED qwen3.5:4b-q4_K_M NOT found in the store"; $missing += "model" }
+      } catch {}
+    } else { Write-Host "  model   : (runtime down - cannot check; start it then re-run doctor)" }
+    try { Write-Host ("  node    : " + (node --version)) } catch { Write-Host "  node    : MISSING"; $missing += "node" }
+    try { Write-Host ("  npm     : " + (& npm.cmd --version)) } catch { Write-Host "  npm     : MISSING"; $missing += "npm" }
+    try { Write-Host ("  python  : " + (python --version)) } catch { Write-Host "  python  : MISSING"; $missing += "python" }
+    if (-not (Test-Path (Join-Path $LF_ROOT 'frontend\node_modules'))) {
+      Write-Host "  deps    : frontend\node_modules MISSING (run: cd frontend; npm install)"; $missing += "frontend-deps" }
+    else { Write-Host "  deps    : frontend\node_modules present" }
+    $drive = (Get-Item $LF_ROOT).PSDrive
+    if ($drive) { Write-Host ("  disk    : {0}: {1:N1} GB free" -f $drive.Name, ($drive.Free / 1GB)) }
+    if ($missing.Count) { Write-Host ("[doctor] FAIL - missing prerequisites: " + ($missing -join ', ')); exit 1 }
+    Write-Host "[doctor] OK - ready to generate"; exit 0
   }
   "new" {
     if (-not $A1) { Write-Host "usage: forge.ps1 new NAME"; exit 2 }
@@ -104,16 +123,12 @@ switch ($Cmd.ToLower()) {
   }
   "patch" {
     if (-not $A1 -or -not $A2) { Write-Host "usage: forge.ps1 patch src/File.tsx TASK.md"; exit 2 }
-    Ensure-Runtime
-    $ex = @("--max-repairs", "$MaxRepairs", "--allow-corrective"); if ($NoBrowser) { $ex += "--no-browser" }
-    if ($AllowSvg) { $ex += "--allow-svg" }
+    Ensure-Runtime; $ex = Gen-Extra; if ($AllowSvg) { $ex += "--allow-svg" }
     & python $fp patch --target $A1 --task $A2 @ex; exit $LASTEXITCODE
   }
   "create" {
     if (-not $A1 -or -not $A2) { Write-Host "usage: forge.ps1 create src/File.tsx TASK.md"; exit 2 }
-    Ensure-Runtime
-    $ex = @("--max-repairs", "$MaxRepairs", "--allow-corrective"); if ($NoBrowser) { $ex += "--no-browser" }
-    if ($AllowSvg) { $ex += "--allow-svg" }
+    Ensure-Runtime; $ex = Gen-Extra; if ($AllowSvg) { $ex += "--allow-svg" }
     & python $fp create --target $A1 --task $A2 @ex; exit $LASTEXITCODE
   }
   default {
