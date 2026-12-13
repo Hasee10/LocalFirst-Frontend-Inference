@@ -1,0 +1,17 @@
+{
+  "base": "http://127.0.0.1:4174",
+  "candidates": {
+    "1": {
+      "ok": true,
+      "errors": []
+    },
+    "2": {
+      "ok": true,
+      "errors": []
+    },
+    "3": {
+      "ok": true,
+      "errors": []
+    }
+  }
+}

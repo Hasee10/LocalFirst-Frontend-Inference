@@ -413,3 +413,11 @@ class TestEditorialEcho(unittest.TestCase):
                                   {"primary_href": "https://x.dev", "accent": "#9A3412", "notes": notes})
         self.assertEqual(cfg["body"], ["A real paragraph about modular robots."])
         self.assertTrue(notes)
+
+
+class TestClampAtSentence(unittest.TestCase):
+    def test_clamp_prefers_sentence_end_else_ellipsis(self):
+        from localforge.modes import _clamp_words
+        self.assertEqual(_clamp_words("First complete sentence here. Second sentence runs on and on and on.", 45),
+                         "First complete sentence here.")
+        self.assertTrue(_clamp_words("word " * 40, 40).endswith("…"))

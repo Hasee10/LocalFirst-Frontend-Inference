@@ -1,0 +1,16 @@
+## 1. Unconfigured standard profile refuses instead of guessing a model
+[forge] profile 'standard' has no model configured on this workstation. Install a local model, then: forge.ps1 profile standard -Model <tag>  (and validate it: forge.ps1 doctor -Probe)
+
+## 2. Selecting a model that is NOT installed is refused (nothing is downloaded)
+[forge] model 'qwen3.5:9b' is not installed in the isolated store (installed: ['qwen3.5:4b-q4_K_M']). Nothing is downloaded automatically.
+
+## 3. Current workstation profile
+{
+  "description": "Default for CPU-only laptops (validated: i5-8350U, 16 GB RAM, CPU inference).",
+  "model": "qwen3.5:4b-q4_K_M",
+  "num_ctx": 4096,
+  "plan_max_tokens": 700,
+  "section_max_tokens": 450,
+
+## 4. Per-run override resolution (env LF_PROFILE / LF_NUM_CTX, process-scoped)
+lite qwen3.5:4b-q4_K_M 8192

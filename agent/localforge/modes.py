@@ -333,8 +333,15 @@ def _mix(h1: str, h2: str, t: float) -> str:
 def _clamp_words(v: str, maxlen: int) -> str:
     if len(v) <= maxlen:
         return v
-    cut = v[:maxlen].rsplit(" ", 1)[0].rstrip(" ,;:|-–—•")
-    return (cut or v[:maxlen]).strip()
+    head = v[:maxlen]
+    # Prefer ending on a complete sentence when that keeps most of the text (no mid-sentence cut-offs
+    # in rendered copy: KESTREL 2026-12-13 "...engineered to snap").
+    ends = [head.rfind(p) for p in (". ", "! ", "? ")] + [head.rfind(p) for p in (".", "!", "?") if head.endswith(p)]
+    end = max(ends)
+    if end >= int(maxlen * 0.55):
+        return head[:end + 1].strip()
+    cut = head.rsplit(" ", 1)[0].rstrip(" ,;:|-–—•")
+    return ((cut or head).strip() + "…") if cut else head.strip()
 
 
 def _s(obj, key, maxlen, label, clamp: bool = False) -> str:

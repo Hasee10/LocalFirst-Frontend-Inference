@@ -1,0 +1,100 @@
+{
+  "created": "2026-12-13T21:19:46",
+  "decisions": {
+    "direction": "technical",
+    "direction_source": "candidate strategy",
+    "variants": {
+      "hero": "offset",
+      "story": "statement",
+      "modules": "index",
+      "interface": "alternating",
+      "deployment": "list",
+      "pilot": "split"
+    },
+    "backgrounds": {
+      "hero": "surface",
+      "story": "surface",
+      "modules": "tint",
+      "interface": "surface",
+      "deployment": "tint",
+      "pilot": "ink"
+    },
+    "summary": "direction=technical (candidate strategy); hero:offset, story:statement, modules:index, interface:alternating, deployment:list, pilot:split"
+  },
+  "score": {
+    "score": 100,
+    "checks": [
+      {
+        "check": "text contrast ink/surface >= 7:1 (AAA body)",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "16.9:1"
+      },
+      {
+        "check": "accent button contrast >= 4.5:1 (AA)",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "9.7:1"
+      },
+      {
+        "check": "composition variety (distinct section layouts)",
+        "ok": true,
+        "points": 15,
+        "max": 15,
+        "detail": "1.00"
+      },
+      {
+        "check": "background rhythm (no adjacent identical bands)",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "surface,surface,tint,surface,tint,ink"
+      },
+      {
+        "check": "hero has a 3D scene or a strong composition",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "offset"
+      },
+      {
+        "check": "hero title <= 9 words",
+        "ok": true,
+        "points": 5,
+        "max": 5,
+        "detail": "3"
+      },
+      {
+        "check": "closing CTA in the last two sections",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": ""
+      },
+      {
+        "check": "editorial paragraphs <= 90 words",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "0"
+      },
+      {
+        "check": "navigation has 2-5 links",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "4"
+      },
+      {
+        "check": "at most two WebGL scenes (performance)",
+        "ok": true,
+        "points": 10,
+        "max": 10,
+        "detail": "1"
+      }
+    ],
+    "note": "deterministic heuristic for ranking; not an aesthetic or human-review score"
+  }
+}

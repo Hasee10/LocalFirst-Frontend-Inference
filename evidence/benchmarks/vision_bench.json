@@ -1,0 +1,224 @@
+{
+  "summary": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "images": 10,
+    "defect_images": 9,
+    "hits": 1,
+    "top1": 0,
+    "useful_fixes": 1,
+    "false_claims_on_defect_images": 5,
+    "control_correct": 1,
+    "controls": 1,
+    "mean_seconds": 77.1,
+    "note": "advisory only; one controlled fixture per category; small sample"
+  },
+  "rows": [
+    {
+      "image": "good_control.png",
+      "known": "none",
+      "reported": [],
+      "hit": true,
+      "top1": true,
+      "false_claims": [],
+      "useful_fix": null,
+      "timing": {
+        "s": 70.8,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "poor_contrast.png",
+      "known": "contrast",
+      "reported": [
+        "clipped_text",
+        "generic_visual",
+        "hierarchy"
+      ],
+      "hit": false,
+      "top1": false,
+      "false_claims": [
+        "clipped_text",
+        "generic_visual",
+        "hierarchy"
+      ],
+      "useful_fix": false,
+      "timing": {
+        "s": 70.7,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "stop"
+      },
+      "issues": [
+        {
+          "category": "clipped_text",
+          "description": "The headline 'See every robot on one screen' is cut off mid-word ('one'), which breaks readability and suggests broken layout.",
+          "fix": "Ensure the container width accommodates the full text or adjust typography to prevent clipping."
+        },
+        {
+          "category": "generic_visual",
+          "description": "The placeholder graphic in the top-right corner uses generic gray bars instead of actual product imagery, reducing visual credibility.",
+          "fix": "Replace with a high-quality image or icon representing robots/fleet management to convey value."
+        },
+        {
+          "category": "hierarchy",
+          "description": "The 'Request a pilot' button lacks sufficient visual distinction from other elements, potentially confusing user intent.",
+          "fix": "Increase button contrast (e.g., bold color, shadow) and ensure it stands out as the primary call-to-action."
+        }
+      ]
+    },
+    {
+      "image": "clipped_text.png",
+      "known": "clipped_text",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 79.4,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "overlapping.png",
+      "known": "overlap",
+      "reported": [
+        "clipped_text",
+        "overlap",
+        "generic_visual"
+      ],
+      "hit": true,
+      "top1": false,
+      "false_claims": [
+        "clipped_text",
+        "generic_visual"
+      ],
+      "useful_fix": true,
+      "timing": {
+        "s": 78.3,
+        "prompt_tokens": 539,
+        "gen_tokens": 214,
+        "done_reason": "stop"
+      },
+      "issues": [
+        {
+          "category": "clipped_text",
+          "description": "The main headline 'See every ro...' is cut off mid-word, which disrupts readability and professionalism.",
+          "fix": "Complete the full headline text (e.g., 'See everything on screen') to ensure clarity and user understanding."
+        },
+        {
+          "category": "overlap",
+          "description": "A blue rectangular placeholder overlaps with the main content area, partially obscuring the headline and subtext.",
+          "fix": "Remove or replace the overlapping placeholder with actual product imagery or a non-intrusive design element."
+        },
+        {
+          "category": "generic_visual",
+          "description": "The blue rectangle appears to be a generic placeholder rather than meaningful content, reducing visual appeal and trust.",
+          "fix": "Replace the placeholder with relevant screenshots, icons, or illustrations that represent the software's functionality."
+        }
+      ]
+    },
+    {
+      "image": "excessive_whitespace.png",
+      "known": "whitespace",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 73.3,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "misaligned.png",
+      "known": "misalignment",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 91.1,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "weak_hierarchy.png",
+      "known": "hierarchy",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 73.5,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "inconsistent_typography.png",
+      "known": "typography",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 81.1,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "generic_visual.png",
+      "known": "generic_visual",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 78.1,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    },
+    {
+      "image": "inconsistent_spacing.png",
+      "known": "spacing",
+      "reported": [],
+      "hit": false,
+      "top1": false,
+      "false_claims": [],
+      "useful_fix": false,
+      "timing": {
+        "s": 74.9,
+        "prompt_tokens": 539,
+        "gen_tokens": 220,
+        "done_reason": "length"
+      },
+      "issues": []
+    }
+  ]
+}
