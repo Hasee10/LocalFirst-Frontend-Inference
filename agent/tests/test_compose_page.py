@@ -39,10 +39,20 @@ class TestPlan(unittest.TestCase):
         p = cp.validate_and_complete_plan(raw)
         self.assertEqual(p["sections"][0]["type"], "hero")
 
-    def test_missing_hero_rejected(self):
+    def test_missing_hero_promotes_first_section(self):
         raw = good_plan(); raw["sections"][0]["type"] = "editorial"
-        with self.assertRaises(ComposeError):
-            cp.validate_and_complete_plan(raw)
+        p = cp.validate_and_complete_plan(raw)
+        self.assertEqual(p["sections"][0]["type"], "hero")
+        self.assertTrue(p["normalized"])
+
+    def test_monolith_scene_typed_hero_is_promoted(self):
+        # Exact shape of the failed MONOLITH plan: id 'hero' with type 'scene', no 'hero' type anywhere.
+        raw = good_plan()
+        raw["sections"][0] = {"id": "hero", "type": "scene", "intent": "orbital sculpture hero"}
+        p = cp.validate_and_complete_plan(raw)
+        self.assertEqual([s["type"] for s in p["sections"]].count("hero"), 1)
+        self.assertEqual(p["sections"][0]["id"], "hero")
+        self.assertEqual(p["sections"][0]["type"], "hero")
 
     def test_too_few_sections_rejected(self):
         raw = good_plan(); raw["sections"] = raw["sections"][:2]
@@ -195,6 +205,9 @@ class TestExportIsolation(unittest.TestCase):
         self.assertIn("ZEDEXPORTBRAND", page)                       # only this project's spec
         hero = (d / "src" / "generated" / "heroSpec.ts").read_text(encoding="utf-8")
         self.assertIn("sampleSpec as heroSpec", hero)               # neutral seed, no leak
+        cands = (d / "src" / "generated" / "candidates.ts").read_text(encoding="utf-8")
+        self.assertIn("candidates: PageSpec[] = []", cands)        # no other project's candidates
+        self.assertEqual([p for p in d.glob("*.md")], [])           # no stray briefs/notes at root
         self.assertEqual(list(d.rglob("BRIEF_*.md")), [])            # no private briefs
         self.assertEqual(list(d.rglob("REFINE_*.md")), [])
         self.assertFalse((d / "node_modules").exists())

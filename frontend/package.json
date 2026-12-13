@@ -4,8 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/ensure-generated.mjs",
     "dev": "vite",
+    "pretypecheck": "node scripts/ensure-generated.mjs",
     "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/ensure-generated.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "verify": "node tests/verify.mjs"

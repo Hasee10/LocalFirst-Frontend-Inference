@@ -1,9 +1,9 @@
-// Seed so the app builds before any V3 COMPOSE run. `forge preview <project>` (slice 6) OVERWRITES this
-// locally with the active project's PageSpec; the committed default is this Claude-authored sample.
-// Generated client PageSpecs live under projects/ (git-ignored). Do not hand-edit for a real project.
+// AUTHORED BY CLAUDE (Opus 4.8/5.5), NOT the local model. A neutral sample PageSpec so a fresh clone
+// builds before any generation. scripts/ensure-generated.mjs seeds src/generated/pageSpec.ts from this;
+// real project PageSpecs live ONLY under projects/<name>/ (git-ignored) and the ignored src/generated/.
 import type { PageSpec } from '../foundation/page'
 
-export const pageSpec: PageSpec = {
+export const samplePage: PageSpec = {
   brand: 'LOCALFORGE',
   tokens: {
     palette: {

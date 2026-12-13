@@ -34,13 +34,22 @@ def _project_root_guard() -> Path:
     return root
 
 
+def _input_roots(root: Path, workspace: Path) -> list[Path]:
+    """Where briefs/tasks/refine requests may be read from. Private inputs belong in projects/<name>/
+    (git-ignored); examples/briefs holds the sanitized, published demo briefs; frontend/ is legacy."""
+    from localforge import project as proj
+    return [Path(proj.projects_root()).resolve(), (root / "examples").resolve(), workspace.resolve()]
+
+
 def _task_file(root: Path, workspace: Path, rel_or_abs: str) -> str:
     p = Path(rel_or_abs)
     if not p.is_absolute():
         p = root / p
     p = p.resolve()
-    if not p.is_file() or p.suffix.lower() != ".md" or workspace not in p.parents:
-        raise SystemExit(f"[forge] task/brief must be an existing .md file inside {workspace}")
+    roots = _input_roots(root, workspace)
+    if not p.is_file() or p.suffix.lower() != ".md" or not any(r in p.parents for r in roots):
+        raise SystemExit("[forge] task/brief must be an existing .md file inside one of: "
+                         + ", ".join(str(r) for r in roots))
     return str(p)
 
 

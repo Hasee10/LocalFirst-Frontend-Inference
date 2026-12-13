@@ -104,14 +104,23 @@ def validate_and_complete_plan(raw: dict) -> dict:
                          "intent": _s(s, "intent", 160, f"sections[{i}].intent", clamp=True),
                          "nav": _clamp_or_empty(s.get("nav"))})
     types = [s["type"] for s in sections]
+    normalized = []
     if "hero" not in types:
-        raise ComposeError("the plan must include a 'hero' section.")
+        # Deterministic, zero-token repair (MONOLITH root cause, 2026-12-13): the model often names its
+        # opening section "hero" but types it 'scene' (a 3D hero). Promote that section — or, failing
+        # that, the first section — to 'hero' instead of discarding a complete, valid plan.
+        cand = next((i for i, s in enumerate(sections) if s["id"] == "hero" or s["type"] == "scene"), 0)
+        normalized.append(f"sections[{cand}] '{sections[cand]['id']}' type "
+                          f"{sections[cand]['type']!r} -> 'hero' (plan had no hero)")
+        sections[cand]["type"] = "hero"
+        types = [s["type"] for s in sections]
     # ensure hero is first
     if types[0] != "hero":
         hero_i = types.index("hero")
         sections.insert(0, sections.pop(hero_i))
     return {"brand": brand, "tagline": tagline, "primary_href": primary, "nav_cta": nav_cta,
-            "palette": palette, "display": tk["display"], "density": tk["density"], "sections": sections}
+            "palette": palette, "display": tk["display"], "density": tk["density"], "sections": sections,
+            "normalized": normalized}
 
 
 def _clamp_or_empty(v) -> str:
@@ -322,7 +331,7 @@ def export_project(root, name: str, dest) -> str:
         raise proj.ProjectError(f"export dir already exists: {dest} (choose a new path)")
     src = Path(root) / "frontend"
     ignore = shutil.ignore_patterns("node_modules", "dist", ".vite", "*.log", "preview.*.log",
-                                    "test-results", "BRIEF_*.md", "TASK_*.md", "REFINE_*.md",
+                                    "test-results", "*.md",
                                     "*.spec.json", ".env", ".env.*")
     shutil.copytree(src, dest, ignore=ignore)
     gen = dest / "src" / "generated"
@@ -332,6 +341,10 @@ def export_project(root, name: str, dest) -> str:
     (gen / "heroSpec.ts").write_text(
         "// Neutral seed (export): re-exports the Claude-authored sample hero.\n"
         "export { sampleSpec as heroSpec } from '../foundation/sampleSpec'\n", encoding="utf-8")
+    # Never carry design candidates (possibly another project's) or stray markdown into an export.
+    (gen / "candidates.ts").write_text(
+        "import type { PageSpec } from '../foundation/page'\nexport const candidates: PageSpec[] = []\n",
+        encoding="utf-8")
     return str(dest)
 
 
