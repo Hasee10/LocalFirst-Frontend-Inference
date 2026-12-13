@@ -1,0 +1,111 @@
+{
+  "index": 1,
+  "tag": "refine_hero",
+  "at": "2026-12-13T06:37:45.060518+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: AURELIS\nSECTION TYPE: hero\nCURRENT CONTENT:\n{\"title\": \"The heartbeat of industry.\", \"lede\": \"Precision sensing that keeps your factory running.\", \"cta\": {\"label\": \"Deploy AURELIS\", \"href\": \"https://example.com/aurelis\"}, \"layout\": \"split-left\", \"meta\": {\"label\": \"Details\", \"items\": [{\"k\": \"uptime\", \"v\": \"99.98%\"}, {\"k\": \"latency\", \"v\": \"<10ms\"}]}, \"motion\": \"calm\", \"scene\": {\"enabled\": true, \"kind\": \"orbital\", \"geometry\": \"icosahedron\", \"color\": \"#D95C2E\", \"wireframe\": false, \"motion\": \"calm\"}}\n\nREFINEMENT REQUEST:\nRewrite the hero: make the headline punchier (under 7 words) and sharpen the lede to one confident\nsentence about real-time factory-floor sensing. Keep the same layout and CTA.\n\nReturn the full updated section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are refining ONE section of an existing website. You do NOT write code \u2014 return ONLY the full updated JSON content for this section (all fields, not a diff). Apply the refinement request while keeping the section coherent and on-brief. No lorem, no invented facts.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lede": {
+          "type": "string"
+        },
+        "ctaLabel": {
+          "type": "string"
+        },
+        "secondaryLabel": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "split-right",
+            "split-left",
+            "editorial-centered"
+          ]
+        },
+        "sceneKind": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primitive",
+            "orbital"
+          ]
+        },
+        "sceneGeometry": {
+          "type": "string",
+          "enum": [
+            "icosahedron",
+            "torusKnot",
+            "octahedron",
+            "sphere",
+            "box"
+          ]
+        },
+        "sceneMotion": {
+          "type": "string",
+          "enum": [
+            "none",
+            "calm",
+            "lively"
+          ]
+        },
+        "metaLabel": {
+          "type": "string"
+        },
+        "metaItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "k": {
+                "type": "string"
+              },
+              "v": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "k",
+              "v"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "lede",
+        "ctaLabel",
+        "layout"
+      ]
+    }
+  },
+  "response_text": "{\"title\": \"Industry's heartbeat.\", \"lede\": \"Real-time sensing that powers your factory floor.\", \"ctaLabel\": \"Deploy AURELIS\", \"layout\": \"split-left\", \"metaLabel\": \"Details\", \"metaItems\": [{\"k\": \"uptime\", \"v\": \"99.98%\"}, {\"k\": \"latency\", \"v\": \"<10ms\"}]}",
+  "error": null,
+  "timing": {
+    "wall_s": 46.383,
+    "load_ms": 12674,
+    "prompt_tokens": 300,
+    "gen_tokens": 85,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 46357
+  }
+}

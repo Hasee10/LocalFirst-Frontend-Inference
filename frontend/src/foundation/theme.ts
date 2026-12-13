@@ -19,6 +19,28 @@ const SECTION_GAP: Record<Density, string> = {
   spacious: 'clamp(5rem, 3rem + 8vw, 10rem)',
 }
 
+// Derive an AA-legible accent TEXT color on the surface (the raw accent is tuned for accentInk-on-accent
+// fills, not for small text on the light surface). Keeps accent-colored labels/numbers >=4.5:1.
+const _srgb = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+const _lum = (h: string) => 0.2126 * _srgb(parseInt(h.slice(1, 3), 16)) +
+  0.7152 * _srgb(parseInt(h.slice(3, 5), 16)) + 0.0722 * _srgb(parseInt(h.slice(5, 7), 16))
+const _contrast = (a: string, b: string) => {
+  const l1 = _lum(a), l2 = _lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+const _mix = (a: string, b: string, t: number) => {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
+  const ch = (i: number) => Math.round(p(a, i) * t + p(b, i) * (1 - t)).toString(16).padStart(2, '0')
+  return '#' + ch(0) + ch(1) + ch(2)
+}
+function accentTextOn(accent: string, surface: string, ink: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent) || _contrast(accent, surface) >= 4.5) return accent
+  for (const t of [0.25, 0.4, 0.55, 0.7, 0.85]) {
+    const c = _mix(ink, accent, t)
+    if (_contrast(c, surface) >= 4.5) return c
+  }
+  return ink
+}
+
 /** CSS variables consumed by every foundation primitive and section. */
 export function pageThemeVars(palette: Palette, display: DisplayFamily,
                              density: Density = 'comfortable'): CSSProperties {
@@ -29,6 +51,7 @@ export function pageThemeVars(palette: Palette, display: DisplayFamily,
     '--lf-muted': p.muted,
     '--lf-accent': p.accent,
     '--lf-accent-ink': p.accentInk,
+    '--lf-accent-text': accentTextOn(p.accent, p.surface, p.ink),
     '--lf-panel': p.panel,
     '--lf-panel-ink': p.panelInk,
     // Immutable originals — sections may locally remap --lf-ink/--lf-muted for dark backgrounds, so

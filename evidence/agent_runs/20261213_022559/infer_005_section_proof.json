@@ -1,0 +1,70 @@
+{
+  "index": 5,
+  "tag": "section_proof",
+  "at": "2026-12-13T06:27:49.457347+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: AURELIS\nTAGLINE: Precision sensing for the heartbeat of industry.\nBRIEF:\n# BRIEF (V3 Slice 5 \u2014 multi-section mechanism test): AURELIS\n\nBrand: AURELIS \u2014 a premium industrial sensor platform for factory floors.\nAudience: operations and reliability engineers. Tone: warm, precise, industrial.\n\nBuild a complete marketing landing page: a hero, a capabilities/features section, a metrics/proof\nsection, a short process (how it deploys), and a final call to action.\n\nPrimary link: https://example.com/aurelis\n\nFacts you may use (invent nothing else):\n- 50,000+ sensors deployed\n- 99.98% uptime\n- Sub-10 ms telemetry\n\nSECTION TYPE: metrics\nTHIS SECTION SHOULD: Quantify reliability with large typography highlighting the 50,000+ deployed sensors statistic.\nDESIGN GUIDANCE: 3-4 headline numbers with short labels. Use real, specific figures from the brief; never invent.\nsurface/ink/accent are set globally; display=mono, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer",
+          "enum": [
+            2,
+            3,
+            4
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    }
+  },
+  "response_text": "{\n  \"items\": [\n    {\n      \"value\": \"50,000+\",\n      \"label\": \"Sensors Deployed\"\n    },\n    {\n      \"value\": \"99.98%\",\n      \"label\": \"Uptime Reliability\"\n    },\n    {\n      \"value\": \"< 10ms\",\n      \"label\": \"Telemetry Latency\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 41.276,
+    "load_ms": 13,
+    "prompt_tokens": 316,
+    "gen_tokens": 100,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 41264
+  }
+}

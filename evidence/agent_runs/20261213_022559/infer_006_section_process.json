@@ -1,0 +1,70 @@
+{
+  "index": 6,
+  "tag": "section_process",
+  "at": "2026-12-13T06:28:35.029823+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: AURELIS\nTAGLINE: Precision sensing for the heartbeat of industry.\nBRIEF:\n# BRIEF (V3 Slice 5 \u2014 multi-section mechanism test): AURELIS\n\nBrand: AURELIS \u2014 a premium industrial sensor platform for factory floors.\nAudience: operations and reliability engineers. Tone: warm, precise, industrial.\n\nBuild a complete marketing landing page: a hero, a capabilities/features section, a metrics/proof\nsection, a short process (how it deploys), and a final call to action.\n\nPrimary link: https://example.com/aurelis\n\nFacts you may use (invent nothing else):\n- 50,000+ sensors deployed\n- 99.98% uptime\n- Sub-10 ms telemetry\n\nSECTION TYPE: process\nTHIS SECTION SHOULD: Simplify complex deployment into three clear steps: install, monitor, optimize.\nDESIGN GUIDANCE: 3-5 ordered steps. Each: an imperative title + one sentence. Logical progression.\nsurface/ink/accent are set globally; display=mono, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"Deploy in three steps\",\n  \"steps\": [\n    {\n      \"title\": \"Install\",\n      \"body\": \"Mount sensors directly onto machinery with our rugged, plug-and-play hardware.\"\n    },\n    {\n      \"title\": \"Monitor\",\n      \"body\": \"Watch real-time telemetry stream live via our secure dashboard interface.\"\n    },\n    {\n      \"title\": \"Optimize\",\n      \"body\": \"Adjust vibration thresholds and predictive models to extend asset life.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 45.569,
+    "load_ms": 28,
+    "prompt_tokens": 308,
+    "gen_tokens": 122,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 45558
+  }
+}

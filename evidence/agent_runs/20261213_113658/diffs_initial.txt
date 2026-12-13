@@ -1,0 +1,25 @@
+### src/generated/pageSpec.ts (5087 bytes)
+--- a/src/generated/pageSpec.ts
++++ b/src/generated/pageSpec.ts
+@@ -30,8 +30,8 @@
+       "id": "hero",
+       "type": "hero",
+       "config": {
+-        "title": "The heartbeat of industry.",
+-        "lede": "Precision sensing that keeps your factory running.",
++        "title": "Industry's heartbeat.",
++        "lede": "Real-time sensing that powers your factory floor.",
+         "cta": {
+           "label": "Deploy AURELIS",
+           "href": "https://example.com/aurelis"
+@@ -55,7 +55,7 @@
+           "enabled": true,
+           "kind": "orbital",
+           "geometry": "icosahedron",
+-          "color": "#D95C2E",
++          "color": "#1F6F5C",
+           "wireframe": false,
+           "motion": "calm"
+         }
+
+

@@ -370,6 +370,26 @@ def _href(obj, label) -> str:
     return v
 
 
+def complete_palette(surface, ink, accent) -> dict:
+    """Validate the 3 identity hexes and derive muted/accentInk/panel/panelInk so every text/background
+    pairing meets WCAG AA by construction. Shared by the hero and page composers."""
+    for name, c in (("surface", surface), ("ink", ink), ("accent", accent)):
+        if not isinstance(c, str) or not _HEX_RE.match(c):
+            raise ComposeError(f"colors.{name} must be a #RRGGBB hex (got {c!r}).")
+    if contrast(ink, surface) < 4.5:
+        raise ComposeError(f"colors.ink on colors.surface is only {contrast(ink, surface):.1f}:1; "
+                           f"need >=4.5:1 — make the text much darker or the surface much lighter.")
+    muted = _mix(ink, surface, 0.68)
+    if contrast(muted, surface) < 4.5:
+        muted = ink
+    accent_ink = max(["#FFFFFF", "#0B0B0B", surface, ink], key=lambda c: contrast(c, accent))
+    if contrast(accent_ink, accent) < 4.5:
+        raise ComposeError(f"colors.accent {accent} has no AA-legible text color "
+                           f"(best {contrast(accent_ink, accent):.1f}:1); choose a deeper, less-muddy accent.")
+    return {"surface": surface, "ink": ink, "muted": muted, "accent": accent,
+            "accentInk": accent_ink, "panel": ink, "panelInk": surface}
+
+
 def validate_and_complete_spec(raw: dict) -> dict:
     """Independent semantic + safety validation of the model's design spec, then deterministic
     completion of the palette so EVERY text/background pairing meets WCAG AA by construction.
@@ -409,25 +429,7 @@ def validate_and_complete_spec(raw: dict) -> dict:
                       "v": _s(it, "v", 40, f"meta.items[{i}].v", clamp=True)})
 
     colors = raw.get("colors") or {}
-    surface, ink, accent = colors.get("surface"), colors.get("ink"), colors.get("accent")
-    for name, c in (("surface", surface), ("ink", ink), ("accent", accent)):
-        if not isinstance(c, str) or not _HEX_RE.match(c):
-            raise ComposeError(f"colors.{name} must be a #RRGGBB hex (got {c!r}).")
-    if contrast(ink, surface) < 4.5:
-        raise ComposeError(f"colors.ink on colors.surface is only {contrast(ink, surface):.1f}:1; "
-                           f"need >=4.5:1 — make the text much darker or the surface much lighter.")
-
-    # Derive the remaining palette so every pairing is AA by construction.
-    muted = _mix(ink, surface, 0.68)
-    if contrast(muted, surface) < 4.5:
-        muted = ink
-    accent_ink = max(["#FFFFFF", "#0B0B0B", surface, ink], key=lambda c: contrast(c, accent))
-    if contrast(accent_ink, accent) < 4.5:
-        raise ComposeError(f"colors.accent {accent} has no AA-legible text color "
-                           f"(best {contrast(accent_ink, accent):.1f}:1); choose a deeper, less-muddy accent.")
-    palette = {"surface": surface, "ink": ink, "muted": muted,
-               "accent": accent, "accentInk": accent_ink,
-               "panel": ink, "panelInk": surface}
+    palette = complete_palette(colors.get("surface"), colors.get("ink"), colors.get("accent"))
 
     scene_in = raw.get("scene") or {}
     geom = scene_in.get("geometry")

@@ -61,7 +61,7 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
               <div style={{ order: flip ? 2 : 1, display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {it.tag && <span style={{ fontFamily: 'var(--lf-text)', fontSize: 'var(--lf-step-eyebrow)',
                   letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700,
-                  color: 'var(--lf-accent)' }}>{it.tag}</span>}
+                  color: 'var(--lf-accent-text)' }}>{it.tag}</span>}
                 <h3 style={{ margin: 0, fontFamily: 'var(--lf-display)', fontSize: 'clamp(1.4rem,1rem+1.5vw,2rem)',
                   fontWeight: 650, lineHeight: 1.15, color: 'var(--lf-ink)' }}>{it.title}</h3>
                 <p style={{ margin: 0, fontFamily: 'var(--lf-text)', fontSize: '1.02rem', lineHeight: 1.6,
@@ -96,7 +96,7 @@ export function Process({ config }: { config: ProcessConfig }) {
           }}>
             <span aria-hidden="true" style={{
               fontFamily: 'var(--lf-display)', fontVariantNumeric: 'tabular-nums', fontWeight: 700,
-              fontSize: '1.4rem', color: 'var(--lf-accent)', minWidth: '2ch',
+              fontSize: '1.4rem', color: 'var(--lf-accent-text)', minWidth: '2ch',
             }}>{String(i + 1).padStart(2, '0')}</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
               <h3 style={{ margin: 0, fontFamily: 'var(--lf-display)', fontSize: '1.15rem', fontWeight: 650,

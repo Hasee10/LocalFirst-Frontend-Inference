@@ -1,0 +1,69 @@
+{
+  "index": 7,
+  "tag": "section_showcase",
+  "at": "2026-12-13T06:29:22.605373+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: AURELIS\nTAGLINE: Precision sensing for the heartbeat of industry.\nBRIEF:\n# BRIEF (V3 Slice 5 \u2014 multi-section mechanism test): AURELIS\n\nBrand: AURELIS \u2014 a premium industrial sensor platform for factory floors.\nAudience: operations and reliability engineers. Tone: warm, precise, industrial.\n\nBuild a complete marketing landing page: a hero, a capabilities/features section, a metrics/proof\nsection, a short process (how it deploys), and a final call to action.\n\nPrimary link: https://example.com/aurelis\n\nFacts you may use (invent nothing else):\n- 50,000+ sensors deployed\n- 99.98% uptime\n- Sub-10 ms telemetry\n\nSECTION TYPE: showcase\nTHIS SECTION SHOULD: Present a realistic factory floor scene where the warm surface mimics heat while ink text reads technical logs.\nDESIGN GUIDANCE: 2-3 product/use-case rows. Each: a one-word tag, a concrete title, one sentence. Make them distinct.\nsurface/ink/accent are set globally; display=mono, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "alternate": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tag": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tag",
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    }
+  },
+  "response_text": "{\n  \"items\": [\n    {\n      \"tag\": \"OIL\",\n      \"title\": \"Flow Anomaly Detected in Sector 4\",\n      \"body\": \"Pressure differential spike recorded at 03:12 UTC.\"\n    },\n    {\n      \"tag\": \"VIBRATION\",\n      \"title\": \"Motor Bearing Health Check\",\n      \"body\": \"Frequency analysis confirms optimal alignment.\"\n    },\n    {\n      \"tag\": \"TEMP\",\n      \"title\": \"Exhaust Heat Gradient\",\n      \"body\": \"Surface temperature within safe operational limits.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 47.573,
+    "load_ms": 13,
+    "prompt_tokens": 321,
+    "gen_tokens": 140,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 47562
+  }
+}

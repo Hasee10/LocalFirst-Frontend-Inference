@@ -24,7 +24,7 @@ export function FeatureGrid({ config }: { config: FeatureGridConfig }) {
           }}>
             <span aria-hidden="true" style={{
               fontFamily: 'var(--lf-text)', fontVariantNumeric: 'tabular-nums', fontSize: '0.8rem',
-              fontWeight: 700, letterSpacing: '0.1em', color: 'var(--lf-accent)',
+              fontWeight: 700, letterSpacing: '0.1em', color: 'var(--lf-accent-text)',
             }}>{String(i + 1).padStart(2, '0')}</span>
             <h3 style={{ margin: 0, fontFamily: 'var(--lf-display)', fontSize: '1.2rem', fontWeight: 650,
               color: 'var(--lf-ink)' }}>{it.title}</h3>

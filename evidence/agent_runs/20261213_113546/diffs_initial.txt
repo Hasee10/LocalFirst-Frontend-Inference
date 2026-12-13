@@ -1,0 +1,16 @@
+### src/generated/pageSpec.ts (5093 bytes)
+--- a/src/generated/pageSpec.ts
++++ b/src/generated/pageSpec.ts
+@@ -10,8 +10,8 @@
+       "surface": "#F4F1EA",
+       "ink": "#0A0F14",
+       "muted": "#555758",
+-      "accent": "#D95C2E",
+-      "accentInk": "#0B0B0B",
++      "accent": "#1F6F5C",
++      "accentInk": "#FFFFFF",
+       "panel": "#0A0F14",
+       "panelInk": "#F4F1EA"
+     },
+
+

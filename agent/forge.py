@@ -46,13 +46,14 @@ def _task_file(root: Path, workspace: Path, rel_or_abs: str) -> str:
 
 def build_cfg(root: Path, task_file: str, *, max_output_tokens: int, max_repairs: int,
               allow_corrective: bool = False, allowed_write_dirs=None, browser: bool = True,
-              max_files: int = 1):
+              max_files: int = 1, budget_override: int | None = None):
     from localforge.core import AgentConfig, Limits
     workspace = root / "frontend"
     browser_cmd = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                     str(root / "scripts" / "verify-frontend.ps1"), "-SkipBuild"] if browser else [])
     # Hard total inference-call budget: initial + (corrective per attempt) + repairs, + small margin.
-    budget = 1 + (1 if allow_corrective else 0) + max_repairs * (2 if allow_corrective else 1) + 1
+    budget = budget_override if budget_override else (
+        1 + (1 if allow_corrective else 0) + max_repairs * (2 if allow_corrective else 1) + 1)
     return AgentConfig(
         workspace=str(workspace), task_file=task_file,
         base_url=os.environ.get("LF_BASEURL", "http://127.0.0.1:11435"),
@@ -114,6 +115,94 @@ def cmd_compose(args, root: Path) -> int:
     return 0 if report.get("result") == "PASS" else 1
 
 
+def cmd_compose_page(args, root: Path) -> int:
+    from localforge.compose_page import ComposePageAgent
+    from localforge import project as proj
+    brief = _task_file(root, root / "frontend", args.brief)
+    if args.project:
+        if not proj.exists(args.project):
+            proj.create(args.project, brief=open(brief, encoding="utf-8").read()[:500])
+        proj.set_active(args.project)
+    cfg = build_cfg(root, brief, max_output_tokens=args.max_output_tokens, max_repairs=args.max_repairs,
+                    allow_corrective=args.allow_corrective or args.max_repairs > 0,
+                    browser=not args.no_browser, budget_override=24)
+    ensure_runtime(cfg.base_url)
+    report = ComposePageAgent(cfg, project=args.project).run()
+    return 0 if report.get("result") == "PASS" else 1
+
+
+def cmd_refine(args, root: Path) -> int:
+    from localforge.compose_page import RefinePageAgent
+    from localforge import project as proj
+    if not proj.exists(args.project):
+        raise SystemExit(f"[forge] no such project {args.project!r}; generate it first")
+    proj.set_active(args.project)
+    req = _task_file(root, root / "frontend", args.request)
+    cfg = build_cfg(root, req, max_output_tokens=args.max_output_tokens, max_repairs=args.max_repairs,
+                    allow_corrective=args.allow_corrective or args.max_repairs > 0,
+                    browser=not args.no_browser, budget_override=6)
+    ensure_runtime(cfg.base_url)
+    report = RefinePageAgent(cfg, project=args.project, section=args.section).run()
+    return 0 if report.get("result") == "PASS" else 1
+
+
+def cmd_new(args, root: Path) -> int:
+    from localforge import project as proj
+    d = proj.create(args.name, force=args.force)
+    proj.set_active(args.name)
+    print(f"[forge] created project {proj.safe_name(args.name)!r} -> {d} (now active)")
+    return 0
+
+
+def cmd_list(args, root: Path) -> int:
+    from localforge import project as proj
+    act = proj.active()
+    names = proj.list_projects()
+    if not names:
+        print("[forge] no projects yet (create one: forge.ps1 new <name>)")
+        return 0
+    for n in names:
+        print(("* " if n == act else "  ") + n)
+    return 0
+
+
+def cmd_preview(args, root: Path) -> int:
+    from localforge import project as proj, compose_page as cp
+    if not proj.exists(args.project):
+        raise SystemExit(f"[forge] no such project {args.project!r}")
+    spec = proj.load_spec(args.project)
+    if spec is None:
+        raise SystemExit(f"[forge] project {args.project!r} has no page yet; generate first")
+    proj.set_active(args.project)
+    out = root / "frontend" / "src" / "generated" / "pageSpec.ts"
+    out.write_text(cp.page_spec_ts(spec), encoding="utf-8")
+    print(f"[forge] active project = {args.project}; wrote {out.relative_to(root)}")
+    return 0
+
+
+def cmd_export(args, root: Path) -> int:
+    import shutil
+    from localforge import project as proj, compose_page as cp
+    if not proj.exists(args.project):
+        raise SystemExit(f"[forge] no such project {args.project!r}")
+    spec = proj.load_spec(args.project)
+    if spec is None:
+        raise SystemExit(f"[forge] project {args.project!r} has no page yet; generate first")
+    dest = Path(args.dir).resolve()
+    if dest.exists():
+        raise SystemExit(f"[forge] export dir already exists: {dest} (choose a new path; no overwrite)")
+    src = root / "frontend"
+    ignore = shutil.ignore_patterns("node_modules", "dist", ".vite", "*.log", "BRIEF_*.md",
+                                    "TASK_*", "REFINE_*", "preview.*.log", "test-results")
+    shutil.copytree(src, dest, ignore=ignore)
+    gen = dest / "src" / "generated"
+    gen.mkdir(parents=True, exist_ok=True)
+    (gen / "pageSpec.ts").write_text(cp.page_spec_ts(spec), encoding="utf-8")
+    print(f"[forge] exported {args.project!r} -> {dest}")
+    print("[forge] build it independently (no AI runtime needed):  npm install && npm run build")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="forge", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -148,14 +237,45 @@ def main() -> int:
                    help="permit one corrective inference retry even when --max-repairs 0")
     m.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
 
+    pg = sub.add_parser("compose-page", help="PRIMARY V3: plan + generate a complete multi-section site")
+    pg.add_argument("--brief", required=True, help="brand/design brief Markdown file inside frontend/")
+    pg.add_argument("--project", help="save the page spec into projects/<name> (enables refine/export)")
+    pg.add_argument("--max-output-tokens", type=int, default=700)
+    pg.add_argument("--max-repairs", type=int, choices=(0, 1), default=0)
+    pg.add_argument("--allow-corrective", action="store_true",
+                    help="permit one corrective inference retry per call even when --max-repairs 0")
+    pg.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+
+    rf = sub.add_parser("refine", help="refine ONE section of a project (zero-token when deterministic)")
+    rf.add_argument("--project", required=True, help="project name")
+    rf.add_argument("--request", required=True, help="refinement request Markdown file inside frontend/")
+    rf.add_argument("--section", help="section id to regenerate (not needed for deterministic edits)")
+    rf.add_argument("--max-output-tokens", type=int, default=700)
+    rf.add_argument("--max-repairs", type=int, choices=(0, 1), default=0)
+    rf.add_argument("--allow-corrective", action="store_true")
+    rf.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+
+    nw = sub.add_parser("new", help="create a new independent project")
+    nw.add_argument("--name", required=True)
+    nw.add_argument("--force", action="store_true", help="overwrite an existing project")
+
+    sub.add_parser("list", help="list projects (active marked with *)")
+
+    pv = sub.add_parser("preview", help="make a project active: write its PageSpec into the app")
+    pv.add_argument("--project", required=True)
+
+    ex = sub.add_parser("export", help="export a self-contained, runtime-independent buildable copy")
+    ex.add_argument("--project", required=True)
+    ex.add_argument("--dir", required=True, help="destination directory (must not exist)")
+
     args = ap.parse_args()
     root = _project_root_guard()
-    if args.mode == "create":
-        return cmd_create(args, root)
-    if args.mode == "patch":
-        return cmd_patch(args, root)
-    if args.mode == "compose":
-        return cmd_compose(args, root)
+    dispatch = {"create": cmd_create, "patch": cmd_patch, "compose": cmd_compose,
+                "compose-page": cmd_compose_page, "refine": cmd_refine,
+                "new": cmd_new, "list": cmd_list, "preview": cmd_preview, "export": cmd_export}
+    fn = dispatch.get(args.mode)
+    if fn:
+        return fn(args, root)
     ap.error(f"unknown mode {args.mode!r}")
     return 2
 

@@ -1,0 +1,191 @@
+{
+  "brand": "AURELIS",
+  "tokens": {
+    "palette": {
+      "surface": "#F4F1EA",
+      "ink": "#0A0F14",
+      "muted": "#555758",
+      "accent": "#D95C2E",
+      "accentInk": "#0B0B0B",
+      "panel": "#0A0F14",
+      "panelInk": "#F4F1EA"
+    },
+    "display": "mono",
+    "density": "compact"
+  },
+  "nav": {
+    "links": [],
+    "cta": {
+      "label": "Get started",
+      "href": "https://example.com/aurelis"
+    }
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "config": {
+        "title": "The heartbeat of industry.",
+        "lede": "Precision sensing that keeps your factory running.",
+        "cta": {
+          "label": "Deploy AURELIS",
+          "href": "https://example.com/aurelis"
+        },
+        "layout": "split-left",
+        "meta": {
+          "label": "Details",
+          "items": [
+            {
+              "k": "uptime",
+              "v": "99.98%"
+            },
+            {
+              "k": "latency",
+              "v": "<10ms"
+            }
+          ]
+        },
+        "motion": "calm",
+        "scene": {
+          "enabled": true,
+          "kind": "orbital",
+          "geometry": "icosahedron",
+          "color": "#D95C2E",
+          "wireframe": false,
+          "motion": "calm"
+        }
+      }
+    },
+    {
+      "id": "capabilities",
+      "type": "feature-grid",
+      "background": "tint",
+      "config": {
+        "title": "Core Capabilities",
+        "eyebrow": "",
+        "intro": "",
+        "columns": 3,
+        "align": "left",
+        "items": [
+          {
+            "title": "Sub-10 ms Telemetry",
+            "body": "Real-time data transmission eliminates latency bottlenecks."
+          },
+          {
+            "title": "99.98% Uptime",
+            "body": "Continuous operation ensures uninterrupted factory monitoring."
+          },
+          {
+            "title": "Ruggedized Design",
+            "body": "Built to withstand harsh industrial environments."
+          },
+          {
+            "title": "Precision Calibration",
+            "body": "Factory-set accuracy guarantees reliable measurements."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proof",
+      "type": "metrics",
+      "config": {
+        "eyebrow": "",
+        "title": "",
+        "columns": 3,
+        "items": [
+          {
+            "value": "50,000+",
+            "label": "Sensors Deployed"
+          },
+          {
+            "value": "99.98%",
+            "label": "Uptime Reliability"
+          },
+          {
+            "value": "< 10ms",
+            "label": "Telemetry Latency"
+          }
+        ]
+      }
+    },
+    {
+      "id": "process",
+      "type": "process",
+      "config": {
+        "title": "Deploy in three steps",
+        "eyebrow": "",
+        "orientation": "vertical",
+        "steps": [
+          {
+            "title": "Install",
+            "body": "Mount sensors directly onto machinery with our rugged, plug-and-play hardware."
+          },
+          {
+            "title": "Monitor",
+            "body": "Watch real-time telemetry stream live via our secure dashboard interface."
+          },
+          {
+            "title": "Optimize",
+            "body": "Adjust vibration thresholds and predictive models to extend asset life."
+          }
+        ]
+      }
+    },
+    {
+      "id": "showcase",
+      "type": "showcase",
+      "config": {
+        "eyebrow": "",
+        "title": "",
+        "alternate": true,
+        "items": [
+          {
+            "tag": "OIL",
+            "title": "Flow Anomaly Detected in Sector 4",
+            "body": "Pressure differential spike recorded at 03:12 UTC."
+          },
+          {
+            "tag": "VIBRATION",
+            "title": "Motor Bearing Health Check",
+            "body": "Frequency analysis confirms optimal alignment."
+          },
+          {
+            "tag": "TEMP",
+            "title": "Exhaust Heat Gradient",
+            "body": "Surface temperature within safe operational limits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "background": "ink",
+      "config": {
+        "title": "Secure your factory's heartbeat.",
+        "body": "Experience 99.98% uptime with sub-10ms telemetry.",
+        "cta": {
+          "label": "Deploy AURELIS",
+          "href": "https://example.com/aurelis"
+        },
+        "align": "center"
+      }
+    }
+  ],
+  "footer": {
+    "blurb": "Precision sensing for the heartbeat of industry.",
+    "groups": [
+      {
+        "title": "Links",
+        "links": [
+          {
+            "label": "Get started",
+            "href": "https://example.com/aurelis"
+          }
+        ]
+      }
+    ],
+    "copyright": "\u00a9 2026 AURELIS"
+  }
+}

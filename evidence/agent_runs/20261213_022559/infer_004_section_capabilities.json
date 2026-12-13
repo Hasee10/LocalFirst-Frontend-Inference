@@ -1,0 +1,80 @@
+{
+  "index": 4,
+  "tag": "section_capabilities",
+  "at": "2026-12-13T06:27:08.178342+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: AURELIS\nTAGLINE: Precision sensing for the heartbeat of industry.\nBRIEF:\n# BRIEF (V3 Slice 5 \u2014 multi-section mechanism test): AURELIS\n\nBrand: AURELIS \u2014 a premium industrial sensor platform for factory floors.\nAudience: operations and reliability engineers. Tone: warm, precise, industrial.\n\nBuild a complete marketing landing page: a hero, a capabilities/features section, a metrics/proof\nsection, a short process (how it deploys), and a final call to action.\n\nPrimary link: https://example.com/aurelis\n\nFacts you may use (invent nothing else):\n- 50,000+ sensors deployed\n- 99.98% uptime\n- Sub-10 ms telemetry\n\nSECTION TYPE: feature-grid\nTHIS SECTION SHOULD: Detail core technical specs like sub-10ms telemetry and 99.98% uptime in a structured, scannable layout.\nDESIGN GUIDANCE: 3-6 crisp capabilities. Each: a 2-4 word title + one concrete sentence. No filler, no icons.\nsurface/ink/accent are set globally; display=mono, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer",
+          "enum": [
+            2,
+            3
+          ]
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "items"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"Core Capabilities\",\n  \"items\": [\n    {\n      \"title\": \"Sub-10 ms Telemetry\",\n      \"body\": \"Real-time data transmission eliminates latency bottlenecks.\"\n    },\n    {\n      \"title\": \"99.98% Uptime\",\n      \"body\": \"Continuous operation ensures uninterrupted factory monitoring.\"\n    },\n    {\n      \"title\": \"Ruggedized Design\",\n      \"body\": \"Built to withstand harsh industrial environments.\"\n    },\n    {\n      \"title\": \"Precision Calibration\",\n      \"body\": \"Factory-set accuracy guarantees reliable measurements.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 59.521,
+    "load_ms": 62,
+    "prompt_tokens": 331,
+    "gen_tokens": 151,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 59501
+  }
+}
