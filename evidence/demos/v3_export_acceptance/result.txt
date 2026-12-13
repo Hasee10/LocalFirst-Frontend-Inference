@@ -1,0 +1,7 @@
+﻿export=C:\Users\hp\AppData\Local\Temp\claude\52c909068d36adac\81899e59-1476-432a-92ed-a29f783b5250\scratchpad\aurelis_export
+dist_built=True
+runtime_stopped_during_build=yes
+brand=AURELIS
+build=vite built in 4.50s
+no_halcyon_leak=True
+briefs=0 refine=0 projects=absent

@@ -36,12 +36,19 @@ real but bounded; read "What is NOT claimed".
 npm run build`** — **no Ollama, no Claude, no Python** inference dependency. The inference engine is only
 needed to *generate/refine*, never to *run* the result.
 
-## Dependency vulnerabilities
-Reviewed each milestone; see `evidence/security/` for the latest `npm audit` output and the remediation
-decision. All reported items are **dev/build/test transitive** dependencies, not shipped runtime code,
-used only in a loopback, Edge-reusing, local-trusted flow. Fixes are applied where compatible and
-regression-tested; they are **not force-upgraded** blindly (that would break the pinned toolchain).
-Address remaining items with tested upgrades before any public/hosted deployment of the engine itself.
+## Dependency vulnerabilities (production bundle vs tooling)
+The **shipped production bundle** (what `npm run build`/export emits) contains only `react`, `react-dom`,
+`three`, `@react-three/fiber`. **None of the audited vulnerabilities are in that bundle.**
+
+Remediation applied (release corrections): removed two **unused** dependencies — `@react-three/drei`
+and `framer-motion` (nothing imports them) — which eliminated the `uuid` and drei advisories and slimmed
+the bundle. Build + browser gates regression-tested green afterward.
+
+Remaining **5** (1 moderate, 4 high) are **all dev/build/test tooling**, never in the production bundle:
+`vite` / `esbuild` (dev server, loopback-only), `postcss` (build-time CSS stringify), `@playwright/test`
+/ `playwright` (tests; we reuse installed Edge, no browser download). Each needs a **major-version**
+upgrade that crosses the pinned toolchain, so they are **not force-upgraded**; address with tested
+upgrades before any hosted deployment of the engine itself. Latest output: `evidence/security/npm_audit_v3.txt`.
 
 ## What is NOT claimed
 - Not an OS/container sandbox. Not multi-tenant. Not hardened for running untrusted briefs from the

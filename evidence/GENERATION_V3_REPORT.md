@@ -68,11 +68,23 @@ Desktop (1440) + tablet (768) + mobile (375) + dark-scheme per demo under `evide
   render-gate, process-scoped env, loopback-only runtime. Generated code untrusted until verified.
 - Secrets/disclosure: `projects/` git-ignored (confidential briefs/client code never pushed); evidence
   redacted; no secrets/weights/binaries committed.
-- Dependency vulns: **7 (3 moderate, 4 high)**, all dev/build/test transitive (playwright, vite/esbuild,
-  postcss, uuid/drei), loopback + Edge-reusing flow. Non-breaking `npm audit fix` applied **no** changes
-  (all 7 require major-version upgrades of vite/playwright/drei that cross pinned majors); build
-  regression PASS. Deferred, NOT force-upgraded (would break the pinned toolchain) — address with tested
-  upgrades before any hosted deployment of the engine. Detail: `evidence/security/npm_audit_v3.txt`.
+- Dependency vulns (release correction): **NONE affect the shipped production bundle** (react/react-dom/
+  three/fiber only). Removed two unused deps (`@react-three/drei`, `framer-motion`) → eliminated the uuid
+  + drei advisories; regression build + gates PASS. Remaining **5 (1 moderate, 4 high)** are all
+  dev/build/test tooling (vite/esbuild dev server, postcss build-time, playwright tests), never shipped;
+  each needs a major-version upgrade across the pinned toolchain, so NOT force-upgraded. Detail:
+  `evidence/security/npm_audit_v3.txt`, `docs/SECURITY.md`.
+
+## 11. Release corrections (post-audit of 2f95aa4)
+Addressed the independent audit: (P0) project persistence moved to a post-accept transaction (failure
+preserves prior spec/history/source — regression-tested); operational scripts de-hardcoded (portable
+root; `doctor` fails on missing prerequisites); corrective inference is explicit opt-in in forge.ps1
+(verified at the PowerShell entry point); confidentiality — briefs/refine/tasks + private inference
+records git-ignored by default, export isolated + sanitized (regression-tested). (P1) showcase now
+renders verified example-data visualizations (signal/bars/pipeline) instead of gradients; nav legibility
++ whitespace improved. **Export acceptance (real):** AURELIS exported, inference runtime **stopped**,
+`npm install && npm run build` **succeeded** offline, export contained only AURELIS (no other project /
+brief / private artifact). Evidence: `evidence/demos/v3_export_acceptance`.
 
 ## 6. Remaining limitations
 - ~6 tok/s CPU: a full site is minutes of real generation. Not validated for 3 concurrent workloads on
