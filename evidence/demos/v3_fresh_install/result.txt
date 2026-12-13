@@ -1,0 +1,19 @@
+Fresh-install / portability acceptance (release corrections)
+============================================================
+Copied ONLY code (agent/ scripts/ frontend/ docs/ — no node_modules, dist, runtime, models, .git)
+to a DIFFERENT directory and ran the engine from there:
+
+  root derived from script location: ...\scratchpad\fresh_install   (no hardcoded D:\ path)
+  runtime : RUNNING (Ollama 0.40.16) on 127.0.0.1:11435   <- SHARED endpoint; model NOT duplicated
+  model   : qwen3.5:4b-q4_K_M                              <- detected via shared runtime
+  node/npm/python : detected
+  deps    : frontend\node_modules MISSING (run: cd frontend; npm install)
+  [doctor] FAIL - missing prerequisites: frontend-deps     <- meaningful non-zero status (exit 1)
+
+  forge.ps1 list (from the fresh location, LF_PROJECTS honored) -> ran OK (no projects yet)
+
+Conclusions:
+- Operational scripts are portable (root derived from location; env LF_ROOT/LF_PROJECTS override).
+- The model/runtime are NOT duplicated for a second install — point LF at the shared endpoint, or
+  install an independent Ollama + copy the model store per docs/QUICKSTART.md.
+- doctor detects missing prerequisites and returns a meaningful failure status.

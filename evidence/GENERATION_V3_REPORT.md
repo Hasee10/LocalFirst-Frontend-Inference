@@ -41,7 +41,7 @@ small team. Baseline preserved: V2 @ 4fc1289; VANTERRA (VT-54337) preserved @ 12
 | **Demo B — distinct enterprise site** | ✅ HALCYON (see §3–4) |
 | Exported site builds with no AI runtime | ✅ (see §10 independent procedure) |
 | Dependency-vuln review/remediation | ✅ (see §5) |
-| Fresh-workstation install checklist | ✅ (docs/QUICKSTART.md) |
+| Fresh-workstation install checklist | ✅ (docs/QUICKSTART.md) + actual portability test (§11) |
 | Handover docs | ✅ (docs/) |
 
 ## 3. Measured inference efficiency (real local Qwen 3.5 4B, CPU)
@@ -85,6 +85,10 @@ renders verified example-data visualizations (signal/bars/pipeline) instead of g
 + whitespace improved. **Export acceptance (real):** AURELIS exported, inference runtime **stopped**,
 `npm install && npm run build` **succeeded** offline, export contained only AURELIS (no other project /
 brief / private artifact). Evidence: `evidence/demos/v3_export_acceptance`.
+**Fresh-install portability (real):** ran `doctor`/`list` from a different directory (code only, no
+runtime/models/node_modules copied) — root derived correctly, shared runtime+model detected (not
+duplicated), and `doctor` returned a meaningful FAIL (exit 1) for the missing frontend deps. Evidence:
+`evidence/demos/v3_fresh_install`.
 
 ## 6. Remaining limitations
 - ~6 tok/s CPU: a full site is minutes of real generation. Not validated for 3 concurrent workloads on
