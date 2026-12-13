@@ -74,12 +74,9 @@ switch ($Cmd.ToLower()) {
     & python $fp @a; $code = $LASTEXITCODE
     try { Write-Host ("  node    : " + (node --version)) } catch { Write-Host "  node    : MISSING"; $missing += "node" }
     try { Write-Host ("  npm     : " + (& npm.cmd --version)) } catch { Write-Host "  npm     : MISSING"; $missing += "npm" }
-    if (-not (Test-Path (Join-Path $LF_ROOT 'frontend
-ode_modules'))) {
-      Write-Host "  deps    : frontend
-ode_modules MISSING (run: cd frontend; npm ci)"; $missing += "frontend-deps" }
-    else { Write-Host "  deps    : frontend
-ode_modules present" }
+    if (-not (Test-Path (Join-Path $LF_ROOT 'frontend\node_modules'))) {
+      Write-Host "  deps    : frontend\node_modules MISSING (run: cd frontend; npm ci)"; $missing += "frontend-deps" }
+    else { Write-Host "  deps    : frontend\node_modules present" }
     if (-not (Test-Path (Join-Path $LF_ROOT 'runtime\ollama\ollama.exe'))) {
       Write-Host "  runtime : runtime\ollama\ollama.exe MISSING (see docs/QUICKSTART.md)"; $missing += "runtime" }
     if ($missing.Count) { Write-Host ("[doctor] FAIL - missing prerequisites: " + ($missing -join ', ')); exit 1 }
