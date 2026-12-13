@@ -8,7 +8,7 @@ D:\Local_Frontend_Inference
 │  ├─ ollama.exe, lib/    # llama.cpp runners
 │  ├─ tmp/                # process-scoped TMP/TEMP (keeps C: clean)
 │  └─ server.log          # runtime stdout/stderr
-├─ models/                # ISOLATED Ollama store (blobs + manifests), qwen3.5:4b-q4_K_M
+├─ models/                # ISOLATED Ollama store (qwen3.5:4b-q4_K_M) + micro/ (optional MiniLM ONNX)
 ├─ scripts/               # PowerShell: env/start/stop/status (process-scoped env, port 11435)
 ├─ agent/
 │  ├─ localforge/         # the agent package
@@ -20,7 +20,10 @@ D:\Local_Frontend_Inference
 │  ├─ forge.py            # V2 single CLI (compose|patch|create)
 │  └─ run_task.py         # legacy JSON-ops CLI
 ├─ skills/                # compact Markdown skills with frontmatter (name/activation/priority)
-├─ knowledge/             # reference notes (progressive-load, not injected wholesale)
+├─ knowledge/             # design_registry.json (retrieval corpus) + reference notes
+├─ config/                # profiles.json (tracked) + local.json (per workstation, ignored)
+├─ projects/              # PRIVATE per-project work (git-ignored)
+├─ examples/briefs/       # fictional, published demo briefs
 ├─ benchmark/             # bench.py harness + fixtures
 ├─ frontend/              # Vite+React+TS app
 │  └─ src/foundation/     # Claude-authored editorial hero foundation (COMPOSE assembles this)
@@ -63,9 +66,43 @@ output budgets, at most one explicit logged corrective retry, and no fallback to
   inference. One engineer CLI: `scripts/forge.ps1` (doctor/new/generate/preview/refine/export/…).
   Engineer handover docs live in `docs/`.
 
-## Data flow (one agent task)
+## V4 — adaptive design intelligence (current)
+
+```
+brief.md ──► requirements.analyze() ──► plan schema (fixed slots / hero object / app list)   0 tokens
+                │ conflicts -> stop before inference
+                ▼
+          retrieval.guidance()  (MiniLM ONNX, BM25 fallback; <=600 chars on Lite)            0 LLM tokens
+                ▼
+   LLM call 1: PagePlan (brand, palette, art direction, ids, intents)  ─► validate + reconcile (logged)
+   LLM calls 2..N+1: one SectionSpec per section (requested 3D schema-locked) ─► validate + copy cleanup
+                ▼
+          design_rules.compose()  direction -> compositions, rhythm, scene defaults           0 tokens
+                ▼
+   src/generated/pageSpec.ts ─► tsc + vite build ─► browser gates ─► PASS: persist project
+                                                                     FAIL: restore files THIS run wrote
+```
+
+| Module | Responsibility |
+|---|---|
+| `agent/localforge/requirements.py` | Mandatory structure from the brief: page kind, numbered sections, count, 3D, CTA; conflict diagnostics. |
+| `agent/localforge/compose_page.py` | Plan/section schemas, validation, reconciliation, assembly, refine, export. |
+| `agent/localforge/design_rules.py` | Deterministic composition per art direction, candidates, heuristic ranking score. |
+| `agent/localforge/retrieval.py` | Keyword / BM25 / optional MiniLM retrieval over `knowledge/design_registry.json`. |
+| `agent/localforge/profiles.py`, `doctor.py` | lite/standard/pro profiles; hardware report; real capability probes. |
+| `agent/localforge/preferences.py` | Append-only local decision log + feature representation (no trained ranker). |
+| `agent/localforge/client.py` | Ollama client (streaming, accounting, budget) and `ReplayClient` (zero-token replay). |
+| `frontend/src/foundation/directions.ts` | Six art-direction systems (fonts, scale, radius, rules). |
+| `frontend/src/foundation/scenes/` | `SceneHost` + orbital / assembly / monolith scene families, lazily loaded. |
+| `frontend/src/foundation/sections/` | Section renderers incl. V4 variants and functional `data-table` / `form`. |
+| `frontend/tests/verify.mjs`, `verify3d.mjs`, `perf.mjs`, `shoot.mjs` | Browser gates, 3D gates, lab performance, candidate screenshots. |
+
+Design candidates (`forge explore`) re-run `design_rules.compose()` on the accepted content with
+contrasting directions, build once, and screenshot `?candidate=N`. No inference is involved.
+
+## Data flow (legacy single-file task, `run_task.py`)
 1. `run_task.py` loads a **task file** + a canonical **workspace** (a frontend project dir).
-2. Git **pre-task checkpoint** (rollback anchor).
+2. Non-git **pre-task snapshot** of workspace source (rollback anchor).
 3. Agent selects up to **3 relevant skills** by keyword/metadata (never all skills).
 4. Agent reads the workspace source files into a **budgeted context blob**.
 5. Agent asks the local model for a **single JSON object** of file operations
@@ -76,7 +113,7 @@ output budgets, at most one explicit logged corrective retry, and no fallback to
 8. **Allowlisted validation commands** (e.g. `tsc`, `vite build`, Playwright checks) run in the
    workspace. The model never runs shell.
 9. On failure: **bounded repair** (≤3 attempts) feeds focused errors back to the model. If it
-   still fails, **git rollback** to the last good checkpoint; evidence preserved.
+   still fails, the files the run wrote are restored from the snapshot; evidence preserved.
 
 ## Isolation
 - Runtime binds `127.0.0.1:11435`; process-scoped `OLLAMA_*` only; global env untouched.
@@ -84,5 +121,6 @@ output budgets, at most one explicit logged corrective retry, and no fallback to
 - CPU-only inference (no supported GPU on this host).
 
 ## Deliberately NOT built
-Vector stores, databases, microservices, agent dashboards, or a general-purpose autonomous platform.
-The flagship 3D landing page is produced later **by the local agent**, not during bootstrap.
+Vector stores, databases, microservices, agent dashboards, multi-tenant hosting, fine-tuning, or a
+general-purpose autonomous platform. Retrieval embeddings are a cached NumPy array, not a vector DB.
+Demonstration sites are produced by the local model; Claude authors only the reusable foundation.

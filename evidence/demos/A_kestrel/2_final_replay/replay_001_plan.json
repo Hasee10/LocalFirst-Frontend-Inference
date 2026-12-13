@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:47:10.135762+00:00",
+  "tag": "plan",
+  "response_text": "{\n  \"brand\": \"KESTREL\",\n  \"tagline\": \"Modular intelligence for the night shift.\",\n  \"primary_href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\",\n  \"tokens\": {\n    \"surface\": \"#050507\",\n    \"ink\": \"#EAEAEA\",\n    \"accent\": \"#D4AF37\",\n    \"display\": \"mono\",\"direction\": \"cinematic\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"hero\",\n      \"type\": \"hero\",\n      \"intent\": \"Immersive night-shift atmosphere with an interactive exploded 3D assembly of the robotic arm.\",\n      \"nav\": \"Start\"\n    },\n    \"s2\": {\n      \"id\": \"story\",\n      \"type\": \"editorial\",\n      \"intent\": \"Narrative introduction to the modular architecture and engineering philosophy.\",\n      \"nav\": \"Why\"\n    },\n    \"s3\": {\n      \"id\": \"modules\",\n      \"type\": \"feature-grid\",\n      \"intent\": \"Technical breakdown of swappable actuator, sensor, and gripper modules.\",\n      \"nav\": \"Specs\"\n    },\n    \"s4\": {\n      \"id\": \"interface\",\n      \"type\": \"showcase\",\n      \"intent\": \"Visual preview of the fleet management software interface overlaid on product imagery.\",\n      \"nav\": \"Control\"\n    },\n    \"s5\": {\n      \"id\": \"deployment\",\n      \"type\": \"process\",\n      \"intent\": \"Three-stage visual timeline illustrating installation and calibration workflow.\",\n      \"nav\": \"Deploy\"\n    },\n    \"s6\": {\n      \"id\": \"pilot\",\n      \"type\": \"cta\",\n      \"intent\": \"Direct call to action for operations leaders to request a pilot program.\",\n      \"nav\": \"Pilot\"\n    }\n  }\n}",
+  "original_timing": {
+    "wall_s": 111.631,
+    "load_ms": 6658,
+    "prompt_tokens": 723,
+    "gen_tokens": 463,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 111610
+  }
+}

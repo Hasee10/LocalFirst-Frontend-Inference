@@ -29,3 +29,9 @@ current validators, composer and gates. Nothing is re-generated or hand-written.
 
 Screenshots for desktop, tablet, mobile and dark-scheme mobile come from the same accepted build:
 `3_replay_accepted/screenshot_{1440,768,375,dark_375}.png`.
+
+**Final accepted version:** `4_final_replay` (20261213_205541). This is the same recorded stage-2 model
+output, replayed at 0 tokens after two further deterministic improvements: an editorial paragraph that
+merely repeated the pull quote is dropped, and dark bands are dark relative to the palette. It runs on
+the patched toolchain (vite 6.4.6, postcss 8.5.34, @playwright/test 1.65.1; `npm audit`: 0
+vulnerabilities). All 9 browser gates pass.

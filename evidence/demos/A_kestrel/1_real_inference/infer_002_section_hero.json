@@ -1,0 +1,133 @@
+{
+  "index": 2,
+  "tag": "section_hero",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T15:47:51.597736+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: KESTREL\nTAGLINE: Modular intelligence for the night shift.\nBRIEF:\nBrand: KESTREL\nIndustry: Robotics hardware.\nProduct: A modular robotic picking arm for warehouses, built from swappable actuator, sensor and gripper modules.\nAudience: Operations and engineering leaders at logistics companies.\n\nCreate a premium, cinematic product launch website.\n\nArt direction:\n- Dark, immersive, night-shift atmosphere.\n- Precise industrial detailing; confident large typography.\n- Purposeful motion only.\n\nCreate six coherent sections:\n1. Cinematic hero with an interactive exploded 3D assembly of the arm.\n2. Product story introducing the modular idea.\n3. Core modules and capabilities.\n4. Product showcase with an interface preview of the fleet software.\n5. Deployment process in three stages.\n6. Final conversion section.\n\nInclude navigation and footer.\n\nPrimary CTA: Request a pilot\nURL: https://github.com/Hasee10/LocalFirst-Frontend-Inference\n\nThis is a fictional product demonstration.\nDo not invent customers, awards, revenue, testimonials or performance statistics.\n\nResponsive, accessible and professional.\n\nSECTION TYPE: hero\nTHIS SECTION SHOULD: Immersive night-shift atmosphere with an interactive exploded 3D assembly of the robotic arm.\nTHE BRIEF REQUIRES FOR THIS SECTION: Cinematic hero with an interactive exploded 3D assembly of the arm.\nTHIS SECTION MUST INCLUDE THE INTERACTIVE 3D SCENE: sceneKind=assembly.\nDESIGN GUIDANCE: One strong idea; a punchy <=8-word title, a 1-2 sentence lede, one primary CTA. Choose a layout and (optionally) a 3D scene. Include a short technical meta panel only if it fits.\nsurface/ink/accent are set globally; art direction=cinematic, display=mono, density=compact.\nReturn the section content now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 450
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lede": {
+          "type": "string"
+        },
+        "ctaLabel": {
+          "type": "string"
+        },
+        "secondaryLabel": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "split-right",
+            "split-left",
+            "editorial-centered",
+            "fullbleed",
+            "monumental",
+            "offset"
+          ]
+        },
+        "sceneKind": {
+          "type": "string",
+          "enum": [
+            "assembly"
+          ]
+        },
+        "sceneMotion": {
+          "type": "string",
+          "enum": [
+            "none",
+            "calm",
+            "lively"
+          ]
+        },
+        "sceneMaterial": {
+          "type": "string",
+          "enum": [
+            "metal",
+            "satin",
+            "matte",
+            "ceramic"
+          ]
+        },
+        "sceneLighting": {
+          "type": "string",
+          "enum": [
+            "studio",
+            "dusk",
+            "noir"
+          ]
+        },
+        "sceneGeometry": {
+          "type": "string",
+          "enum": [
+            "icosahedron",
+            "torusKnot",
+            "octahedron",
+            "sphere",
+            "box"
+          ]
+        },
+        "metaLabel": {
+          "type": "string"
+        },
+        "metaItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "k": {
+                "type": "string"
+              },
+              "v": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "k",
+              "v"
+            ]
+          },
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "title",
+        "lede",
+        "ctaLabel",
+        "layout",
+        "sceneKind"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"Night Shift Intelligence\",\n  \"lede\": \"Modular robotics engineered for the dark hours of logistics.\",\n  \"ctaLabel\": \"Request a Pilot\",\n  \"layout\": \"split-right\",\n  \"sceneKind\": \"assembly\",\n  \"metaItems\": [\n    { \"k\": \"Actuators\", \"v\": \"Swappable\" },\n    { \"k\": \"Sensors\", \"v\": \"Real-time\" },\n    { \"k\": \"Grip\", \"v\": \"Adaptive\" }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 41.456,
+    "load_ms": 10,
+    "prompt_tokens": 472,
+    "gen_tokens": 127,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 41444
+  }
+}

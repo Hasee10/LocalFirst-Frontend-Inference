@@ -11,13 +11,41 @@ Shows the runtime, model, node/npm/python and free disk. Most problems show up h
 - `.\scripts\forge.ps1 start` (or just run `generate` — it auto-starts). Check `runtime\server.log`.
 - The engine uses `127.0.0.1:11435` (not the default 11434). It never exposes the endpoint off-host.
 
+**`doctor -Probe` reports `compatible=False`**
+- Read which probe failed. `structured_output` or `stop_reasons` failing means the model or runtime
+  cannot be driven safely; pick another model. `context_capacity` failing means lower `-NumCtx` for that
+  profile. `image_input` is advisory.
+
+**Standard/Pro "has no model configured"**
+- By design. Install a model into the isolated runtime yourself, then
+  `.\scripts\forge.ps1 profile standard -Model <tag>`. Nothing is downloaded automatically.
+
 **Generation is slow**
-- CPU inference is ~6 tok/s. A full site is a plan + one call per section (minutes, not seconds). This
+- CPU inference is ~5–6 tok/s on the Lite profile. Streaming prints progress every 5 s. A full site is a plan + one call per section (minutes, not seconds). This
   is expected. Watch the per-call log lines (`[compose-page] section_<id> ...`).
 - Don't launch a second generation on the same machine — inference is single-model/single-parallel.
 
+**"brief requirements conflict (no inference spent)"**
+- The brief contradicts itself (e.g. "four sections" but a five-item list, "no 3D" plus an interactive
+  3D hero, two heroes) or a numbered item maps to no section type. Nothing was generated. Edit the brief;
+  the message names the exact problem. The word mapping is in `docs/PROMPT_PLAYBOOK.md`.
+
+**"src/generated/pageSpec.ts was edited by hand ... refusing to overwrite"**
+- Your hand edits are protected. `.\scripts\forge.ps1 adopt <project>` imports them into the project's
+  `page.spec.json`; `-Force` on the command discards them.
+
+**`[plan-normalize]` / `[section-normalize]` lines in the log**
+- Recoverable defects in model output were fixed deterministically at zero tokens (a hero typed as
+  `scene`, a missing requested CTA, an identifier-style title, design tokens listed as facts). They are
+  recorded in the run report under `normalized`.
+
+**A run failed a browser gate because of a foundation bug you then fixed**
+- Don't pay for inference again: `python agent\forge.py replay --run evidence\agent_runs\<ts> --project <name>`
+  re-applies the current validators, composer and gates to that run's recorded model outputs (0 tokens).
+
 **A run ended with `result=ERROR` / `rolled_back`**
-- The workspace is **non-destructively restored** from a pre-task snapshot; nothing is left half-written.
+- Only the files that run wrote are restored from its pre-task snapshot; your own concurrent edits are
+  untouched, and the project spec/history are only saved after acceptance.
 - Read the `[error] ...` line. Common causes: a spec rejected twice (contrast/enum/shape), output
   truncation, or the inference-call budget being exhausted (`BudgetError`) — all honest, logged failures.
 - Fix the brief (more specific, real facts) or raise `-MaxRepairs 1`, and re-run.

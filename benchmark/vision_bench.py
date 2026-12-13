@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase B4: does the existing local vision model (qwen3.5 4B) find the ACTUAL defect in a screenshot?
 
-Each web-UI fixture (benchmark/fixtures/vision_web, see make_vision_fixtures_web.mjs) has exactly one
+Each web-UI fixture (benchmark/fixtures/vision_web, see frontend/tests/make_vision_fixtures.mjs) has exactly one
 known defect category (or 'none'). The model returns schema-constrained JSON: a list of issues, each a
 category from a fixed enum + a description + a suggested fix. Scoring:
   hit             the known category is among the reported categories

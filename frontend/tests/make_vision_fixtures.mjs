@@ -1,12 +1,12 @@
 // AUTHORED BY CLAUDE (Phase B4). Realistic web-UI vision fixtures: the same small product section rendered
 // once clean and nine times with exactly ONE known defect each. Rendered by a real browser (Edge/Chromium).
-// Usage (from frontend/ so @playwright/test resolves):  node ../benchmark/make_vision_fixtures_web.mjs
+// Usage:  cd frontend; node tests/make_vision_fixtures.mjs   (writes benchmark/fixtures/vision_web/)
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'vision_web')
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'benchmark', 'fixtures', 'vision_web')
 fs.mkdirSync(OUT, { recursive: true })
 
 const base = (css, body) => `<!doctype html><html><head><style>

@@ -1,6 +1,6 @@
 # LocalForge — STATUS
 
-_Last updated: 2026-12-12 (bootstrap session)_
+_Last updated: 2026-12-13 (V4 adaptive design intelligence)_
 
 Project root: `D:\Local_Frontend_Inference`
 Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineering agent (LocalForge). The flagship 3D landing page is **not** built in this session — it is produced later by the local agent.
@@ -22,7 +22,8 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | M9 | Handover | ✅ PASS | HANDOVER.md + launch scripts; single-branch `main`; ERP post-check PASS. |
 | M10 | Hardening + audit corrections | ✅ PASS | Browser-verify in auto-repair loop (demonstrated); token budgets; write allowlist + protected files (tests 18/18); verifier fixes (keyboard/interaction/dark-scheme/fail-closed/port-ownership); decoded-pixel 3D + Claude-authored R3F reference (verified) + local-agent customization; npm audit reviewed; pushed to origin/main. |
 | V2 | Generation Engine V2 (efficiency + reliability) | ✅ PASS | Root-caused the boilerplate-budget failures; three modes **COMPOSE/PATCH/CREATE** (schema-constrained, independently validated, AA-by-construction); Claude-authored editorial `src/foundation` + configurable 3D; single standalone `forge.ps1`; Demos A–E all build + 9/9 browser gates PASS with real local inference; tests 55/55; ERP unchanged; pushed to origin/main. See `evidence/GENERATION_V2_REPORT.md`. |
-| V3 | Professional hybrid frontend engine | 🟡 IN PROGRESS | Multi-section **PageSpec** (two-step plan→per-section COMPOSE); extensible 8-type section **registry**; advanced **OrbitalScene** 3D (interaction-verified); per-engineer **projects** + export; per-section **refine** (zero-token deterministic path); portable roots; hard inference-call budget + `MaxRepairs=0` honored. Demo A (AURELIS, 6 sections) generated + refined (sections preserved); tests 78/78; ERP unchanged. Docs in `docs/`. See `evidence/GENERATION_V3_REPORT.md`. |
+| V3 | Professional hybrid frontend engine | ✅ PASS | Multi-section **PageSpec** (two-step plan→per-section COMPOSE); extensible 8-type section **registry**; advanced **OrbitalScene** 3D (interaction-verified); per-engineer **projects** + export; per-section **refine** (zero-token deterministic path); portable roots; hard inference-call budget + `MaxRepairs=0` honored. Demo A (AURELIS, 6 sections) generated + refined (sections preserved); tests 78/78; ERP unchanged. Docs in `docs/`. See `evidence/GENERATION_V3_REPORT.md`. |
+| V4 | Adaptive design intelligence release | 🟡 IN PROGRESS | MONOLITH planning failure fixed (requirement-driven, schema-enforced structure); lite/standard/pro profiles + real capability probes; 6 art directions, self-hosted OFL fonts, new hero compositions and section variants, assembly + monolith 3D families; zero-token explore/select/replay; MiniLM retrieval (kept on measured gains, BM25 fallback); rollback scoped to run-written files. See `evidence/V4_REPORT.md` and `.engineering/PROJECT_STATE.md`. |
 
 > Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`, in sync).
 

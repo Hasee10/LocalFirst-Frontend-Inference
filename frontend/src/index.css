@@ -84,9 +84,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 /* ---- hero: full-bleed cinematic ---- */
 .lf-hero-fb { position: relative; min-height: min(94svh, 960px); display: grid; align-items: end; overflow: hidden; isolation: isolate; }
-.lf-hero-fb__scene { position: absolute; inset: 0 0 32% 0; z-index: 0; }
+.lf-hero-fb__scene { position: absolute; inset: 0 0 42% 0; z-index: 0; }
 .lf-hero-fb__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(to top, var(--lf-surface) 30%, color-mix(in srgb, var(--lf-surface) 70%, transparent) 52%, transparent 78%); }
+  background: linear-gradient(to top, var(--lf-surface) 40%, color-mix(in srgb, var(--lf-surface) 55%, transparent) 54%, transparent 66%); }
 .lf-hero-fb__content { position: relative; z-index: 2; width: 100%; max-width: var(--lf-maxw); margin: 0 auto;
   padding: 7rem var(--lf-gutter) clamp(2rem, 1rem + 4vw, 4rem); display: grid; gap: var(--lf-stack); pointer-events: none; }
 .lf-hero-fb__content a, .lf-hero-fb__content button { pointer-events: auto; }

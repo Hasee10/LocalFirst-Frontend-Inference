@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:49:59.381575+00:00",
+  "tag": "section_interface",
+  "response_text": "{\n  \"items\": [\n    {\n      \"title\": \"Fleet\",\n      \"body\": \"Real-time telemetry across the entire warehouse network.\",\n      \"visual\": \"interface\"\n    },\n    {\n      \"title\": \"Sync\",\n      \"body\": \"Instant actuator calibration without manual intervention.\",\n      \"visual\": \"signal\"\n    },\n    {\n      \"title\": \"Grid\",\n      \"body\": \"Predictive pathing optimized for high-density picking.\",\n      \"visual\": \"nodes\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 39.641,
+    "load_ms": 10,
+    "prompt_tokens": 437,
+    "gen_tokens": 126,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 39634
+  }
+}

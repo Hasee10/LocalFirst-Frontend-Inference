@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:33:42.540180+00:00",
+  "tag": "section_capabilities",
+  "response_text": "{\n  \"title\": \"Engineering Capabilities\",\n  \"items\": [\n    {\n      \"title\": \"Digital Experience Design\",\n      \"body\": \"Architecting seamless, high-fidelity interfaces that translate complex data into intuitive user journeys.\"\n    },\n    {\n      \"title\": \"Interactive WebGL Engineering\",\n      \"body\": \"Rendering performant 3D environments and physics simulations within the browser core.\"\n    },\n    {\n      \"title\": \"Enterprise Frontend Development\",\n      \"body\": \"Building scalable, type-safe architectures that integrate legacy systems with modern web standards.\"\n    },\n    {\n      \"title\": \"Design Systems\",\n      \"body\": \"Standardizing visual language and component logic to ensure consistency across distributed digital products.\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 67.752,
+    "load_ms": 13,
+    "prompt_tokens": 471,
+    "gen_tokens": 174,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 67739
+  }
+}

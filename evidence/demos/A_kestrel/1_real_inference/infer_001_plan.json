@@ -1,0 +1,268 @@
+{
+  "index": 1,
+  "tag": "plan",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T15:47:10.135762+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\nBrand: KESTREL\nIndustry: Robotics hardware.\nProduct: A modular robotic picking arm for warehouses, built from swappable actuator, sensor and gripper modules.\nAudience: Operations and engineering leaders at logistics companies.\n\nCreate a premium, cinematic product launch website.\n\nArt direction:\n- Dark, immersive, night-shift atmosphere.\n- Precise industrial detailing; confident large typography.\n- Purposeful motion only.\n\nCreate six coherent sections:\n1. Cinematic hero with an interactive exploded 3D assembly of the arm.\n2. Product story introducing the modular idea.\n3. Core modules and capabilities.\n4. Product showcase with an interface preview of the fleet software.\n5. Deployment process in three stages.\n6. Final conversion section.\n\nInclude navigation and footer.\n\nPrimary CTA: Request a pilot\nURL: https://github.com/Hasee10/LocalFirst-Frontend-Inference\n\nThis is a fictional product demonstration.\nDo not invent customers, awards, revenue, testimonials or performance statistics.\n\nResponsive, accessible and professional.\n\nPAGE KIND: marketing\nREQUIRED SECTIONS (fixed by the brief - keep this exact order and these types):\n  s1: hero - Cinematic hero with an interactive exploded 3D assembly of the arm. [must include interactive 3D: assembly]\n  s2: editorial - Product story introducing the modular idea.\n  s3: feature-grid - Core modules and capabilities.\n  s4: showcase - Product showcase with an interface preview of the fleet software.\n  s5: process - Deployment process in three stages.\n  s6: cta - Final conversion section.\nPRIMARY CTA: Request a pilot\nRELEVANT DESIGN VOCABULARY (registered capabilities):\n- dir.technical: Technical data-forward: monospace display, dense bento panels, tight radius, metrics and interface previews.\u2026\n- dir.cinematic: Cinematic dark presentation: full-bleed immersive hero, wide grotesk, dramatic lighting, large scale, pill\u2026\n- scene.assembly: Exploded industrial assembly 3D: stacked product layers (chassis, circuit plate with components, housing,\u2026\n- show.cinematic: Cinematic showcase: one wide 21:9 lead visual followed by a ruled caption grid for selected projects or case\u2026\nAllowed section types: ['hero', 'feature-grid', 'editorial', 'showcase', 'process', 'metrics', 'cta', 'scene']\nReturn the plan now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director planning a complete website for a brand. You do NOT write code. Return ONE JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly contrasting ink, and a deep accent that white or near-black text sits on), a display family, an art direction, a density, a primary link, and the sections. Follow the REQUIRED STRUCTURE exactly when one is given. For each section give a short id, a one-line 'intent' describing what it should say, and an optional 1-word 'nav' label. Art directions: swiss (grotesk, strict grid, oversized type), cinematic (dark, full-bleed), editorial (serif magazine), architectural (uppercase, blueprint grid), luxe (light serif, calm), technical (mono, data-forward).",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "primary_href": {
+          "type": "string"
+        },
+        "nav_cta": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "grotesk",
+                "serif",
+                "mono"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "swiss",
+                "cinematic",
+                "editorial",
+                "architectural",
+                "luxe",
+                "technical"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent",
+            "display",
+            "direction",
+            "density"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "properties": {
+            "s1": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "hero"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s2": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "editorial"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s3": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "feature-grid"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s4": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "showcase"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s5": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "process"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s6": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "cta"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            }
+          },
+          "required": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ]
+        }
+      },
+      "required": [
+        "brand",
+        "tagline",
+        "primary_href",
+        "tokens",
+        "slots"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"KESTREL\",\n  \"tagline\": \"Modular intelligence for the night shift.\",\n  \"primary_href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\",\n  \"tokens\": {\n    \"surface\": \"#050507\",\n    \"ink\": \"#EAEAEA\",\n    \"accent\": \"#D4AF37\",\n    \"display\": \"mono\",\"direction\": \"cinematic\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"hero\",\n      \"type\": \"hero\",\n      \"intent\": \"Immersive night-shift atmosphere with an interactive exploded 3D assembly of the robotic arm.\",\n      \"nav\": \"Start\"\n    },\n    \"s2\": {\n      \"id\": \"story\",\n      \"type\": \"editorial\",\n      \"intent\": \"Narrative introduction to the modular architecture and engineering philosophy.\",\n      \"nav\": \"Why\"\n    },\n    \"s3\": {\n      \"id\": \"modules\",\n      \"type\": \"feature-grid\",\n      \"intent\": \"Technical breakdown of swappable actuator, sensor, and gripper modules.\",\n      \"nav\": \"Specs\"\n    },\n    \"s4\": {\n      \"id\": \"interface\",\n      \"type\": \"showcase\",\n      \"intent\": \"Visual preview of the fleet management software interface overlaid on product imagery.\",\n      \"nav\": \"Control\"\n    },\n    \"s5\": {\n      \"id\": \"deployment\",\n      \"type\": \"process\",\n      \"intent\": \"Three-stage visual timeline illustrating installation and calibration workflow.\",\n      \"nav\": \"Deploy\"\n    },\n    \"s6\": {\n      \"id\": \"pilot\",\n      \"type\": \"cta\",\n      \"intent\": \"Direct call to action for operations leaders to request a pilot program.\",\n      \"nav\": \"Pilot\"\n    }\n  }\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 111.631,
+    "load_ms": 6658,
+    "prompt_tokens": 723,
+    "gen_tokens": 463,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 111610
+  }
+}

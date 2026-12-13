@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T15:47:51.597736+00:00",
+  "tag": "section_hero",
+  "response_text": "{\n  \"title\": \"Night Shift Intelligence\",\n  \"lede\": \"Modular robotics engineered for the dark hours of logistics.\",\n  \"ctaLabel\": \"Request a Pilot\",\n  \"layout\": \"split-right\",\n  \"sceneKind\": \"assembly\",\n  \"metaItems\": [\n    { \"k\": \"Actuators\", \"v\": \"Swappable\" },\n    { \"k\": \"Sensors\", \"v\": \"Real-time\" },\n    { \"k\": \"Grip\", \"v\": \"Adaptive\" }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 41.456,
+    "load_ms": 10,
+    "prompt_tokens": 472,
+    "gen_tokens": 127,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 41444
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "good_control.png": {
+    "category": "none"
+  },
+  "poor_contrast.png": {
+    "category": "contrast"
+  },
+  "clipped_text.png": {
+    "category": "clipped_text"
+  },
+  "overlapping.png": {
+    "category": "overlap"
+  },
+  "excessive_whitespace.png": {
+    "category": "whitespace"
+  },
+  "misaligned.png": {
+    "category": "misalignment"
+  },
+  "weak_hierarchy.png": {
+    "category": "hierarchy"
+  },
+  "inconsistent_typography.png": {
+    "category": "typography"
+  },
+  "generic_visual.png": {
+    "category": "generic_visual"
+  },
+  "inconsistent_spacing.png": {
+    "category": "spacing"
+  }
+}

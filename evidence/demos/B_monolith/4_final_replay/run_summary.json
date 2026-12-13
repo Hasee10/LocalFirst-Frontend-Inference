@@ -1,0 +1,385 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "num_ctx": 4096,
+  "started_at": "2026-12-13T15:55:41.892574+00:00",
+  "result": "PASS",
+  "error": null,
+  "token_summary": {
+    "total_prompt_tokens": 0,
+    "total_gen_tokens": 0,
+    "inference_calls": 0,
+    "attempts": 1
+  },
+  "elapsed_s": 40.2,
+  "skills_selected": [
+    "design-intelligence",
+    "creative-direction",
+    "premium-frontend-design"
+  ],
+  "log": [
+    "[replay] re-applying current validators/composer/gates to 20261213_142740 (0 inference tokens)",
+    "[localforge] ollama replay | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['design-intelligence', 'creative-direction', 'premium-frontend-design']",
+    "[requirements] kind=marketing slots=['hero', 'editorial', 'feature-grid', 'showcase', 'process', 'cta'] count=6 3d=orbital cta='Explore prototype source'",
+    "[retrieval] minilm: ['show.cinematic', 'dir.swiss', 'dir.cinematic', 'type.archivo-inter']",
+    "[compose-page] plan | cap=700 tok",
+    "[compose-page] plan: MONOLITH | direction=swiss | 6 sections ['hero', 'editorial', 'feature-grid', 'showcase', 'process', 'cta']",
+    "[compose-page] section_hero | cap=450 tok",
+    "[compose-page] section_intro | cap=450 tok",
+    "[compose-page] section_capabilities | cap=450 tok",
+    "[compose-page] section_selected | cap=450 tok",
+    "[compose-page] section_process | cap=450 tok",
+    "[compose-page] section_cta | cap=450 tok",
+    "[section-normalize] metaItems: dropped 3 design-token entr(y/ies) (not content)  (0 tokens)",
+    "[section-normalize] title: identifier-style '01_STUDIO_MANIFESTO' -> 'Studio Manifesto'  (0 tokens)",
+    "[section-normalize] editorial: dropped a paragraph that repeated the pull quote  (0 tokens)",
+    "[design] direction=swiss (model plan); hero:monumental, intro:statement, capabilities:index, selected:alternating, process:timeline, cta:split  (deterministic, 0 tokens)",
+    "[apply:initial] wrote 1 file(s): src/generated/pageSpec.ts",
+    "[validate] $ npm.cmd run build",
+    "[validate] OK",
+    "[browser-verify:initial] $ powershell -NoProfile -ExecutionPolicy Bypass -File D:\\Local_Frontend_Inference\\scripts\\verify-frontend.ps1 -SkipBuild",
+    "[browser-verify:initial] PASS"
+  ],
+  "meta": {
+    "mode": "compose-page",
+    "requirements": {
+      "kind": "marketing",
+      "slots": [
+        {
+          "slot": 1,
+          "type": "hero",
+          "text": "Cinematic hero with interactive orbital 3D.",
+          "scene": "orbital"
+        },
+        {
+          "slot": 2,
+          "type": "editorial",
+          "text": "Editorial studio introduction.",
+          "scene": null
+        },
+        {
+          "slot": 3,
+          "type": "feature-grid",
+          "text": "Engineering capabilities.",
+          "scene": null
+        },
+        {
+          "slot": 4,
+          "type": "showcase",
+          "text": "Selected conceptual project showcases.",
+          "scene": null
+        },
+        {
+          "slot": 5,
+          "type": "process",
+          "text": "Three-stage design process.",
+          "scene": null
+        },
+        {
+          "slot": 6,
+          "type": "cta",
+          "text": "Final conversion section.",
+          "scene": null
+        }
+      ],
+      "count": 6,
+      "wants_3d": true,
+      "scene_family": "orbital",
+      "wants_cta": true,
+      "cta_label": "Explore prototype source",
+      "cta_href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference",
+      "notes": []
+    },
+    "normalized": [
+      "metaItems: dropped 3 design-token entr(y/ies) (not content)",
+      "title: identifier-style '01_STUDIO_MANIFESTO' -> 'Studio Manifesto'",
+      "editorial: dropped a paragraph that repeated the pull quote"
+    ],
+    "design": {
+      "direction": "swiss",
+      "direction_source": "model plan",
+      "variants": {
+        "hero": "monumental",
+        "intro": "statement",
+        "capabilities": "index",
+        "selected": "alternating",
+        "process": "timeline",
+        "cta": "split"
+      },
+      "backgrounds": {
+        "hero": "surface",
+        "intro": "surface",
+        "capabilities": "tint",
+        "selected": "surface",
+        "process": "tint",
+        "cta": "ink"
+      },
+      "summary": "direction=swiss (model plan); hero:monumental, intro:statement, capabilities:index, selected:alternating, process:timeline, cta:split"
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "gen_tokens": 136,
+        "guidance_used": "hero",
+        "required_scene": "orbital"
+      },
+      {
+        "id": "intro",
+        "type": "editorial",
+        "gen_tokens": 175,
+        "guidance_used": "editorial",
+        "required_scene": null
+      },
+      {
+        "id": "capabilities",
+        "type": "feature-grid",
+        "gen_tokens": 174,
+        "guidance_used": "feature-grid",
+        "required_scene": null
+      },
+      {
+        "id": "selected",
+        "type": "showcase",
+        "gen_tokens": 136,
+        "guidance_used": "showcase",
+        "required_scene": null
+      },
+      {
+        "id": "process",
+        "type": "process",
+        "gen_tokens": 137,
+        "guidance_used": "process",
+        "required_scene": null
+      },
+      {
+        "id": "cta",
+        "type": "cta",
+        "gen_tokens": 48,
+        "guidance_used": "cta",
+        "required_scene": null
+      }
+    ]
+  },
+  "page_spec": {
+    "brand": "MONOLITH",
+    "tokens": {
+      "palette": {
+        "surface": "#F5F3EF",
+        "ink": "#0A0A0A",
+        "muted": "#555553",
+        "accent": "#C0B8AA",
+        "accentInk": "#0A0A0A",
+        "panel": "#0A0A0A",
+        "panelInk": "#F5F3EF"
+      },
+      "display": "mono",
+      "density": "compact",
+      "direction": "swiss"
+    },
+    "nav": {
+      "links": [
+        {
+          "label": "Start",
+          "href": "#hero"
+        },
+        {
+          "label": "About",
+          "href": "#intro"
+        },
+        {
+          "label": "Work",
+          "href": "#capabilities"
+        },
+        {
+          "label": "Projects",
+          "href": "#selected"
+        }
+      ],
+      "cta": {
+        "label": "Explore prototype source",
+        "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+      }
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "type": "hero",
+        "config": {
+          "title": "MONOLITH",
+          "lede": "Architecting the invisible infrastructure of digital reality.",
+          "cta": {
+            "label": "Explore prototype source",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          },
+          "layout": "monumental",
+          "motion": "calm",
+          "scene": {
+            "enabled": true,
+            "kind": "orbital",
+            "geometry": "icosahedron",
+            "color": "#C0B8AA",
+            "wireframe": false,
+            "motion": "calm",
+            "lighting": "studio",
+            "framing": "close",
+            "interaction": "both"
+          },
+          "_model_layout": "split-right"
+        }
+      },
+      {
+        "id": "intro",
+        "type": "editorial",
+        "config": {
+          "title": "Studio Manifesto",
+          "align": "left",
+          "body": [
+            "MONOLITH does not build websites; we engineer the invisible infrastructure of digital reality. We operate at the intersection of Swiss precision and architectural ambition, stripping away the decorative to reveal the structural integrity required for enterprise-scale digital experiences.",
+            "Our philosophy is rooted in restraint: every pixel serves a function, every curve supports a load. By fusing rigorous engineering with avant-garde design systems, we construct platforms that are not merely visible but structurally sound, capable of holding the weight of complex data without compromising aesthetic"
+          ],
+          "pullquote": "Architecture is the honest expression of structure.",
+          "variant": "statement"
+        }
+      },
+      {
+        "id": "capabilities",
+        "type": "feature-grid",
+        "config": {
+          "title": "Engineering Capabilities",
+          "eyebrow": "",
+          "intro": "",
+          "columns": 3,
+          "align": "left",
+          "items": [
+            {
+              "title": "Digital Experience Design",
+              "body": "Architecting seamless, high-fidelity interfaces that translate complex data into intuitive user journeys."
+            },
+            {
+              "title": "Interactive WebGL Engineering",
+              "body": "Rendering performant 3D environments and physics simulations within the browser core."
+            },
+            {
+              "title": "Enterprise Frontend Development",
+              "body": "Building scalable, type-safe architectures that integrate legacy systems with modern web standards."
+            },
+            {
+              "title": "Design Systems",
+              "body": "Standardizing visual language and component logic to ensure consistency across distributed digital products."
+            }
+          ],
+          "variant": "index"
+        },
+        "background": "tint"
+      },
+      {
+        "id": "selected",
+        "type": "showcase",
+        "config": {
+          "eyebrow": "",
+          "title": "",
+          "alternate": true,
+          "items": [
+            {
+              "tag": "",
+              "title": "NEURAL",
+              "body": "A distributed inference engine visualized as a living lattice of predictive nodes.",
+              "visual": "nodes"
+            },
+            {
+              "tag": "",
+              "title": "FLUX",
+              "body": "Real-time data pipeline architecture rendering fluid state transitions.",
+              "visual": "signal"
+            },
+            {
+              "tag": "",
+              "title": "STRUCTURE",
+              "body": "Modular frontend design systems assembled from atomic geometric primitives.",
+              "visual": "assembly"
+            }
+          ],
+          "variant": "alternating"
+        }
+      },
+      {
+        "id": "process",
+        "type": "process",
+        "config": {
+          "title": "Process",
+          "eyebrow": "",
+          "orientation": "horizontal",
+          "steps": [
+            {
+              "title": "Deconstruct",
+              "body": "We map the invisible data flows and structural constraints of your enterprise environment."
+            },
+            {
+              "title": "Architect",
+              "body": "We engineer modular design systems that function as the load-bearing walls of digital reality."
+            },
+            {
+              "title": "Deploy",
+              "body": "We execute precise, frictionless frontends that render complex logic with architectural clarity."
+            }
+          ],
+          "variant": "timeline"
+        },
+        "background": "tint"
+      },
+      {
+        "id": "cta",
+        "type": "cta",
+        "background": "ink",
+        "config": {
+          "title": "Source Code",
+          "body": "Architecting the invisible infrastructure of digital reality.",
+          "cta": {
+            "label": "Explore prototype source",
+            "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+          },
+          "align": "center",
+          "variant": "split"
+        }
+      }
+    ],
+    "footer": {
+      "blurb": "Architecting the invisible infrastructure of digital reality.",
+      "groups": [
+        {
+          "title": "Explore",
+          "links": [
+            {
+              "label": "Start",
+              "href": "#hero"
+            },
+            {
+              "label": "About",
+              "href": "#intro"
+            },
+            {
+              "label": "Work",
+              "href": "#capabilities"
+            },
+            {
+              "label": "Projects",
+              "href": "#selected"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "links": [
+            {
+              "label": "Explore prototype source",
+              "href": "https://github.com/Hasee10/LocalFirst-Frontend-Inference"
+            }
+          ]
+        }
+      ],
+      "copyright": "© 2026 MONOLITH"
+    }
+  },
+  "source_run": "20261213_205541"
+}

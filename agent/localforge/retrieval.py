@@ -149,7 +149,10 @@ def guidance(query: str, k: int = 6, kind: str = "auto", max_chars: int = 600) -
     hits = get(kind, corpus).search(query, k)
     lines, used = [], []
     for i, _ in hits:
-        line = f"- {i}: {by_id[i]['text']}"
+        text = by_id[i]["text"]
+        if len(text) > 110:                       # compact: the gist of each capability, not the essay
+            text = text[:110].rsplit(" ", 1)[0] + "…"
+        line = f"- {i}: {text}"
         if sum(len(x) + 1 for x in lines) + len(line) > max_chars:
             break
         lines.append(line); used.append(i)

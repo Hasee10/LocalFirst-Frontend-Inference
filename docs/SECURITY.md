@@ -21,15 +21,31 @@ real but bounded; read "What is NOT claimed".
 - **Registry gate:** only section types present in the renderer registry can render; unreviewed or
   downloaded third-party components cannot execute through COMPOSE.
 
-## Secrets & disclosure (public repo)
-- **No secrets, weights, runtime binaries, dependencies, caches or venvs are committed** (`.gitignore`).
-- **`projects/` is git-ignored** — confidential briefs and generated client code never reach the public
-  repo. Export client sites to a path outside the repo.
-- Evidence logs are **secret-redacted** (API-key/token/bearer/hex patterns).
-- Generated frontend code **must never embed real secrets or production credentials**. Use the typed
-  backend-integration seams / mock adapters; inject real secrets only in your deployment environment.
-- Known residual disclosure: the public repo carries the committer's git identity and local paths in
-  evidence. No credentials.
+## Confidentiality (the repository is PUBLIC)
+Private work lives **only** in `projects/<name>/`: brief, accepted spec, candidates, feedback,
+screenshots, history. These paths are git-ignored, and `agent/tests/test_confidentiality.py` checks the
+real ignore rules and the current index on every test run:
+`projects/`, `frontend/*.md` (stray briefs), `frontend/src/generated/` (the active project's live spec),
+`evidence/agent_runs/` (raw inference logs), `evidence/private|perf|vision/`, `exports/`, `.env*`,
+`config/local.json`.
+- **Briefs** go in `projects/<name>/BRIEF.md`. `examples/briefs/` holds only fictional, published demo briefs.
+- **Publishing demo evidence is deliberate.** `python scripts/publish_demo.py --run <run> --name <demo>`
+  copies an allowlist (screenshots, verification report, redacted inference records, trimmed summary)
+  into `evidence/demos/`. Never run it for client work.
+- **Exports** must go to a path outside the repo (or the ignored `exports/`). An export contains only
+  that project's spec: other projects' candidates and any markdown are stripped
+  (`test_export_is_isolated_and_sanitized`).
+- **History:** files that were tracked before V4 (fictional demo briefs/specs) remain in git history.
+  History is not rewritten (single-branch, no-force-push policy); they contain no client data or secrets.
+- Evidence logs are secret-redacted. Generated code must never embed real credentials: call your
+  backend and let it hold secrets.
+- Known residual disclosure: the committer's git identity and local paths in evidence. No credentials.
+
+## Rollback and concurrent work
+A failed run restores **only the files that run wrote** (tracked in `apply_ops`) from its pre-run
+snapshot, and the project spec and history are saved only after acceptance. Files an engineer edits or
+creates while a run is in progress are left alone (`ConcurrentHumanWorkPreserved` test). Hand edits to
+`src/generated/pageSpec.ts` block overwriting until `adopt` or `-Force`.
 
 ## Exported sites are runtime-independent
 `forge export` produces a standalone Vite/React/TypeScript app. It builds and runs with **`npm install &&

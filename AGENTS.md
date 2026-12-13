@@ -47,6 +47,19 @@ corrective inference; deterministic refinements cost zero tokens. Portable roots
 engineer CLI: `scripts/forge.ps1`. Handover docs in `docs/`. Generated frontend code is untrusted until
 verified; application-level path enforcement is **not** an OS sandbox.
 
+**V4 — adaptive design intelligence.** Mandatory structure comes from the brief, deterministically and
+before inference (`requirements.py`): page kind (marketing vs application), numbered sections, counts,
+per-section 3D and the CTA. It is enforced by the plan schema (fixed slots / required hero object), and
+contradictory briefs stop at zero tokens. The model decides only the creative parts (voice, palette, art
+**direction**, ids, intents, copy, scene material and lighting). Recoverable defects are normalized
+without another call and logged (`normalized`). `design_rules.py` composes layouts deterministically.
+Retrieval (optional MiniLM ONNX, BM25 fallback) adds ≤600 chars of guidance on Lite. Model **profiles**
+(lite/standard/pro, `config/profiles.json`) change only the model and budgets. Larger models must pass
+`doctor -Probe`; nothing downloads automatically. Rollback restores **only files the run wrote**.
+`forge replay` re-applies current validators and gates to a recorded run at zero tokens. Claude authors
+the reusable foundation only; demonstration sites must come from local inference (replays reuse
+recorded local-model output verbatim).
+
 ## Loop
 `checkpoint → select skills → read files → request ops → validate schema+paths → diff → write →
 run allowlisted validation → (≤3 bounded repairs) → pass? commit : rollback`. All steps and raw

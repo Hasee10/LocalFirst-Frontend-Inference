@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:30:26.552690+00:00",
+  "tag": "plan",
+  "response_text": "{\n  \"brand\": \"MONOLITH\",\n  \"tagline\": \"Architecting the invisible infrastructure of digital reality.\",\n  \"primary_href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\",\n  \"tokens\": {\n    \"surface\": \"#F5F3EF\",\n    \"ink\": \"#0A0A0A\",\n    \"accent\": \"#C0B8AA\",\n    \"display\": \"mono\",\"direction\": \"swiss\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"hero\",\n      \"type\": \"hero\",\n      \"intent\": \"An orbital WebGL sculpture floats in negative space, anchored by massive architectural sans-serif text declaring the studio's name.\",\n      \"nav\": \"start\"\n    },\n    \"s2\": {\n      \"id\": \"intro\",\n      \"type\": \"editorial\",\n      \"intent\": \"A strict grid layout presenting the studio's philosophy as manifesto text, contrasting warm ivory against near-black to establish authority.\",\n      \"nav\": \"about\"\n    },\n    \"s3\": {\n      \"id\": \"capabilities\",\n      \"type\": \"feature-grid\",\n      \"intent\": \"Four technical capability blocks rendered in blueprint lines and data visualizations rather than generic icons, highlighting digital experience design and engineering.\",\n      \"nav\": \"work\"\n    },\n    \"s4\": {\n      \"id\": \"selected\",\n      \"type\": \"showcase\",\n      \"intent\": \"Asymmetric project thumbnails with oversized captions that overlap the grid, focusing on conceptual depth over decorative imagery.\",\n      \"nav\": \"projects\"\n    },\n    \"s5\": {\n      \"id\": \"process\",\n      \"type\": \"process\",\n      \"intent\": \"A linear timeline visualization of the three-stage design process, using technical diagrams to illustrate precision and control.\",\n      \"nav\": \"method\"\n    },\n    \"s6\": {\n      \"id\": \"cta\",\n      \"type\": \"cta\",\n      \"intent\": \"A high-contrast final call to action inviting users to explore the prototype source code, framed by architectural borders.\",\n      \"nav\": \"contact\"\n    }\n  }\n}",
+  "original_timing": {
+    "wall_s": 164.952,
+    "load_ms": 12387,
+    "prompt_tokens": 622,
+    "gen_tokens": 513,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 164938
+  }
+}

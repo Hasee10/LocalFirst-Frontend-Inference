@@ -185,7 +185,7 @@ def cmd_replay(args, root: Path) -> int:
     rec = json.loads(plan_rec.read_text(encoding="utf-8"))
     prompt = rec["request"]["prompt"]
     brief_text = prompt.split("BRAND / DESIGN BRIEF:\n", 1)[1]
-    for marker in ("\n\nPAGE KIND:", "\n\nAllowed section types:"):
+    for marker in ("\n\nPAGE KIND:", "\nRELEVANT DESIGN VOCABULARY", "\n\nAllowed section types:"):
         brief_text = brief_text.split(marker)[0]
     if not proj.exists(args.project):
         proj.create(args.project)

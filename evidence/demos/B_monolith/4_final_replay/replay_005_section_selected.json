@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:34:43.699217+00:00",
+  "tag": "section_selected",
+  "response_text": "{\n  \"items\": [\n    {\n      \"title\": \"NEURAL\",\n      \"body\": \"A distributed inference engine visualized as a living lattice of predictive nodes.\",\n      \"visual\": \"nodes\"\n    },\n    {\n      \"title\": \"FLUX\",\n      \"body\": \"Real-time data pipeline architecture rendering fluid state transitions.\",\n      \"visual\": \"signal\"\n    },\n    {\n      \"title\": \"STRUCTURE\",\n      \"body\": \"Modular frontend design systems assembled from atomic geometric primitives.\",\n      \"visual\": \"assembly\"\n    }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 61.155,
+    "load_ms": 15,
+    "prompt_tokens": 486,
+    "gen_tokens": 136,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 61144
+  }
+}

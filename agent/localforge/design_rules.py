@@ -61,6 +61,14 @@ _FAMILY_HINTS = [("assembly", r"\bhardware\b|\bdevice\b|\bindustrial\b|\bmanufac
                  ("orbital", r"\bdata\b|\bai\b|\bnetwork\b|\borbit\w*|\bspace\b|\bplatform\b")]
 
 
+def _lightness(h: str) -> float:
+    try:
+        r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        return (max(r, g, b) + min(r, g, b)) / 2
+    except Exception:
+        return 1.0
+
+
 def infer_direction(brief: str, display: str) -> tuple[str, str]:
     low = (brief or "").lower()
     for d, rx in _KEYWORDS:
@@ -122,11 +130,17 @@ def compose(page: dict, brief: str = "", offset: int = 0, direction: str | None 
             decisions["variants"][s["id"]] = c["variant"]
 
     # Background rhythm: hero per direction; CTA dark; tints never adjacent; no two dark bands touch.
+    # A "dark" band must be dark RELATIVE to the palette: on a dark-surface palette the surface already is
+    # the dark band, and 'ink' would be the LIGHT one (KESTREL 2026-12-13: cinematic hero rendered light).
+    pal = tokens.get("palette", {})
+    dark_surface = _lightness(pal.get("surface", "#ffffff")) < 0.4
     prev = None
     for i, s in enumerate(secs):
         t = s.get("type")
         if t == "hero":
             bg = R["hero_bg"]
+            if dark_surface and bg in ("ink", "panel"):
+                bg = None
         elif t == "cta":
             bg = "panel" if prev == "ink" else "ink"
         elif t in ("data-table", "form"):

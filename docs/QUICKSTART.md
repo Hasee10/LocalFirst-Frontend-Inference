@@ -11,9 +11,9 @@ Generate complete, professional frontends from a natural-language brief, entirel
    git clone https://github.com/Hasee10/LocalFirst-Frontend-Inference
    cd LocalFirst-Frontend-Inference
    ```
-4. Install frontend deps (once):
+4. Install frontend deps (once, exact lockfile versions):
    ```powershell
-   cd frontend; npm install; cd ..
+   cd frontend; npm ci; cd ..
    ```
 5. Make sure the local model `qwen3.5:4b-q4_K_M` is available to the runtime (the runtime serves on
    `127.0.0.1:11435`; it is independent of any other Ollama you may run on 11434).
@@ -27,26 +27,41 @@ Generate complete, professional frontends from a natural-language brief, entirel
 > Portable paths: the engine derives its root from the repo location. To install elsewhere, set
 > `$env:LF_ROOT` (and optionally `$env:LF_PROJECTS` for where projects live).
 
-## Your first website in five commands
+## Your first website
 ```powershell
 .\scripts\forge.ps1 doctor
 .\scripts\forge.ps1 new acme
-# write a brief (a few sentences) to frontend\BRIEF_acme.md, then:
-.\scripts\forge.ps1 generate frontend\BRIEF_acme.md acme
-.\scripts\forge.ps1 preview acme        # builds + browser-verifies + screenshots (evidence\verify)
-.\scripts\forge.ps1 export acme C:\sites\acme   # self-contained, builds with no AI runtime
+# write a brief (10-30 lines, see docs/PROMPT_PLAYBOOK.md) to projects\acme\BRIEF.md, then:
+.\scripts\forge.ps1 generate projects\acme\BRIEF.md acme
+.\scripts\forge.ps1 explore acme                 # 3 alternative compositions, 0 tokens, screenshots
+.\scripts\forge.ps1 select acme 2 "why"          # optional: accept a candidate
+.\scripts\forge.ps1 preview acme                 # builds + browser-verifies + screenshots
+.\scripts\forge.ps1 export acme D:\handoff\acme  # standalone app; builds with no AI runtime
 ```
-Refine one part without regenerating the rest:
+Refine one part without regenerating the rest (request files live in the project folder):
 ```powershell
-# deterministic (0 model tokens):
-.\scripts\forge.ps1 refine acme frontend\REFINE.md         # e.g. "change the accent to #1F6F5C"
-# model-driven (one section only):
-.\scripts\forge.ps1 refine acme frontend\REFINE.md hero    # regenerates just the 'hero' section
+.\scripts\forge.ps1 refine acme projects\acme\REFINE.md        # deterministic, e.g. "change the accent to #1F6F5C" (0 tokens)
+.\scripts\forge.ps1 refine acme projects\acme\REFINE.md hero   # one model call, only the 'hero' section
 ```
 
+## Stronger workstation?
+```powershell
+.\scripts\forge.ps1 profile standard -Model <a-model-you-installed> -NumCtx 8192
+.\scripts\forge.ps1 doctor -Probe
+```
+See `docs/MODELS.md`.
+
+## Offline check after setup (no Claude, no internet needed for generation)
+1. Close every AI assistant. Disconnect the network if you want to prove it.
+2. `.\scripts\forge.ps1 doctor` → runtime installed, model present.
+3. `.\scripts\forge.ps1 generate examples\briefs\BRIEF_demoC_ops.md offline-check` → `result=PASS`.
+4. `.\scripts\forge.ps1 export offline-check D:\tmp\offline-check` then `.\scripts\forge.ps1 stop`.
+5. In the export: `npm ci --offline` (works when the npm cache was filled during install), then
+   `npm run build` and `npm run preview`. The site renders with no AI process running.
+
 ## What to expect
-- CPU inference is ~6 tokens/sec. A full multi-section site is a page plan plus one call per section
-  (~1,000–1,600 generated tokens total); budget a few minutes per site. COMPOSE is the fast path.
+- Lite profile on a 4-core laptop CPU: ~5–6 generated tokens/s. A six-section site is 7 calls
+  (~1,300 generated tokens, ~10 minutes). Explore/select/preview/export cost no inference.
 - Every result must pass a production build (tsc + vite) and real browser gates (accessibility,
   responsive, keyboard, reduced-motion, genuine 3D) before it is accepted; otherwise it is rolled back.
 - See `docs/ENGINEER_GUIDE.md` for the full workflow, `docs/PROMPT_PLAYBOOK.md` for writing briefs,

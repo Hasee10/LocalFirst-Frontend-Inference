@@ -1,0 +1,154 @@
+{
+  "corpus_entries": 53,
+  "briefs": 20,
+  "methods": {
+    "keyword": {
+      "available": true,
+      "load_s": 0.001,
+      "rss_increase_mb": 0.2,
+      "@5": {
+        "recall": 0.433,
+        "ndcg": 0.501,
+        "mrr": 0.771,
+        "latency_ms_mean": 0.05,
+        "latency_ms_p95": 0.05,
+        "context_chars_mean": 847
+      },
+      "@8": {
+        "recall": 0.51,
+        "ndcg": 0.534,
+        "mrr": 0.778,
+        "latency_ms_mean": 0.05,
+        "latency_ms_p95": 0.06,
+        "context_chars_mean": 1387
+      },
+      "per_brief_recall@5": {
+        "b01": 0.5,
+        "b02": 0.5,
+        "b03": 0.33,
+        "b04": 0.4,
+        "b05": 0.4,
+        "b06": 0.4,
+        "b07": 0.33,
+        "b08": 0.0,
+        "b09": 0.4,
+        "b10": 0.6,
+        "b11": 0.2,
+        "b12": 0.4,
+        "b13": 0.6,
+        "b14": 0.4,
+        "b15": 0.4,
+        "b16": 0.6,
+        "b17": 0.4,
+        "b18": 0.8,
+        "b19": 0.2,
+        "b20": 0.8
+      }
+    },
+    "bm25": {
+      "available": true,
+      "load_s": 0.002,
+      "rss_increase_mb": 0.1,
+      "@5": {
+        "recall": 0.49,
+        "ndcg": 0.585,
+        "mrr": 0.892,
+        "latency_ms_mean": 0.09,
+        "latency_ms_p95": 0.12,
+        "context_chars_mean": 746
+      },
+      "@8": {
+        "recall": 0.577,
+        "ndcg": 0.621,
+        "mrr": 0.892,
+        "latency_ms_mean": 0.09,
+        "latency_ms_p95": 0.11,
+        "context_chars_mean": 1323
+      },
+      "per_brief_recall@5": {
+        "b01": 0.5,
+        "b02": 0.5,
+        "b03": 0.5,
+        "b04": 0.6,
+        "b05": 0.4,
+        "b06": 0.4,
+        "b07": 0.5,
+        "b08": 0.2,
+        "b09": 0.4,
+        "b10": 0.6,
+        "b11": 0.2,
+        "b12": 0.6,
+        "b13": 0.6,
+        "b14": 0.6,
+        "b15": 0.6,
+        "b16": 0.6,
+        "b17": 0.4,
+        "b18": 0.4,
+        "b19": 0.4,
+        "b20": 0.8
+      }
+    },
+    "minilm": {
+      "available": true,
+      "load_s": 1.024,
+      "rss_increase_mb": 85.3,
+      "@5": {
+        "recall": 0.54,
+        "ndcg": 0.635,
+        "mrr": 0.963,
+        "latency_ms_mean": 5.97,
+        "latency_ms_p95": 7.83,
+        "context_chars_mean": 781
+      },
+      "@8": {
+        "recall": 0.655,
+        "ndcg": 0.688,
+        "mrr": 0.963,
+        "latency_ms_mean": 4.87,
+        "latency_ms_p95": 6.16,
+        "context_chars_mean": 1182
+      },
+      "per_brief_recall@5": {
+        "b01": 0.33,
+        "b02": 0.67,
+        "b03": 0.5,
+        "b04": 0.6,
+        "b05": 0.8,
+        "b06": 0.6,
+        "b07": 0.5,
+        "b08": 0.6,
+        "b09": 0.6,
+        "b10": 0.2,
+        "b11": 0.2,
+        "b12": 0.4,
+        "b13": 0.8,
+        "b14": 0.8,
+        "b15": 0.6,
+        "b16": 0.8,
+        "b17": 0.4,
+        "b18": 0.8,
+        "b19": 0.2,
+        "b20": 0.4
+      }
+    }
+  },
+  "downstream_proxy": {
+    "keyword": {
+      "direction_top1": "11/20",
+      "scene_family_top1": "6/10"
+    },
+    "bm25": {
+      "direction_top1": "12/20",
+      "scene_family_top1": "6/10"
+    },
+    "minilm": {
+      "direction_top1": "16/20",
+      "scene_family_top1": "8/10"
+    }
+  },
+  "paired_recall5_minilm_vs_bm25": {
+    "wins": 9,
+    "losses": 5,
+    "ties": 6
+  }
+}

@@ -370,3 +370,46 @@ class TestAgentWithFakeModel(_AgentCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(sys.platform == "win32", "validation command uses cmd.exe")
+class TestRefinePreservation(_AgentCase):
+    def test_refine_changes_only_named_section_and_keeps_manual_edits_and_variant(self):
+        page = {"brand": "MONO", "tokens": {"palette": {"surface": "#F3F1EB", "ink": "#141210", "muted": "#555",
+                "accent": "#9A3412", "accentInk": "#FFFFFF", "panel": "#111", "panelInk": "#EEE"},
+                "display": "grotesk", "density": "compact", "direction": "swiss"},
+                "nav": {"links": [], "cta": {"label": "Go", "href": "https://x.dev"}},
+                "sections": [
+                    {"id": "capabilities", "type": "feature-grid", "config": {"title": "HAND EDITED TITLE", "variant": "index",
+                     "items": [{"title": "a", "body": "b"}] * 3, "columns": 3, "align": "left", "eyebrow": "", "intro": ""}},
+                    {"id": "process", "type": "process", "config": {"title": "Process", "variant": "timeline",
+                     "orientation": "horizontal", "eyebrow": "", "steps": [{"title": "x", "body": "y"}] * 3}}],
+                "footer": {}}
+        project.save_spec("mono", page)
+        req = os.path.join(self.ws, "req.md")
+        with open(req, "w", encoding="utf-8") as f:
+            f.write("Make the stages more concrete.")
+        cfg = AgentConfig(workspace=self.ws, task_file=req, use_skills=False,
+                          validation_commands=[["cmd", "/c", "exit 0"]],
+                          limits=Limits(max_repair_attempts=0, allow_corrective=False, max_total_inference_calls=6),
+                          evidence_dir=self.ev)
+        agent = cp.RefinePageAgent(cfg, project="mono", section="process")
+        agent.client = FakeClient({})
+        report = agent.run()
+        self.assertEqual(report["result"], "PASS", report.get("error"))
+        self.assertEqual(len(agent.client.calls), 1)
+        after = project.load_spec("mono")
+        self.assertEqual(json.dumps(after["sections"][0], sort_keys=True), json.dumps(page["sections"][0], sort_keys=True))
+        self.assertEqual(after["sections"][1]["config"]["variant"], "timeline")       # composition kept
+        self.assertNotEqual(after["sections"][1]["config"]["steps"], page["sections"][1]["config"]["steps"])
+
+
+class TestEditorialEcho(unittest.TestCase):
+    def test_paragraph_repeating_pullquote_is_dropped(self):
+        notes = []
+        cfg = cp.validate_section("editorial", {"title": "T", "pullquote": "The machine evolves with your workflow.",
+                                                "body": ["A real paragraph about modular robots.",
+                                                         '"The machine evolves with your workflow."']},
+                                  {"primary_href": "https://x.dev", "accent": "#9A3412", "notes": notes})
+        self.assertEqual(cfg["body"], ["A real paragraph about modular robots."])
+        self.assertTrue(notes)

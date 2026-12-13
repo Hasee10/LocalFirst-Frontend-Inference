@@ -137,3 +137,15 @@ class TestManualEditGuard(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRelativeDarkBands(unittest.TestCase):
+    def test_cinematic_hero_on_dark_palette_stays_on_dark_surface(self):
+        p = fixture_page("cinematic")
+        p["tokens"]["palette"].update({"surface": "#0B0B0D", "ink": "#ECECEC"})
+        out, _ = dr.compose(p)
+        self.assertNotIn("background", out["sections"][0])      # not inverted to a light 'ink' band
+
+    def test_cinematic_hero_on_light_palette_gets_dark_band(self):
+        out, _ = dr.compose(fixture_page("cinematic"))
+        self.assertEqual(out["sections"][0].get("background"), "ink")

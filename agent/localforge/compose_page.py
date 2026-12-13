@@ -441,6 +441,13 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
             cfg["kicker"] = _str(raw, "kicker", 40, "kicker")
         if raw.get("pullquote"):
             cfg["pullquote"] = _str(raw, "pullquote", 160, "pullquote")
+            # Drop a body paragraph that merely repeats the pull quote (common small-model echo).
+            norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()  # noqa: E731
+            q = norm(cfg["pullquote"])
+            kept = [p for p in cfg["body"] if not (q and (q in norm(p)) and len(norm(p)) <= len(q) + 30)]
+            if kept and len(kept) != len(cfg["body"]):
+                ctx.setdefault("notes", []).append("editorial: dropped a paragraph that repeated the pull quote")
+                cfg["body"] = kept
         return cfg
     if stype == "showcase":
         items = _list(raw, "items", 2, 3, "items")
@@ -731,7 +738,20 @@ class ComposePageAgent(_PersistMixin, LocalForgeAgent):
         self._say(f"[requirements] kind={req.kind} slots={[s.type for s in req.slots] or '-'} "
                   f"count={req.count} 3d={req.scene_family if req.wants_3d else 'no'} cta={req.cta_label!r}")
         schema = build_plan_schema(req)
-        plan_prompt = (f"BRAND / DESIGN BRIEF:\n{brief}\n\n{rq.summary(req)}\n"
+        # Compact retrieved design guidance (MiniLM when available, BM25 fallback), bounded by profile.
+        guide_txt, guide_ids, retriever = "", [], "none"
+        try:
+            from . import retrieval
+            r = retrieval.get(self.cfg.profile.get("retriever", "auto"))
+            retriever = r.name
+            guide_txt, guide_ids = retrieval.guidance(brief, k=5, kind=r.name,
+                                                      max_chars=int(self.cfg.profile.get("guidance_chars", 600)))
+        except Exception as e:  # retrieval must never block generation
+            self._say(f"[retrieval] skipped ({type(e).__name__}: {e})")
+        if guide_ids:
+            self._say(f"[retrieval] {retriever}: {guide_ids}")
+        guide_block = f"RELEVANT DESIGN VOCABULARY (registered capabilities):\n{guide_txt}\n" if guide_txt else ""
+        plan_prompt = (f"BRAND / DESIGN BRIEF:\n{brief}\n\n{rq.summary(req)}\n{guide_block}"
                        f"Allowed section types: {req.allowed_types()}\nReturn the plan now.")
         plan, pmeta = _generate_one(self, PAGE_PLAN_SYSTEM, plan_prompt, schema, "plan",
                                     lambda raw: validate_and_complete_plan(raw, req))
@@ -774,6 +794,7 @@ class ComposePageAgent(_PersistMixin, LocalForgeAgent):
                                 "operations": [{"op": "write", "path": self.target, "content": content}]},
                                self.cfg.limits)
         meta = {"mode": "compose-page", "requirements": req.to_dict(), "plan": plan, "sections": sec_meta,
+                "retrieval": {"retriever": retriever, "ids": guide_ids, "chars": len(guide_txt)},
                 "normalized": plan["normalized"] + sec_notes, "design": decisions,
                 "page_spec": page, "guidance_used": [m["guidance_used"] for m in sec_meta]}
         # Persistence is deferred to the post-accept transaction (run()); never before verification.
@@ -830,6 +851,17 @@ class RefinePageAgent(_PersistMixin, LocalForgeAgent):
                                        f"refine_{self.section}",
                                        lambda raw, st=stype: validate_section(st, raw, ctxd))
             page = json.loads(json.dumps(spec))
+            # Keep the deterministic composition (variant / hero layout / scene staging) unless the
+            # engineer explicitly asks about layout: a copy refinement must not reshuffle the design.
+            old_cfg = spec["sections"][idx]["config"]
+            if not re.search(r"\b(layout|variant|composition|arrange|structure)\b", task.lower()):
+                for k in ("variant", "layout", "_model_layout"):
+                    if k in old_cfg:
+                        cfg[k] = old_cfg[k]
+                if isinstance(old_cfg.get("scene"), dict) and isinstance(cfg.get("scene"), dict):
+                    for k in ("lighting", "framing", "interaction"):
+                        if k in old_cfg["scene"]:
+                            cfg["scene"].setdefault(k, old_cfg["scene"][k])
             page["sections"][idx]["config"] = cfg
             self._say(f"[refine] regenerated section '{self.section}' ({stype}); others untouched.")
             meta = {"mode": "refine", "deterministic": False, "section": self.section,
