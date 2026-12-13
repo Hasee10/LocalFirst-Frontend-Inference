@@ -235,3 +235,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .lf-split > *, .lf-hero-mon > *, .lf-hero-mon__row > *, .lf-hero-off > *, .lf-statement > *, .lf-alt > *,
 .lf-cta-split > *, .lf-form-grid > *, .lf-gallery > *, .lf-cine-grid > *, .lf-bento > *, .lf-index__row > *,
 .lf-timeline > *, .lf-metrics > *, .lf-hero-fb__content > *, .lf-stack > * { min-width: 0; }
+
+/* Model copy can contain long unbroken tokens (identifiers, URLs, product codes); never let a heading
+   or label push past a narrow viewport. (MONOLITH 2026-12-13: "01_STUDIO_MANIFESTO" overflowed 375px.) */
+.lf-h2, .lf-h3, .lf-statement__title, .lf-display-h2, .lf-quote, .lf-lede, .lf-body, .lf-eyebrow,
+.lf-tag, .lf-metrics__value, .lf-meta-row dd { overflow-wrap: anywhere; }

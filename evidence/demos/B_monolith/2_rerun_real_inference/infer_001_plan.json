@@ -1,0 +1,268 @@
+{
+  "index": 1,
+  "tag": "plan",
+  "profile": "lite",
+  "model": "qwen3.5:4b-q4_K_M",
+  "at": "2026-12-13T09:30:26.552690+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\n\ufeffBrand: MONOLITH\nIndustry: Digital architecture and creative engineering.\nAudience: Enterprise technology companies.\n\nCreate a distinctive premium studio website.\n\nArt direction:\n- Swiss editorial design.\n- Oversized architectural typography.\n- Near-black, warm ivory and brushed silver.\n- Asymmetric compositions.\n- Strong visual hierarchy.\n- Restrained but purposeful motion.\n- Generous, controlled negative space.\n\nCreate six coherent sections:\n1. Cinematic hero with interactive orbital 3D.\n2. Editorial studio introduction.\n3. Engineering capabilities.\n4. Selected conceptual project showcases.\n5. Three-stage design process.\n6. Final conversion section.\n\nInclude navigation and footer.\n\nMake the 3D sculpture complement the architecture\nrather than dominate the entire page.\n\nUse meaningful technical visualizations where relevant.\nAvoid generic decorative cards and excessive whitespace.\n\nCapabilities:\n- Digital experience design.\n- Interactive WebGL engineering.\n- Enterprise frontend development.\n- Design systems.\n\nPrimary CTA: Explore prototype source\nURL: https://github.com/Hasee10/LocalFirst-Frontend-Inference\n\nThis is a fictional studio demonstration.\nDo not invent clients, awards, revenue,\ntestimonials or performance statistics.\n\nResponsive, accessible and professional.\n\nPAGE KIND: marketing\nREQUIRED SECTIONS (fixed by the brief - keep this exact order and these types):\n  s1: hero - Cinematic hero with interactive orbital 3D. [must include interactive 3D: orbital]\n  s2: editorial - Editorial studio introduction.\n  s3: feature-grid - Engineering capabilities.\n  s4: showcase - Selected conceptual project showcases.\n  s5: process - Three-stage design process.\n  s6: cta - Final conversion section.\nPRIMARY CTA: Explore prototype source\nAllowed section types: ['hero', 'feature-grid', 'editorial', 'showcase', 'process', 'metrics', 'cta', 'scene']\nReturn the plan now.",
+    "stream": true,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director planning a complete website for a brand. You do NOT write code. Return ONE JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly contrasting ink, and a deep accent that white or near-black text sits on), a display family, an art direction, a density, a primary link, and the sections. Follow the REQUIRED STRUCTURE exactly when one is given. For each section give a short id, a one-line 'intent' describing what it should say, and an optional 1-word 'nav' label. Art directions: swiss (grotesk, strict grid, oversized type), cinematic (dark, full-bleed), editorial (serif magazine), architectural (uppercase, blueprint grid), luxe (light serif, calm), technical (mono, data-forward).",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "primary_href": {
+          "type": "string"
+        },
+        "nav_cta": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "grotesk",
+                "serif",
+                "mono"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "swiss",
+                "cinematic",
+                "editorial",
+                "architectural",
+                "luxe",
+                "technical"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent",
+            "display",
+            "direction",
+            "density"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "properties": {
+            "s1": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "hero"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s2": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "editorial"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s3": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "feature-grid"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s4": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "showcase"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s5": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "process"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            },
+            "s6": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "cta"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "nav": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "intent"
+              ]
+            }
+          },
+          "required": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ]
+        }
+      },
+      "required": [
+        "brand",
+        "tagline",
+        "primary_href",
+        "tokens",
+        "slots"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"MONOLITH\",\n  \"tagline\": \"Architecting the invisible infrastructure of digital reality.\",\n  \"primary_href\": \"https://github.com/Hasee10/LocalFirst-Frontend-Inference\",\n  \"tokens\": {\n    \"surface\": \"#F5F3EF\",\n    \"ink\": \"#0A0A0A\",\n    \"accent\": \"#C0B8AA\",\n    \"display\": \"mono\",\"direction\": \"swiss\",\"density\": \"compact\"\n  },\n  \"slots\": {\n    \"s1\": {\n      \"id\": \"hero\",\n      \"type\": \"hero\",\n      \"intent\": \"An orbital WebGL sculpture floats in negative space, anchored by massive architectural sans-serif text declaring the studio's name.\",\n      \"nav\": \"start\"\n    },\n    \"s2\": {\n      \"id\": \"intro\",\n      \"type\": \"editorial\",\n      \"intent\": \"A strict grid layout presenting the studio's philosophy as manifesto text, contrasting warm ivory against near-black to establish authority.\",\n      \"nav\": \"about\"\n    },\n    \"s3\": {\n      \"id\": \"capabilities\",\n      \"type\": \"feature-grid\",\n      \"intent\": \"Four technical capability blocks rendered in blueprint lines and data visualizations rather than generic icons, highlighting digital experience design and engineering.\",\n      \"nav\": \"work\"\n    },\n    \"s4\": {\n      \"id\": \"selected\",\n      \"type\": \"showcase\",\n      \"intent\": \"Asymmetric project thumbnails with oversized captions that overlap the grid, focusing on conceptual depth over decorative imagery.\",\n      \"nav\": \"projects\"\n    },\n    \"s5\": {\n      \"id\": \"process\",\n      \"type\": \"process\",\n      \"intent\": \"A linear timeline visualization of the three-stage design process, using technical diagrams to illustrate precision and control.\",\n      \"nav\": \"method\"\n    },\n    \"s6\": {\n      \"id\": \"cta\",\n      \"type\": \"cta\",\n      \"intent\": \"A high-contrast final call to action inviting users to explore the prototype source code, framed by architectural borders.\",\n      \"nav\": \"contact\"\n    }\n  }\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 164.952,
+    "load_ms": 12387,
+    "prompt_tokens": 622,
+    "gen_tokens": 513,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 164938
+  }
+}

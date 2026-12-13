@@ -236,6 +236,10 @@ def validate_and_complete_plan(raw: dict, req: "rq.Requirements | None" = None) 
                          "intent": _s(s, "intent", 160, f"sections[{i}].intent", clamp=True),
                          "nav": _clamp_or_empty(s.get("nav"))})
     sections = reconcile_sections(sections, req, notes)
+    # Navigation labels read as words in Title Case (models often emit lowercase ids as labels).
+    for s in sections:
+        if s.get("nav") and s["nav"] == s["nav"].lower():
+            s["nav"] = s["nav"].replace("-", " ").replace("_", " ").title()
     # Navigation: when the model gave no labels, derive them from section ids (deterministic, 0 tokens).
     if not any(s.get("nav") for s in sections):
         for s in sections:
@@ -355,7 +359,42 @@ def section_schema(stype: str, required_scene: str | None = None) -> dict:
     raise ComposeError(f"unknown section type {stype!r}")
 
 
+_IDENT = re.compile(r"^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+$")
+_TOKEN_KEYS = {"surface", "ink", "accent", "muted", "panel", "display", "density", "direction", "palette",
+               "accentink", "panelink", "font", "color", "colour"}
+
+
+def _clean_copy(raw: dict, notes: list | None) -> dict:
+    """Deterministic semantic cleanup of model copy (0 tokens), logged: identifier-style strings
+    ("01_STUDIO_MANIFESTO") become words; design-token dumps are not content."""
+    out = dict(raw)
+    for k, v in raw.items():
+        if isinstance(v, str) and _IDENT.match(v.strip()):
+            words = [w for w in v.strip().split("_") if w]
+            if words and words[0].isdigit():
+                words = words[1:] or words
+            nv = " ".join(words).title() if v.isupper() else " ".join(words)
+            out[k] = nv
+            if notes is not None:
+                notes.append(f"{k}: identifier-style {v!r} -> {nv!r}")
+    for lk in ("items", "steps"):
+        lst = raw.get(lk)
+        if isinstance(lst, list):
+            out[lk] = [_clean_copy(it, notes) if isinstance(it, dict) else it for it in lst]
+    items = raw.get("metaItems")
+    if isinstance(items, list):
+        kept = [it for it in items if isinstance(it, dict)
+                and str(it.get("k", "")).strip().lower().replace("_", "") not in _TOKEN_KEYS
+                and not re.fullmatch(r"#[0-9a-fA-F]{3,8}", str(it.get("v", "")).strip())]
+        if len(kept) != len(items) and notes is not None:
+            notes.append(f"metaItems: dropped {len(items) - len(kept)} design-token entr(y/ies) (not content)")
+        out["metaItems"] = kept
+    return out
+
+
 def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
+    if isinstance(raw, dict):
+        raw = _clean_copy(raw, ctx.setdefault("notes", []) if isinstance(ctx, dict) else None)
     href, accent = ctx["primary_href"], ctx["accent"]
     if stype == "hero":
         cfg = {"title": _str(raw, "title", 90, "title"), "lede": _str(raw, "lede", 240, "lede"),

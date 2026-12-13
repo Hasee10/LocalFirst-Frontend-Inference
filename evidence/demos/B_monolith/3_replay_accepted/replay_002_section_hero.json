@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:31:27.555578+00:00",
+  "tag": "section_hero",
+  "response_text": "{\n  \"title\": \"MONOLITH\",\n  \"lede\": \"Architecting the invisible infrastructure of digital reality.\",\n  \"ctaLabel\": \"Explore prototype source\",\n  \"layout\": \"split-right\",\n  \"sceneKind\": \"orbital\",\n  \"metaItems\": [\n    { \"k\": \"surface\", \"v\": \"#050505\" },\n    { \"k\": \"ink\", \"v\": \"#E8E6D9\" },\n    { \"k\": \"accent\", \"v\": \"#B0B2B4\" }\n  ]\n}",
+  "original_timing": {
+    "wall_s": 60.995,
+    "load_ms": 14,
+    "prompt_tokens": 521,
+    "gen_tokens": 136,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 60963
+  }
+}

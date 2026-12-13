@@ -122,3 +122,35 @@ class OllamaClient:
                   "w", encoding="utf-8") as f:
             json.dump(record, f, indent=2)
         return {"text": resp.get("response", ""), "error": err, "timing": record["timing"]}
+
+
+class ReplayClient:
+    """Zero-token replay of a recorded run: returns the model's recorded responses (infer_*.json) in the
+    same order and with the same tags, so the CURRENT validators, composer and gates can be applied to
+    exactly what the local model produced. Refuses if the call sequence diverges from the recording."""
+
+    def __init__(self, recorded_run_dir: str, evidence_run_dir: str):
+        import glob
+        files = sorted(glob.glob(os.path.join(recorded_run_dir, "infer_*.json")))
+        self.records = [json.load(open(f, encoding="utf-8")) for f in files]
+        if not self.records:
+            raise ValueError(f"no infer_*.json records in {recorded_run_dir}")
+        self.evidence_dir = evidence_run_dir
+        self.model = self.records[0].get("model") or self.records[0]["request"].get("model")
+        self._n = 0
+
+    def version(self) -> str:
+        return "replay"
+
+    def generate(self, prompt: str, *, tag: str = "gen", **kw) -> dict:
+        if self._n >= len(self.records):
+            raise BudgetError("replay exhausted: the current flow needs more calls than were recorded")
+        rec = self.records[self._n]
+        self._n += 1
+        if rec.get("tag") != tag:
+            raise ValueError(f"replay diverged at call {self._n}: recorded {rec.get('tag')!r}, flow asked {tag!r}")
+        timing = dict(rec["timing"]); timing["replayed"] = True
+        with open(os.path.join(self.evidence_dir, f"replay_{self._n:03d}_{tag}.json"), "w", encoding="utf-8") as f:
+            json.dump({"replayed_from": rec.get("at"), "tag": tag, "response_text": rec["response_text"],
+                       "original_timing": rec["timing"]}, f, indent=2)
+        return {"text": rec["response_text"], "error": None, "timing": timing}

@@ -123,9 +123,9 @@ class SnapshotRecovery(unittest.TestCase):
         mkfile(os.path.join(self.ws, "unrelated.txt"), "KEEP_ME")        # pre-existing unrelated file
         snap = WorkspaceSnapshot(self.ws, self.snapdir)
         snap.snapshot()
-        # simulate a failed task: modify A, create a new file B
-        mkfile(os.path.join(self.ws, "src", "A.tsx"), "MODIFIED_A")
-        mkfile(os.path.join(self.ws, "src", "B.tsx"), "NEW_B")
+        # simulate a failed task: the agent modifies A and creates B (both tracked, as apply_ops does)
+        snap.track("src/A.tsx"); mkfile(os.path.join(self.ws, "src", "A.tsx"), "MODIFIED_A")
+        snap.track("src/B.tsx"); mkfile(os.path.join(self.ws, "src", "B.tsx"), "NEW_B")
         snap.restore()
         with open(os.path.join(self.ws, "src", "A.tsx")) as f:
             self.assertEqual(f.read(), "ORIGINAL_A")                                        # reverted
@@ -141,13 +141,39 @@ class SnapshotRecovery(unittest.TestCase):
             mkfile(os.path.join(self.ws, "src", "A.tsx"), "A")
             snap = WorkspaceSnapshot(self.ws, self.snapdir)
             snap.snapshot()
-            mkfile(os.path.join(self.ws, "src", "A.tsx"), "A2")
+            snap.track("src/A.tsx"); mkfile(os.path.join(self.ws, "src", "A.tsx"), "A2")
             snap.restore()
             self.assertTrue(os.path.exists(sentinel))
             with open(sentinel) as f:
                 self.assertEqual(f.read(), "OUTSIDE")
         finally:
             shutil.rmtree(outside, ignore_errors=True)
+
+
+class ConcurrentHumanWorkPreserved(unittest.TestCase):
+    """Regression (2026-12-13): a failed run's rollback deleted a file an engineer created mid-run.
+    Restore must touch ONLY what the run wrote."""
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="lf_ws_"); self.snapdir = tempfile.mkdtemp(prefix="lf_snap_")
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True); shutil.rmtree(self.snapdir, ignore_errors=True)
+
+    def test_human_files_created_or_edited_during_run_survive_rollback(self):
+        mkfile(os.path.join(self.ws, "src", "generated", "pageSpec.ts"), "ACCEPTED")
+        mkfile(os.path.join(self.ws, "src", "Mine.tsx"), "HUMAN_V1")
+        snap = WorkspaceSnapshot(self.ws, self.snapdir); snap.snapshot()
+        snap.track("src/generated/pageSpec.ts")
+        mkfile(os.path.join(self.ws, "src", "generated", "pageSpec.ts"), "AGENT_FAILED_OUTPUT")
+        mkfile(os.path.join(self.ws, "tests", "perf.mjs"), "HUMAN_NEW_FILE")   # engineer, mid-run
+        mkfile(os.path.join(self.ws, "src", "Mine.tsx"), "HUMAN_V2")            # engineer, mid-run
+        snap.restore()
+        with open(os.path.join(self.ws, "src", "generated", "pageSpec.ts")) as f:
+            self.assertEqual(f.read(), "ACCEPTED")
+        with open(os.path.join(self.ws, "tests", "perf.mjs")) as f:
+            self.assertEqual(f.read(), "HUMAN_NEW_FILE")
+        with open(os.path.join(self.ws, "src", "Mine.tsx")) as f:
+            self.assertEqual(f.read(), "HUMAN_V2")
 
 
 class NoDestructiveGit(unittest.TestCase):

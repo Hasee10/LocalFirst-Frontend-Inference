@@ -12,7 +12,7 @@
 #   .\scripts\forge.ps1 list | status | start | stop | verify
 #
 # Single-file modes (advanced): compose BRIEF.md | patch src/File.tsx TASK.md | create src/File.tsx TASK.md
-# Options: -NoBrowser  -MaxRepairs 0|1  -MaxOutputTokens N  -AllowSvg  -Force
+# Options: -NoBrowser  -MaxRepairs 0|1  -MaxOutputTokens N  -AllowSvg  -Force  -Profile lite|standard|pro
 # =============================================================================================
 [CmdletBinding()]
 param(
@@ -25,7 +25,13 @@ param(
   [switch]$Force,
   [switch]$Corrective,          # explicit opt-in: allow ONE corrective inference retry per call
   [int]$MaxRepairs = 0,
-  [int]$MaxOutputTokens = 0
+  [int]$MaxOutputTokens = 0,
+  [Alias("Profile")][string]$ModelProfile,
+  [string]$Model,
+  [int]$NumCtx = 0,
+  [int]$Candidates = 0,
+  [switch]$Probe,
+  [switch]$NoShots
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
@@ -49,44 +55,66 @@ function Gen-Extra {
   if ($Corrective) { $e += "--allow-corrective" }
   if ($NoBrowser) { $e += "--no-browser" }
   if ($MaxOutputTokens -gt 0) { $e += @("--max-output-tokens", "$MaxOutputTokens") }
+  if ($ModelProfile) { $e += @("--profile", $ModelProfile) }
   Write-Host ("[forge] inference budget: max-repairs=$MaxRepairs corrective=" + [bool]$Corrective)
   return $e
 }
 
 switch ($Cmd.ToLower()) {
   "start"  { & "$PSScriptRoot\start-runtime.ps1";   exit $LASTEXITCODE }
-  "status" { & "$PSScriptRoot\status-runtime.ps1";  exit $LASTEXITCODE }
   "stop"   { & "$PSScriptRoot\stop-runtime.ps1";    exit $LASTEXITCODE }
   "verify" { & "$PSScriptRoot\verify-frontend.ps1"; exit $LASTEXITCODE }
   "doctor" {
+    # Python diagnostic: CPU/RAM/GPU/disk, installed models, profile recommendation; -Probe = real checks.
     . "$PSScriptRoot\env.ps1"
-    Write-Host "LocalForge doctor (root: $LF_ROOT)"
     $missing = @()
-    $running = $false
-    try { $v = Invoke-RestMethod "$LF_BASEURL/api/version" -TimeoutSec 3; $running = $true
-      Write-Host ("  runtime : RUNNING (Ollama " + $v.version + ") on 127.0.0.1:11435") }
-    catch {
-      $bin = Join-Path $LF_ROOT "runtime\ollama\ollama.exe"
-      if (Test-Path $bin) { Write-Host "  runtime : installed, NOT running (start: forge.ps1 start)" }
-      else { Write-Host "  runtime : MISSING - no runtime\ollama\ollama.exe (install Ollama or copy the binary there)"; $missing += "runtime" }
-    }
-    if ($running) {
-      try { $t = Invoke-RestMethod "$LF_BASEURL/api/tags" -TimeoutSec 3
-        $names = @($t.models | ForEach-Object { $_.name })
-        Write-Host ("  model   : " + ($names -join ', '))
-        if (-not ($names -match 'qwen3\.5:4b')) { Write-Host "  model   : REQUIRED qwen3.5:4b-q4_K_M NOT found in the store"; $missing += "model" }
-      } catch {}
-    } else { Write-Host "  model   : (runtime down - cannot check; start it then re-run doctor)" }
+    try { $null = (python --version) } catch { Write-Host "  python  : MISSING"; exit 1 }
+    $a = @("doctor"); if ($Probe) { $a += "--probe" }; if ($Model) { $a += @("--model", $Model) }
+    if ($NumCtx -gt 0) { $a += @("--num-ctx", "$NumCtx") }
+    & python $fp @a; $code = $LASTEXITCODE
     try { Write-Host ("  node    : " + (node --version)) } catch { Write-Host "  node    : MISSING"; $missing += "node" }
     try { Write-Host ("  npm     : " + (& npm.cmd --version)) } catch { Write-Host "  npm     : MISSING"; $missing += "npm" }
-    try { Write-Host ("  python  : " + (python --version)) } catch { Write-Host "  python  : MISSING"; $missing += "python" }
-    if (-not (Test-Path (Join-Path $LF_ROOT 'frontend\node_modules'))) {
-      Write-Host "  deps    : frontend\node_modules MISSING (run: cd frontend; npm install)"; $missing += "frontend-deps" }
-    else { Write-Host "  deps    : frontend\node_modules present" }
-    $drive = (Get-Item $LF_ROOT).PSDrive
-    if ($drive) { Write-Host ("  disk    : {0}: {1:N1} GB free" -f $drive.Name, ($drive.Free / 1GB)) }
+    if (-not (Test-Path (Join-Path $LF_ROOT 'frontend
+ode_modules'))) {
+      Write-Host "  deps    : frontend
+ode_modules MISSING (run: cd frontend; npm ci)"; $missing += "frontend-deps" }
+    else { Write-Host "  deps    : frontend
+ode_modules present" }
+    if (-not (Test-Path (Join-Path $LF_ROOT 'runtime\ollama\ollama.exe'))) {
+      Write-Host "  runtime : runtime\ollama\ollama.exe MISSING (see docs/QUICKSTART.md)"; $missing += "runtime" }
     if ($missing.Count) { Write-Host ("[doctor] FAIL - missing prerequisites: " + ($missing -join ', ')); exit 1 }
-    Write-Host "[doctor] OK - ready to generate"; exit 0
+    if ($code -ne 0) { Write-Host "[doctor] capability probe FAILED for the selected model (see above)"; exit $code }
+    Write-Host "[doctor] OK"; exit 0
+  }
+  "profile" {
+    $a = @("profile"); if ($A1) { $a += $A1 }; if ($Model) { $a += @("--model", $Model) }
+    if ($NumCtx -gt 0) { $a += @("--num-ctx", "$NumCtx") }
+    & python $fp @a; exit $LASTEXITCODE
+  }
+  "status" {
+    $a = @("status"); if ($A1) { $a += @("--project", $A1) }
+    & python $fp @a
+    & "$PSScriptRoot\status-runtime.ps1"; exit 0
+  }
+  "explore" {
+    if (-not $A1) { Write-Host "usage: forge.ps1 explore PROJECT [-Candidates N] [-NoShots]"; exit 2 }
+    $a = @("explore", "--project", $A1); if ($Candidates -gt 0) { $a += @("--n", "$Candidates") }
+    if ($NoShots) { $a += "--no-shots" }
+    & python $fp @a; exit $LASTEXITCODE
+  }
+  "select" {
+    if (-not $A1 -or -not $A2) { Write-Host "usage: forge.ps1 select PROJECT N [REASON]"; exit 2 }
+    $a = @("select", "--project", $A1, "--candidate", $A2); if ($A3) { $a += @("--reason", $A3) }
+    & python $fp @a; exit $LASTEXITCODE
+  }
+  "reject" {
+    if (-not $A1 -or -not $A2) { Write-Host "usage: forge.ps1 reject PROJECT N [REASON]"; exit 2 }
+    $a = @("reject", "--project", $A1, "--candidate", $A2); if ($A3) { $a += @("--reason", $A3) }
+    & python $fp @a; exit $LASTEXITCODE
+  }
+  "adopt" {
+    if (-not $A1) { Write-Host "usage: forge.ps1 adopt PROJECT"; exit 2 }
+    & python $fp adopt --project $A1; exit $LASTEXITCODE
   }
   "new" {
     if (-not $A1) { Write-Host "usage: forge.ps1 new NAME"; exit 2 }
@@ -97,12 +125,13 @@ switch ($Cmd.ToLower()) {
   "generate" {
     if (-not $A1) { Write-Host "usage: forge.ps1 generate BRIEF.md [PROJECT]"; exit 2 }
     Ensure-Runtime
-    $a = @("compose-page", "--brief", $A1); if ($A2) { $a += @("--project", $A2) }
+    $a = @("compose-page", "--brief", $A1); if ($A2) { $a += @("--project", $A2) }; if ($Force) { $a += "--force" }
     & python $fp @a @(Gen-Extra); exit $LASTEXITCODE
   }
   "preview" {
     if (-not $A1) { Write-Host "usage: forge.ps1 preview PROJECT"; exit 2 }
-    & python $fp preview --project $A1
+    $pa = @("preview", "--project", $A1); if ($Force) { $pa += "--force" }
+    & python $fp @pa
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if (-not $NoBrowser) { & "$PSScriptRoot\verify-frontend.ps1" }
     exit $LASTEXITCODE
@@ -110,7 +139,7 @@ switch ($Cmd.ToLower()) {
   "refine" {
     if (-not $A1 -or -not $A2) { Write-Host "usage: forge.ps1 refine PROJECT REQUEST.md [SECTION_ID]"; exit 2 }
     Ensure-Runtime
-    $a = @("refine", "--project", $A1, "--request", $A2); if ($A3) { $a += @("--section", $A3) }
+    $a = @("refine", "--project", $A1, "--request", $A2); if ($A3) { $a += @("--section", $A3) }; if ($Force) { $a += "--force" }
     & python $fp @a @(Gen-Extra); exit $LASTEXITCODE
   }
   "export" {
@@ -138,9 +167,14 @@ switch ($Cmd.ToLower()) {
     Write-Host "  generate BRIEF.md [PROJECT]         plan + generate a complete website"
     Write-Host "  preview PROJECT                     make active + browser-verify"
     Write-Host "  refine PROJECT REQUEST.md [ID]      refine one section (0 tokens when deterministic)"
+    Write-Host "  explore PROJECT [-Candidates N]     zero-token design candidates + screenshots"
+    Write-Host "  select|reject PROJECT N [REASON]    decide on a candidate (preference logged locally)"
     Write-Host "  export PROJECT OUTDIR               self-contained buildable copy"
-    Write-Host "  list | status | start | stop | verify"
+    Write-Host "  profile [lite|standard|pro] [-Model tag] [-NumCtx N]   workstation model profile"
+    Write-Host "  doctor [-Probe]                     hardware, models, real capability probes"
+    Write-Host "  adopt PROJECT                       import hand edits from src/generated/pageSpec.ts"
+    Write-Host "  list | status [PROJECT] | start | stop | verify"
     Write-Host "  compose BRIEF.md | patch FILE TASK.md | create FILE TASK.md   (advanced single-file)"
-    Write-Host "  options: -NoBrowser  -MaxRepairs 0|1  -MaxOutputTokens N  -AllowSvg  -Force"
+    Write-Host "  options: -NoBrowser  -MaxRepairs 0|1  -MaxOutputTokens N  -AllowSvg  -Force  -Profile NAME"
   }
 }

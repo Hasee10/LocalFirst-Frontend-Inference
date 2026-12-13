@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:35:41.165565+00:00",
+  "tag": "section_process",
+  "response_text": "{\n  \"title\": \"Process\",\n  \"steps\": [\n    {\n      \"title\": \"Deconstruct\",\n      \"body\": \"We map the invisible data flows and structural constraints of your enterprise environment.\"\n    },\n    {\n      \"title\": \"Architect\",\n      \"body\": \"We engineer modular design systems that function as the load-bearing walls of digital reality.\"\n    },\n    {\n      \"title\": \"Deploy\",\n      \"body\": \"We execute precise, frictionless frontends that render complex logic with architectural clarity.\"\n    }\n  ],\n  \"orientation\": \"horizontal\"\n}",
+  "original_timing": {
+    "wall_s": 57.462,
+    "load_ms": 14,
+    "prompt_tokens": 462,
+    "gen_tokens": 137,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 57451
+  }
+}

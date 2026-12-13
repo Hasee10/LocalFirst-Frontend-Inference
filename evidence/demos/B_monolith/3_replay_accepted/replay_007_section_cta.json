@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:36:20.241589+00:00",
+  "tag": "section_cta",
+  "response_text": "{\n  \"title\": \"Source Code\",\n  \"ctaLabel\": \"Explore prototype source\",\n  \"body\": \"Architecting the invisible infrastructure of digital reality.\",\n  \"align\": \"center\"\n}",
+  "original_timing": {
+    "wall_s": 39.072,
+    "load_ms": 16,
+    "prompt_tokens": 461,
+    "gen_tokens": 48,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 39063
+  }
+}

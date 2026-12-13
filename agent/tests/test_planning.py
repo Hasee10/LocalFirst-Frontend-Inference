@@ -83,6 +83,32 @@ class TestRequirementExtraction(unittest.TestCase):
         self.assertNotIn("hero", schema["properties"])
         self.assertNotIn("hero", schema["required"])
 
+    def test_product_story_is_editorial_not_showcase(self):
+        r = rq.analyze("Six sections:\n1. Hero\n2. Product story introducing the modular idea.\n3. Core modules and capabilities.\n"
+                       "4. Product showcase with an interface preview.\n5. Deployment process in three stages.\n6. Final conversion section.")
+        self.assertEqual([s.type for s in r.slots], ["hero", "editorial", "feature-grid", "showcase", "process", "cta"])
+
+    def test_application_list_without_the_word_section(self):
+        r = rq.analyze("Page type: application\nCreate an interface with:\n1. Key shift metrics at a glance.\n"
+                       "2. A shipments table that can be filtered.\n3. A dispatch request form.")
+        self.assertEqual(r.kind, "application")
+        self.assertEqual([s.type for s in r.slots], ["metrics", "data-table", "form"])
+
+    def test_unrelated_numbered_list_ignored_when_not_about_sections(self):
+        r = rq.analyze("A bakery website.\nOur values:\n1. Sourdough every morning\n2. Kindness")
+        self.assertEqual(r.slots, [])
+
+    def test_identifier_titles_and_token_dumps_cleaned(self):
+        notes = []
+        cfg = cp.validate_section("editorial", {"title": "01_STUDIO_MANIFESTO", "body": ["x"]},
+                                  {"primary_href": "https://x.dev", "accent": "#9A3412", "notes": notes})
+        self.assertEqual(cfg["title"], "Studio Manifesto")
+        hero = cp.validate_section("hero", {"title": "T", "lede": "L", "ctaLabel": "Go", "layout": "monumental",
+                                            "metaItems": [{"k": "surface", "v": "#050505"}, {"k": "Scope", "v": "Enterprise"}]},
+                                   {"primary_href": "https://x.dev", "accent": "#9A3412", "notes": notes})
+        self.assertEqual(hero["meta"]["items"], [{"k": "Scope", "v": "Enterprise"}])
+        self.assertEqual(len(notes), 2)
+
     def test_explicit_page_type_line_wins(self):
         self.assertEqual(rq.analyze("Page type: marketing\nA dashboard product launch site").kind, "marketing")
 

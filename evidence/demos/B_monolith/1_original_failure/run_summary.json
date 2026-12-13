@@ -1,0 +1,27 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "num_ctx": 4096,
+  "started_at": "2026-12-13T08:17:50.924078+00:00",
+  "result": "ERROR",
+  "error": "ComposeError: the plan must include a 'hero' section.",
+  "token_summary": {
+    "total_prompt_tokens": 469,
+    "total_gen_tokens": 450,
+    "inference_calls": 1,
+    "attempts": 0
+  },
+  "elapsed_s": 117.1,
+  "skills_selected": [
+    "design-intelligence",
+    "creative-direction",
+    "premium-frontend-design"
+  ],
+  "log": [
+    "[localforge] ollama 0.40.16 | ws=D:\\Local_Frontend_Inference\\frontend | ctx=4096",
+    "[skills] use_skills=True selected: ['design-intelligence', 'creative-direction', 'premium-frontend-design']",
+    "[compose-page] plan | cap=700 tok",
+    "[error] ComposeError: the plan must include a 'hero' section.",
+    "[error] workspace restored from pre-task snapshot."
+  ],
+  "source_run": "20261213_131750"
+}

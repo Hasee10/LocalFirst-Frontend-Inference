@@ -1,0 +1,15 @@
+{
+  "replayed_from": "2026-12-13T09:32:34.785470+00:00",
+  "tag": "section_intro",
+  "response_text": "{\n  \"title\": \"01_STUDIO_MANIFESTO\",\n  \"body\": [\n    \"MONOLITH does not build websites; we engineer the invisible infrastructure of digital reality. We operate at the intersection of Swiss precision and architectural ambition, stripping away the decorative to reveal the structural integrity required for enterprise-scale digital experiences.\",\n    \"Our philosophy is rooted in restraint: every pixel serves a function, every curve supports a load. By fusing rigorous engineering with avant-garde design systems, we construct platforms that are not merely visible but structurally sound, capable of holding the weight of complex data without compromising aesthetic clarity.\",\n    \"\\\"Architecture is the honest expression of structure.\\\" \u2014 The Monolith Standard\"\n  ],\n  \"pullquote\": \"Architecture is the honest expression of structure.\",\n  \"align\": \"left\"\n}",
+  "original_timing": {
+    "wall_s": 67.227,
+    "load_ms": 16,
+    "prompt_tokens": 467,
+    "gen_tokens": 175,
+    "num_predict": 450,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 67212
+  }
+}

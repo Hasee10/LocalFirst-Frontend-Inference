@@ -48,11 +48,15 @@ _GATE_HINTS = {
 
 class WorkspaceSnapshot:
     """Non-destructive task recovery. Copies workspace source files (excluding SKIP_DIRS) before a
-    task and restores them on failure. Does NOT use git (no reset/clean/branch/history edits), per the
-    repository's single-branch, revert-only policy."""
+    task; on failure restores ONLY the paths this run wrote (tracked via track()): a modified file gets
+    its snapshot content back, a file the run created is removed. Everything else in the workspace —
+    including files an engineer edits or creates while a run is in progress — is left untouched.
+    (V4 fix: the earlier version restored/deleted the whole tree and could discard concurrent human
+    work.) Does NOT use git (no reset/clean/branch/history edits)."""
     def __init__(self, ws: str, snap_dir: str):
         self.ws = ws
         self.base = os.path.join(snap_dir, "pre_task_snapshot")
+        self.touched: set[str] = set()
 
     def _iter(self):
         for root, dirs, files in os.walk(self.ws):
@@ -68,20 +72,24 @@ class WorkspaceSnapshot:
             shutil.copy2(f, dst)
         return self.base
 
-    def restore(self):
-        snap_rel = set()
-        for root, _, files in os.walk(self.base):
-            for fn in files:
-                snap_rel.add(os.path.relpath(os.path.join(root, fn), self.base))
-        for rel in snap_rel:
-            dst = os.path.join(self.ws, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(os.path.join(self.base, rel), dst)
-        for f in self._iter():
-            rel = os.path.relpath(f, self.ws)
-            if rel not in snap_rel:
-                try: os.remove(f)
-                except OSError: pass
+    def track(self, rel_path: str) -> None:
+        """Record a workspace-relative path this run is about to write."""
+        self.touched.add(os.path.normpath(rel_path.replace("/", os.sep)))
+
+    def restore(self) -> list[str]:
+        restored = []
+        for rel in sorted(self.touched):
+            src, dst = os.path.join(self.base, rel), os.path.join(self.ws, rel)
+            if os.path.isfile(src):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+                restored.append(f"restored {rel}")
+            elif os.path.exists(dst):
+                try:
+                    os.remove(dst); restored.append(f"removed {rel} (created by this run)")
+                except OSError:
+                    pass
+        return restored
 
 
 class LocalForgeAgent:
@@ -239,6 +247,7 @@ class LocalForgeAgent:
                 old.splitlines(keepends=True), new.splitlines(keepends=True),
                 fromfile=f"a/{op['path']}", tofile=f"b/{op['path']}"))
             diffs.append({"path": op["path"], "bytes": len(new.encode()), "diff": diff})
+            self.snap.track(os.path.relpath(target, self.ws))   # restore scope = what THIS run wrote
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, "w", encoding="utf-8", newline="\n") as f:
                 f.write(new)

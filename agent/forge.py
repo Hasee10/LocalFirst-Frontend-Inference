@@ -159,7 +159,50 @@ def cmd_compose_page(args, root: Path) -> int:
                     browser=not args.no_browser, budget_override=24,
                     kind="page", profile=args.profile)
     ensure_runtime(cfg.base_url)
+    guard_generated(root, getattr(args, "force", False))
+    if args.project:
+        bp = Path(proj.project_dir(args.project)) / "BRIEF.md"
+        if not bp.is_file():      # keep the brief with its (private) project for explore/status/audit
+            bp.write_text(open(brief, encoding="utf-8").read(), encoding="utf-8")
     report = ComposePageAgent(cfg, project=args.project).run()
+    if report.get("result") == "PASS":
+        stamp_generated(root)
+    return 0 if report.get("result") == "PASS" else 1
+
+
+def cmd_replay(args, root: Path) -> int:
+    """Re-apply the CURRENT validators/composer/gates to a recorded compose-page run's model outputs
+    (zero inference). For runs that failed on a foundation or gate defect that has since been fixed."""
+    from localforge.compose_page import ComposePageAgent
+    from localforge.client import ReplayClient
+    from localforge import project as proj
+    run = Path(args.run)
+    if not run.is_absolute():
+        run = root / run
+    plan_rec = run / "infer_001_plan.json"
+    if not plan_rec.is_file():
+        raise SystemExit(f"[forge] {run} is not a recorded compose-page run (no infer_001_plan.json)")
+    rec = json.loads(plan_rec.read_text(encoding="utf-8"))
+    prompt = rec["request"]["prompt"]
+    brief_text = prompt.split("BRAND / DESIGN BRIEF:\n", 1)[1]
+    for marker in ("\n\nPAGE KIND:", "\n\nAllowed section types:"):
+        brief_text = brief_text.split(marker)[0]
+    if not proj.exists(args.project):
+        proj.create(args.project)
+    proj.set_active(args.project)
+    bp = Path(proj.project_dir(args.project)) / "BRIEF.md"
+    if not bp.is_file():
+        bp.write_text(brief_text.lstrip("﻿"), encoding="utf-8")
+    cfg = build_cfg(root, str(bp), max_output_tokens=None, max_repairs=0, allow_corrective=False,
+                    browser=not args.no_browser, budget_override=24, kind="page")
+    guard_generated(root, args.force)
+    agent = ComposePageAgent(cfg, project=args.project)
+    agent.client = ReplayClient(str(run), agent.run_dir)
+    agent._say(f"[replay] re-applying current validators/composer/gates to {run.name} (0 inference tokens)")
+    report = agent.run()
+    if report.get("result") == "PASS":
+        stamp_generated(root)
+        proj.add_history(args.project, {"event": "replay", "source_run": run.name})
     return 0 if report.get("result") == "PASS" else 1
 
 
@@ -175,7 +218,10 @@ def cmd_refine(args, root: Path) -> int:
                     browser=not args.no_browser, budget_override=6,
                     kind="refine", profile=args.profile)
     ensure_runtime(cfg.base_url)
+    guard_generated(root, getattr(args, "force", False))
     report = RefinePageAgent(cfg, project=args.project, section=args.section).run()
+    if report.get("result") == "PASS":
+        stamp_generated(root)
     return 0 if report.get("result") == "PASS" else 1
 
 
@@ -199,6 +245,42 @@ def cmd_list(args, root: Path) -> int:
     return 0
 
 
+# --------------------------------------------------------------- manual-edit protection (V4)
+def _gen_path(root: Path) -> Path:
+    return root / "frontend" / "src" / "generated" / "pageSpec.ts"
+
+
+def _sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def guard_generated(root: Path, force: bool = False) -> None:
+    """Refuse to overwrite src/generated/pageSpec.ts if an engineer hand-edited it since the engine last
+    wrote it (edits belong in projects/<name>/page.spec.json; `forge adopt` imports them)."""
+    from localforge import project as proj
+    gp = _gen_path(root)
+    if force or not gp.is_file():
+        return
+    cur = gp.read_text(encoding="utf-8")
+    if "Neutral seed" in cur.split("\n", 1)[0]:
+        return
+    stamp = Path(proj.projects_root()) / ".last_written.sha256"
+    last = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
+    if last and last != _sha(cur):
+        raise SystemExit("[forge] src/generated/pageSpec.ts was edited by hand since LocalForge wrote it; "
+                         "refusing to overwrite. Import the edits with: forge.ps1 adopt <project>  "
+                         "(or re-run with -Force to discard them).")
+
+
+def stamp_generated(root: Path) -> None:
+    from localforge import project as proj
+    gp = _gen_path(root)
+    if gp.is_file():
+        (Path(proj.projects_root()) / ".last_written.sha256").write_text(_sha(gp.read_text(encoding="utf-8")),
+                                                                        encoding="utf-8")
+
+
 def cmd_preview(args, root: Path) -> int:
     from localforge import project as proj, compose_page as cp
     if not proj.exists(args.project):
@@ -206,11 +288,150 @@ def cmd_preview(args, root: Path) -> int:
     spec = proj.load_spec(args.project)
     if spec is None:
         raise SystemExit(f"[forge] project {args.project!r} has no page yet; generate first")
+    guard_generated(root, getattr(args, "force", False))
     proj.set_active(args.project)
-    out = root / "frontend" / "src" / "generated" / "pageSpec.ts"
+    out = _gen_path(root)
     out.write_text(cp.page_spec_ts(spec), encoding="utf-8")
+    stamp_generated(root)
     print(f"[forge] active project = {args.project}; wrote {out.relative_to(root)}")
     return 0
+
+
+def cmd_adopt(args, root: Path) -> int:
+    """Import hand edits made in src/generated/pageSpec.ts into the project's accepted spec."""
+    from localforge import project as proj, preferences as pref
+    gp = _gen_path(root)
+    text = gp.read_text(encoding="utf-8")
+    body = text.split("export const pageSpec: PageSpec =", 1)
+    if len(body) != 2:
+        raise SystemExit("[forge] pageSpec.ts is not in the generated format; edit projects/<name>/page.spec.json instead")
+    try:
+        spec = json.loads(body[1].strip().rstrip(";"))
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"[forge] cannot parse hand-edited pageSpec.ts as JSON ({e}); fix it or edit page.spec.json")
+    old = proj.load_spec(args.project) or {}
+    n = pref.diff_count(old, spec)
+    proj.save_spec(args.project, spec)
+    proj.add_history(args.project, {"event": "adopt-manual-edits", "changed_values": n})
+    stamp_generated(root)
+    print(f"[forge] adopted {n} hand-edited value(s) into projects/{args.project}/page.spec.json")
+    return 0
+
+
+def cmd_explore(args, root: Path) -> int:
+    """Zero-token design exploration: n compositions of the accepted content, built once, screenshotted
+    at identical viewports, ranked by the deterministic heuristic. The engineer then selects one."""
+    import subprocess, time as _t
+    from localforge import project as proj, design_rules as dr, compose_page as cp, profiles as profs
+    spec = proj.load_spec(args.project)
+    if spec is None:
+        raise SystemExit(f"[forge] project {args.project!r} has no accepted page; generate first")
+    n = args.n or int(profs.resolve().get("candidates", 3))
+    brief_p = Path(proj.project_dir(args.project)) / "BRIEF.md"
+    brief = brief_p.read_text(encoding="utf-8") if brief_p.is_file() else proj.load_meta(args.project).get("brief", "")
+    cands = dr.candidates(spec, brief, n)
+    cdir = Path(proj.project_dir(args.project)) / "candidates"
+    created = _t.strftime("%Y-%m-%dT%H:%M:%S")
+    for c in cands:
+        d = cdir / str(c["index"]); d.mkdir(parents=True, exist_ok=True)
+        (d / "page.spec.json").write_text(json.dumps(c["page"], indent=2), encoding="utf-8")
+        (d / "decisions.json").write_text(json.dumps({"created": created, "decisions": c["decisions"],
+                                                      "score": c["score"]}, indent=2), encoding="utf-8")
+    gen = root / "frontend" / "src" / "generated" / "candidates.ts"
+    gen.write_text("// GENERATED by forge explore (git-ignored). Deterministic compositions of ONE accepted\n"
+                   "// content plan - zero inference tokens. View with ?candidate=N.\n"
+                   "import type { PageSpec } from '../foundation/page'\n\n"
+                   f"export const candidates: PageSpec[] = {json.dumps([c['page'] for c in cands], indent=2, ensure_ascii=False)}\n",
+                   encoding="utf-8")
+    print(f"[explore] {len(cands)} candidates for {args.project!r} (0 inference tokens):")
+    for c in sorted(cands, key=lambda c: -c["score"]["score"]):
+        print(f"  #{c['index']}  score={c['score']['score']:3d}  {c['decisions']['summary']}")
+    if args.no_shots:
+        return 0
+    ws = root / "frontend"
+    if subprocess.run(["npm.cmd", "run", "build"], cwd=ws).returncode != 0:
+        raise SystemExit("[explore] build failed; candidates saved but not rendered")
+    port = 4174
+    prev = subprocess.Popen(["npm.cmd", "run", "preview", "--", "--port", str(port), "--strictPort"], cwd=ws,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        import urllib.request
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}", timeout=2); break
+            except Exception:
+                _t.sleep(0.5)
+        env = dict(os.environ, BASE_URL=f"http://127.0.0.1:{port}", OUT_DIR=str(cdir), CANDIDATES=str(len(cands)))
+        r = subprocess.run(["node", "tests/shoot.mjs"], cwd=ws, env=env)
+    finally:
+        subprocess.run(["taskkill", "/PID", str(prev.pid), "/T", "/F"], capture_output=True)
+    print(f"[explore] screenshots: {cdir}\\<N>\\screenshot_<width>.png   select: forge.ps1 select {args.project} <N>")
+    return r.returncode
+
+
+def _decide(args, root: Path, accepted: bool) -> int:
+    import time as _t
+    from localforge import project as proj, preferences as pref, design_rules as dr
+    d = Path(proj.project_dir(args.project)) / "candidates" / str(args.candidate)
+    if not (d / "page.spec.json").is_file():
+        raise SystemExit(f"[forge] no candidate {args.candidate} for {args.project!r}; run explore first")
+    cand = json.loads((d / "page.spec.json").read_text(encoding="utf-8"))
+    meta = json.loads((d / "decisions.json").read_text(encoding="utf-8"))
+    created = _t.mktime(_t.strptime(meta["created"], "%Y-%m-%dT%H:%M:%S"))
+    brief_p = Path(proj.project_dir(args.project)) / "BRIEF.md"
+    ev = {"event": "select" if accepted else "reject", "candidate": args.candidate,
+          "reason": args.reason or "", "seconds_to_decision": round(_t.time() - created),
+          "brief_hash": pref.brief_hash(brief_p.read_text(encoding="utf-8") if brief_p.is_file() else ""),
+          "features": pref.features(cand), "score": dr.score(cand)["score"],
+          "checks_failed": [c["check"] for c in dr.score(cand)["checks"] if not c["ok"]]}
+    vr = d / "verify_report.json"
+    if vr.is_file():
+        ev["verification_pass"] = json.loads(vr.read_text(encoding="utf-8")).get("pass")
+    if accepted:
+        old = proj.load_spec(args.project) or {}
+        ev["values_changed_vs_previous"] = pref.diff_count(old, cand)
+        proj.save_spec(args.project, cand)
+        proj.add_history(args.project, {"event": "select-candidate", "candidate": args.candidate,
+                                        "direction": cand.get("tokens", {}).get("direction")})
+    path = pref.record(args.project, ev)
+    print(f"[forge] {'selected' if accepted else 'rejected'} candidate {args.candidate}; preference logged -> {path}")
+    if accepted:
+        print(f"[forge] now: forge.ps1 preview {args.project}   (renders + verifies the selected design)")
+    return 0
+
+
+def cmd_select(args, root: Path) -> int:
+    return _decide(args, root, True)
+
+
+def cmd_reject(args, root: Path) -> int:
+    return _decide(args, root, False)
+
+
+def cmd_status(args, root: Path) -> int:
+    from localforge import project as proj, profiles as profs, preferences as pref
+    name = args.project or proj.active()
+    try:
+        prof = profs.resolve(); print(f"profile : {prof['name']} ({prof['model']}, ctx {prof['num_ctx']})")
+    except profs.ProfileError as e:
+        print(f"profile : INVALID - {e}")
+    print(f"active  : {proj.active() or '-'}")
+    if not name:
+        return 0
+    meta = proj.load_meta(name); spec = proj.load_spec(name)
+    print(f"project : {name}  created {meta.get('created')}")
+    if spec:
+        print(f"page    : {spec.get('brand')}  direction={spec.get('tokens', {}).get('direction')}  "
+              f"sections={[s['id'] + ':' + s['type'] for s in spec.get('sections', [])]}")
+    else:
+        print("page    : (none yet - generate first)")
+    for h in meta.get("history", [])[-5:]:
+        print(f"history : {h}")
+    fb = pref.load(name)
+    if fb:
+        print(f"feedback: {len(fb)} decision(s) recorded (projects/{name}/feedback.jsonl)")
+    return 0
+
 
 
 def cmd_export(args, root: Path) -> int:
@@ -338,6 +559,7 @@ def main() -> int:
     pg.add_argument("--allow-corrective", action="store_true",
                     help="permit one corrective inference retry per call even when --max-repairs 0")
     pg.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+    pg.add_argument("--force", action="store_true", help="overwrite hand edits in src/generated/pageSpec.ts")
 
     rf = sub.add_parser("refine", help="refine ONE section of a project (zero-token when deterministic)")
     rf.add_argument("--project", required=True, help="project name")
@@ -347,6 +569,7 @@ def main() -> int:
     rf.add_argument("--max-repairs", type=int, choices=(0, 1), default=0)
     rf.add_argument("--allow-corrective", action="store_true")
     rf.add_argument("--no-browser", action="store_true", help="skip browser gates (build only)")
+    rf.add_argument("--force", action="store_true", help="overwrite hand edits in src/generated/pageSpec.ts")
 
     nw = sub.add_parser("new", help="create a new independent project")
     nw.add_argument("--name", required=True)
@@ -356,10 +579,32 @@ def main() -> int:
 
     pv = sub.add_parser("preview", help="make a project active: write its PageSpec into the app")
     pv.add_argument("--project", required=True)
+    pv.add_argument("--force", action="store_true", help="overwrite hand edits in src/generated/pageSpec.ts")
 
     ex = sub.add_parser("export", help="export a self-contained, runtime-independent buildable copy")
     ex.add_argument("--project", required=True)
     ex.add_argument("--dir", required=True, help="destination directory (must not exist)")
+
+    rp = sub.add_parser("replay", help="re-validate + re-render a recorded run's model outputs (0 tokens)")
+    rp.add_argument("--run", required=True, help="evidence/agent_runs/<timestamp> of a compose-page run")
+    rp.add_argument("--project", required=True)
+    rp.add_argument("--no-browser", action="store_true")
+    rp.add_argument("--force", action="store_true")
+
+    exp = sub.add_parser("explore", help="zero-token design candidates of the accepted page (+ screenshots)")
+    exp.add_argument("--project", required=True)
+    exp.add_argument("--n", type=int, help="number of candidates (default: profile setting)")
+    exp.add_argument("--no-shots", action="store_true", help="save candidates without building/screenshotting")
+    for nm, hp in (("select", "accept a candidate as the project's page (logs the preference)"),
+                   ("reject", "record that a candidate was rejected (and why)")):
+        sp = sub.add_parser(nm, help=hp)
+        sp.add_argument("--project", required=True)
+        sp.add_argument("--candidate", type=int, required=True)
+        sp.add_argument("--reason", help="why (stored locally in feedback.jsonl)")
+    ad = sub.add_parser("adopt", help="import hand edits from src/generated/pageSpec.ts into the project")
+    ad.add_argument("--project", required=True)
+    st = sub.add_parser("status", help="profile, active project, page summary, history")
+    st.add_argument("--project")
 
     dr = sub.add_parser("doctor", help="hardware + runtime + model inventory + profile recommendation")
     dr.add_argument("--probe", action="store_true", help="run REAL capability probes on the profile model")
@@ -381,7 +626,9 @@ def main() -> int:
     dispatch = {"create": cmd_create, "patch": cmd_patch, "compose": cmd_compose,
                 "compose-page": cmd_compose_page, "refine": cmd_refine,
                 "new": cmd_new, "list": cmd_list, "preview": cmd_preview, "export": cmd_export,
-                "doctor": cmd_doctor, "profile": cmd_profile}
+                "doctor": cmd_doctor, "profile": cmd_profile, "explore": cmd_explore, "select": cmd_select,
+                "reject": cmd_reject, "adopt": cmd_adopt, "status": cmd_status,
+                "replay": cmd_replay}
     fn = dispatch.get(args.mode)
     if fn:
         return fn(args, root)

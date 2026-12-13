@@ -42,9 +42,11 @@ _LINE_RULES = [
     ("form", r"\bform\b|\bintake\b|\bsubmission\b|\bsettings\b|\brequest\b"),
     ("process", r"\bprocess\b|\bstages?\b|\bsteps?\b|\bworkflow\b|\bhow it works\b|\bmethodology\b|\btimeline\b"),
     ("metrics", r"\bmetrics?\b|\bkpis?\b|\bstatistics\b|\bfigures\b|\bat a glance\b|\bsummary cards?\b"),
-    ("showcase", r"\bshowcases?\b|\bprojects?\b|\bcase stud(?:y|ies)\b|\bportfolio\b|\bselected work\b|\bproducts?\b|\buse cases?\b"),
-    ("feature-grid", r"\bcapabilit(?:y|ies)\b|\bfeatures?\b|\bservices\b|\bofferings?\b|\bbenefits?\b|\bexpertise\b"),
-    ("editorial", r"\bintroduction\b|\bintro\b|\bstory\b|\babout\b|\bmanifesto\b|\bphilosophy\b|\beditorial\b|\bmission\b"),
+    ("showcase", r"\bshowcases?\b|\bcase stud(?:y|ies)\b|\bportfolio\b|\bselected work\b|\bgallery\b"),
+    ("feature-grid", r"\bcapabilit(?:y|ies)\b|\bfeatures?\b|\bservices\b|\bofferings?\b|\bbenefits?\b|\bexpertise\b|\bmodules\b"),
+    ("editorial", r"\bintroduc\w*|\bintro\b|\bstory\b|\babout\b|\bmanifesto\b|\bphilosophy\b|\beditorial\b|\bmission\b"),
+    # weaker showcase cues come AFTER editorial so "Product story" is a story, not a showcase
+    ("showcase", r"\bprojects?\b|\bproducts?\b|\buse cases?\b|\bselected\b"),
     ("scene", r"\b3d\b|\bwebgl\b|\bsculpture\b|\binteractive model\b"),
 ]
 _3D = r"\b3d\b|\bwebgl\b|\bthree\.?js\b|\bsculpture\b|\bexploded\b"
@@ -128,8 +130,11 @@ def analyze(brief: str) -> Requirements:
         v = m.group(1)
         req.count = int(v) if v.isdigit() else _WORDNUM[v]
 
-    # The first numbered list in a brief that talks about sections is the requested structure.
-    if "section" in low:
+    # The first numbered list is the requested structure. When the brief explicitly talks about sections
+    # every item must map to a section type (strict); otherwise (e.g. an application brief listing its
+    # screens) the list is used only if every item maps, so unrelated numbered lists are ignored.
+    strict = "section" in low
+    if True:
         items = re.findall(r"(?m)^\s*(\d{1,2})[.)]\s+(.+?)\s*$", text)
         seq, last = [], 0
         for n, line in items:
@@ -138,6 +143,8 @@ def analyze(brief: str) -> Requirements:
                     break
                 continue
             seq.append(line); last = int(n)
+        if not strict and (not seq or any(classify_line(l) is None for l in seq)):
+            seq = []
         for i, line in enumerate(seq):
             typ = classify_line(line)
             if typ is None:
