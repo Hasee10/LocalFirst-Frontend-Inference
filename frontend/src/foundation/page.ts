@@ -59,11 +59,19 @@ export interface EditorialConfig {
   align: Align
 }
 
-export interface ShowcaseItem { tag?: string; title: string; body: string }
+export type ShowcaseVisualKind = 'signal' | 'bars' | 'nodes'
+export interface ShowcaseItem {
+  tag?: string
+  title: string
+  body: string
+  visual?: ShowcaseVisualKind   // which verified example-data visual to render (default cycles)
+  image?: string                // OR an engineer-supplied image URL/path (overrides visual)
+  imageAlt?: string
+}
 export interface ShowcaseConfig {
   eyebrow?: string
   title?: string
-  alternate: boolean       // alternate the accent block side row-to-row
+  alternate: boolean       // alternate the visual side row-to-row
   items: ShowcaseItem[]
 }
 

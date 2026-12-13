@@ -4,7 +4,11 @@
 import { SectionHead } from './Section'
 import { Scene3D } from '../Scene3D'
 import { OrbitalScene } from '../OrbitalScene'
-import type { EditorialConfig, ShowcaseConfig, ProcessConfig, MetricsConfig, SceneSectionConfig } from '../page'
+import { ShowcaseVisual } from './ShowcaseVisual'
+import type { EditorialConfig, ShowcaseConfig, ProcessConfig, MetricsConfig, SceneSectionConfig,
+  ShowcaseVisualKind } from '../page'
+
+const VISUAL_CYCLE: ShowcaseVisualKind[] = ['signal', 'bars', 'nodes']
 
 export function SceneSection({ config }: { config: SceneSectionConfig }) {
   const cfg = config
@@ -67,9 +71,12 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
                 <p style={{ margin: 0, fontFamily: 'var(--lf-text)', fontSize: '1.02rem', lineHeight: 1.6,
                   color: 'var(--lf-muted)', maxWidth: '46ch' }}>{it.body}</p>
               </div>
-              <div aria-hidden="true" style={{ order: flip ? 1 : 2, minHeight: 180, borderRadius: 4,
-                background: 'linear-gradient(135deg, color-mix(in srgb, var(--lf-accent) 85%, var(--lf-ink-0)), '
-                  + 'color-mix(in srgb, var(--lf-accent) 30%, var(--lf-surface-0)))' }} />
+              <div style={{ order: flip ? 1 : 2 }}>
+                {it.image
+                  ? <img src={it.image} alt={it.imageAlt || ''} loading="lazy"
+                      style={{ width: '100%', borderRadius: 4, display: 'block' }} />
+                  : <ShowcaseVisual kind={it.visual || VISUAL_CYCLE[i % 3]} seed={(it.title || '') + i} />}
+              </div>
             </article>
           )
         })}
@@ -85,14 +92,15 @@ export function Process({ config }: { config: ProcessConfig }) {
     <div>
       <SectionHead eyebrow={cfg.eyebrow} title={cfg.title} />
       <ol style={{
-        listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: horizontal ? '1.5rem' : '0',
-        gridTemplateColumns: horizontal ? 'repeat(auto-fit, minmax(200px, 1fr))' : '1fr',
+        listStyle: 'none', margin: 0, padding: 0, display: 'grid',
+        gap: horizontal ? '1.5rem' : '1.5rem 2.5rem',
+        gridTemplateColumns: horizontal
+          ? 'repeat(auto-fit, minmax(200px, 1fr))'
+          : 'repeat(auto-fit, minmax(300px, 1fr))',
       }}>
         {cfg.steps.map((s, i) => (
           <li key={i} style={{
             display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1rem', alignItems: 'start',
-            paddingBlock: horizontal ? 0 : '1.1rem',
-            borderTop: !horizontal && i > 0 ? '1px solid color-mix(in srgb, var(--lf-ink) 14%, transparent)' : 'none',
           }}>
             <span aria-hidden="true" style={{
               fontFamily: 'var(--lf-display)', fontVariantNumeric: 'tabular-nums', fontWeight: 700,

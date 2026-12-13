@@ -169,7 +169,10 @@ def section_schema(stype: str) -> dict:
     if stype == "showcase":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "alternate": {"type": "boolean"},
-            "items": {"type": "array", "items": S(tag=STR, title=STR, body=STR)}},
+            "items": {"type": "array", "items": {"type": "object", "properties": {
+                "tag": STR, "title": STR, "body": STR,
+                "visual": {"type": "string", "enum": ["signal", "bars", "nodes"]}},
+                "required": ["title", "body"]}}},
             "required": ["items"]}
     if stype == "process":
         return {"type": "object", "properties": {
@@ -234,13 +237,19 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
         return cfg
     if stype == "showcase":
         items = _list(raw, "items", 2, 3, "items")
+        sc_items = []
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            entry = {"tag": _str(it, "tag", 20, "tag") if it.get("tag") else "",
+                     "title": _str(it, "title", 60, "it.title"),
+                     "body": _str(it, "body", 200, "it.body")}
+            if it.get("visual") in ("signal", "bars", "nodes"):
+                entry["visual"] = it["visual"]
+            sc_items.append(entry)
         return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
                 "title": _str(raw, "title", 80, "title") if raw.get("title") else "",
-                "alternate": bool(raw.get("alternate", True)),
-                "items": [{"tag": _str(it, "tag", 20, "tag") if it.get("tag") else "",
-                           "title": _str(it, "title", 60, "it.title"),
-                           "body": _str(it, "body", 200, "it.body")}
-                          for it in items if isinstance(it, dict)]}
+                "alternate": bool(raw.get("alternate", True)), "items": sc_items}
     if stype == "process":
         steps = _list(raw, "steps", 3, 5, "steps")
         return {"title": _str(raw, "title", 80, "title"),

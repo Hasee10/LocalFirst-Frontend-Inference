@@ -14,9 +14,9 @@ const FONT_STACKS: Record<DisplayFamily, string> = {
 const TEXT_STACK = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
 
 const SECTION_GAP: Record<Density, string> = {
-  compact: 'clamp(2.5rem, 1.5rem + 4vw, 4.5rem)',
-  comfortable: 'clamp(3.5rem, 2rem + 6vw, 7rem)',
-  spacious: 'clamp(5rem, 3rem + 8vw, 10rem)',
+  compact: 'clamp(2.25rem, 1.5rem + 3vw, 4rem)',
+  comfortable: 'clamp(3rem, 2rem + 4.5vw, 5.5rem)',
+  spacious: 'clamp(4.5rem, 3rem + 7vw, 8.5rem)',
 }
 
 // Derive an AA-legible accent TEXT color on the surface (the raw accent is tuned for accentInk-on-accent

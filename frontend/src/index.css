@@ -11,6 +11,10 @@ html, body { margin: 0; }
 .lf-focus:focus-visible,
 .lf-focus:focus { outline: 3px solid var(--lf-ink); outline-offset: 3px; border-radius: 2px; }
 
+/* Nav links: subtle underline affordance on hover/focus for usability. */
+.lf-nav-link { text-underline-offset: 4px; }
+.lf-nav-link:hover, .lf-nav-link:focus-visible { text-decoration: underline; color: var(--lf-ink); }
+
 /* Restrained entrance; only when the user has not asked to reduce motion. */
 @media (prefers-reduced-motion: no-preference) {
   .lf-rise { animation: lf-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }

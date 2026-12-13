@@ -25,9 +25,9 @@ export function Nav({ brand, nav }: { brand: string; nav: NavSpec }) {
           }}>
             {nav.links.map((l, i) => (
               <li key={i}>
-                <a href={l.href} className="lf-focus" style={{
-                  fontFamily: 'var(--lf-text)', fontSize: '0.95rem', fontWeight: 550,
-                  color: 'var(--lf-muted)', textDecoration: 'none',
+                <a href={l.href} className="lf-focus lf-nav-link" style={{
+                  fontFamily: 'var(--lf-text)', fontSize: '0.95rem', fontWeight: 600,
+                  color: 'color-mix(in srgb, var(--lf-ink) 82%, var(--lf-surface))', textDecoration: 'none',
                 }}>{l.label}</a>
               </li>
             ))}
