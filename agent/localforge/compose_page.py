@@ -606,7 +606,7 @@ def export_project(root, name: str, dest) -> str:
     if dest.exists():
         raise proj.ProjectError(f"export dir already exists: {dest} (choose a new path)")
     src = Path(root) / "frontend"
-    ignore = shutil.ignore_patterns("node_modules", "dist", ".vite", "*.log", "preview.*.log",
+    ignore = shutil.ignore_patterns("node_modules", "dist", "dist-ssr", ".vite", "*.log", "preview.*.log",
                                     "test-results", "*.md",
                                     "*.spec.json", ".env", ".env.*")
     shutil.copytree(src, dest, ignore=ignore)

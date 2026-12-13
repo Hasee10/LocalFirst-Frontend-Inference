@@ -9,7 +9,7 @@
     "pretypecheck": "node scripts/ensure-generated.mjs",
     "typecheck": "tsc --noEmit",
     "prebuild": "node scripts/ensure-generated.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "verify": "node tests/verify.mjs"
   },

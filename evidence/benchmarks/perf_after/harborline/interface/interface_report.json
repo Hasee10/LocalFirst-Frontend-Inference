@@ -1,0 +1,71 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "checks": {
+    "filter_narrows_rows": {
+      "ok": true,
+      "detail": {
+        "total": 5,
+        "needle": "HL-90",
+        "filtered": 1,
+        "status": "1 of 5 rows"
+      }
+    },
+    "filter_empty_state": {
+      "ok": true,
+      "detail": {}
+    },
+    "sort_toggles": {
+      "ok": true,
+      "detail": {
+        "before": [
+          "In Transit",
+          "Customs Hold",
+          "Delivered",
+          "Departed",
+          "Pending Gate-In"
+        ],
+        "asc": [
+          "Customs Hold",
+          "Delivered",
+          "Departed",
+          "In Transit",
+          "Pending Gate-In"
+        ],
+        "desc": [
+          "Pending Gate-In",
+          "In Transit",
+          "Departed",
+          "Delivered",
+          "Customs Hold"
+        ],
+        "sortAttr": "ascending"
+      }
+    },
+    "example_data_labelled": {
+      "ok": true,
+      "detail": {}
+    },
+    "empty_submit_shows_errors_and_focuses": {
+      "ok": true,
+      "detail": {
+        "errors": [
+          "Shipment ID is required.",
+          "Origin Terminal is required.",
+          "Destination Terminal is required.",
+          "Container Count is required."
+        ]
+      }
+    },
+    "valid_submit_is_honest_without_backend": {
+      "ok": true,
+      "detail": {
+        "msg": "Validated locally. No backend is connected yet, so nothing was sent."
+      }
+    },
+    "runtime_errors": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "pass": true
+}

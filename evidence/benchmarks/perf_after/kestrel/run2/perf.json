@@ -1,0 +1,94 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "at": "2026-12-13T17:42:00.461Z",
+  "profiles": {
+    "desktop": {
+      "throttling": {
+        "cpu": 1,
+        "network": null
+      },
+      "load_event_ms": 2906,
+      "fcp_ms": 612,
+      "lcp_ms": 612,
+      "cls": 0,
+      "long_task_ms": 649,
+      "interaction_latency_ms_max": 48,
+      "interactions_observed": 7,
+      "slowest_events": [
+        "pointerdown:48",
+        "pointerup:48",
+        "click:48",
+        "keydown:40",
+        "keyup:40"
+      ],
+      "transfer_bytes": {
+        "js": 1030156,
+        "css": 34986,
+        "font": 70544,
+        "other": 22253
+      },
+      "has_3d": true,
+      "canvas_dpr": 1,
+      "fps_scene_in_view": {
+        "fps": 60,
+        "frame_ms_p95": 16.8
+      },
+      "fps_scene_scrolled_away": {
+        "fps": 60,
+        "frame_ms_p95": 16.9
+      },
+      "runtime_errors": [],
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "throttling": {
+        "cpu": 4,
+        "network": {
+          "latency": 150,
+          "downloadThroughput": 200000,
+          "uploadThroughput": 93750
+        }
+      },
+      "load_event_ms": 10333,
+      "fcp_ms": 4688,
+      "lcp_ms": 4688,
+      "cls": 0,
+      "long_task_ms": 4734,
+      "interaction_latency_ms_max": 168,
+      "interactions_observed": 7,
+      "slowest_events": [
+        "pointerdown:168",
+        "pointerup:168",
+        "click:168",
+        "keydown:128",
+        "keydown:88"
+      ],
+      "transfer_bytes": {
+        "js": 1030156,
+        "css": 34986,
+        "font": 70544,
+        "other": 22253
+      },
+      "has_3d": false,
+      "canvas_dpr": 1,
+      "fps_scene_in_view": {
+        "fps": 10,
+        "frame_ms_p95": 449.9
+      },
+      "fps_scene_scrolled_away": {
+        "fps": 60,
+        "frame_ms_p95": 16.8
+      },
+      "runtime_errors": [],
+      "horizontal_overflow": false
+    }
+  },
+  "note": "lab measurements on one machine (headless, software WebGL); INP is a lab proxy, not field data",
+  "targets": {
+    "lcp_le_2500ms_mobile": false,
+    "cls_le_0_1": true,
+    "interaction_le_200ms_lab": true,
+    "zero_runtime_errors": true,
+    "zero_overflow": true
+  }
+}

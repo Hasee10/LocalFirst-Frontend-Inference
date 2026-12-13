@@ -1,0 +1,101 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "cpu": 4,
+  "nav": {
+    "responseEnd": 190,
+    "domInteractive": 478,
+    "dcl": 8684,
+    "load": 8795
+  },
+  "paint": {
+    "first-paint": 5268,
+    "first-contentful-paint": 5268
+  },
+  "resources": [
+    {
+      "name": "inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "type": "link",
+      "start": 343,
+      "end": 1214,
+      "kb": 47
+    },
+    {
+      "name": "archivo-latin-wght-normal-E0tuGl4L.woff2",
+      "type": "link",
+      "start": 350,
+      "end": 1090,
+      "kb": 34
+    },
+    {
+      "name": "index-CaPors7z.js",
+      "type": "script",
+      "start": 354,
+      "end": 1306,
+      "kb": 60
+    },
+    {
+      "name": "index-BG4q74v_.css",
+      "type": "link",
+      "start": 360,
+      "end": 718,
+      "kb": 9
+    },
+    {
+      "name": "favicon.svg",
+      "type": "other",
+      "start": 10697,
+      "end": 10899,
+      "kb": 0
+    }
+  ],
+  "longtasks": [
+    [
+      5046,
+      69
+    ],
+    [
+      8044,
+      759
+    ],
+    [
+      9176,
+      1349
+    ],
+    [
+      10793,
+      113
+    ],
+    [
+      10915,
+      239
+    ],
+    [
+      11162,
+      107
+    ],
+    [
+      11399,
+      150
+    ],
+    [
+      11551,
+      135
+    ],
+    [
+      11695,
+      78
+    ],
+    [
+      11863,
+      319
+    ]
+  ],
+  "lcp": [
+    [
+      5268,
+      "H1.lf-title",
+      19458
+    ]
+  ],
+  "htmlTextChars": 2311
+}

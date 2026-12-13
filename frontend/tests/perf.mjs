@@ -97,6 +97,7 @@ try {
       throttling: { cpu: prof.cpu, network: prof.net }, load_event_ms: load_ms,
       fcp_ms: Math.round(p.fcp), lcp_ms: Math.round(p.lcp), cls: +p.cls.toFixed(4), long_task_ms: Math.round(p.longtask),
       interaction_latency_ms_max: ev.length ? Math.round(ev[0]) : null, interactions_observed: ev.length,
+      slowest_events: [...p.events].sort((a, b) => b.d - a.d).slice(0, 5).map((e) => `${e.name}:${Math.round(e.d)}`),
       transfer_bytes: bytes, has_3d: hasScene, canvas_dpr: dpr,
       fps_scene_in_view: atTop, fps_scene_scrolled_away: away, runtime_errors: errors, horizontal_overflow: overflow,
     }

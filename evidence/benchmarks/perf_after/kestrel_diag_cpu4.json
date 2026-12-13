@@ -1,0 +1,112 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "cpu": 4,
+  "nav": {
+    "responseEnd": 195,
+    "domInteractive": 468,
+    "dcl": 4855,
+    "load": 4903
+  },
+  "paint": {
+    "first-paint": 3864,
+    "first-contentful-paint": 3864
+  },
+  "resources": [
+    {
+      "name": "inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "type": "link",
+      "start": 357,
+      "end": 1178,
+      "kb": 47
+    },
+    {
+      "name": "space-grotesk-latin-wght-normal-BhU9QXUp",
+      "type": "link",
+      "start": 368,
+      "end": 941,
+      "kb": 22
+    },
+    {
+      "name": "index-Ch6wCa7f.js",
+      "type": "script",
+      "start": 373,
+      "end": 1254,
+      "kb": 59
+    },
+    {
+      "name": "index-BPPwsbiM.css",
+      "type": "link",
+      "start": 376,
+      "end": 723,
+      "kb": 9
+    },
+    {
+      "name": "favicon.svg",
+      "type": "other",
+      "start": 5945,
+      "end": 6120,
+      "kb": 0
+    },
+    {
+      "name": "SceneView-BAiqCnY2.js",
+      "type": "script",
+      "start": 6615,
+      "end": 7913,
+      "kb": 219
+    }
+  ],
+  "longtasks": [
+    [
+      4670,
+      236
+    ],
+    [
+      5293,
+      579
+    ],
+    [
+      6131,
+      88
+    ],
+    [
+      6307,
+      311
+    ],
+    [
+      6785,
+      229
+    ],
+    [
+      7957,
+      78
+    ],
+    [
+      8044,
+      219
+    ],
+    [
+      8291,
+      275
+    ],
+    [
+      8632,
+      111
+    ],
+    [
+      8763,
+      78
+    ],
+    [
+      8841,
+      59
+    ]
+  ],
+  "lcp": [
+    [
+      3864,
+      "H1.lf-title",
+      22338
+    ]
+  ],
+  "htmlTextChars": 2038
+}

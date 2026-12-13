@@ -4,6 +4,7 @@
 try { $v = Invoke-RestMethod "$LF_BASEURL/api/version" -TimeoutSec 2 } catch { $v = $null }
 if ($v) { Write-Host "Already running: Ollama $($v.version) on $LF_HOST"; return }
 
+if (-not (Test-Path $LF_BIN)) { Write-Host "No Ollama binary at $LF_BIN. Run: python scripts\setup.py --help"; exit 3 }
 $proc = Start-Process -FilePath $LF_BIN -ArgumentList "serve" -PassThru -WindowStyle Hidden `
           -RedirectStandardError $LF_LOG -RedirectStandardOutput "$LF_LOG.out"
 $proc.Id | Out-File -FilePath $LF_PIDFILE -Encoding ascii

@@ -13,6 +13,12 @@ import type { SceneCtx } from './SceneHost'
 
 const DRIFT: Record<MotionPreset, number> = { none: 0, calm: 0.12, lively: 0.28 }
 
+function mixHex(a: string, b: string, t: number): string {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
+  if (!/^#[0-9a-fA-F]{6}$/.test(a) || !/^#[0-9a-fA-F]{6}$/.test(b)) return a
+  return '#' + [0, 1, 2].map((i) => Math.round(p(a, i) * t + p(b, i) * (1 - t)).toString(16).padStart(2, '0')).join('')
+}
+
 function Edges({ geo, color, opacity = 0.75 }: { geo: THREE.BufferGeometry; color: string; opacity?: number }) {
   const edges = useMemo(() => new THREE.EdgesGeometry(geo, 25), [geo])
   return (
@@ -28,10 +34,14 @@ function Assembly({ ctx, accent, motion, material, interaction }:
   const layers = useRef<(THREE.Group | null)[]>([])
   const hover = useRef(0)
   const explode = useRef(0)
+  const breath = useRef(0)
   const follow = usePointerFollow([0.18, 0.45])
   const mp = materialProps(material)
+  // Part colours must contrast with the band the scene sits on (dark OR light): parts tinted with the band
+  // colour, or fully metallic with no environment to reflect, vanish on dark bands (KESTREL release gate).
   const body = ctx.theme.ink
-  const light = ctx.theme.surface
+  const light = mixHex(ctx.theme.ink, ctx.theme.surface, 0.62)
+  const shell = { metalness: Math.min(mp.metalness, 0.45), roughness: Math.max(mp.roughness, 0.35) }
   const chipCount = ctx.lowQuality ? 10 : 22
   const pinCount = ctx.lowQuality ? 16 : 36
 
@@ -83,7 +93,11 @@ function Assembly({ ctx, accent, motion, material, interaction }:
     const usePointer = interaction !== 'scroll'
     // Scroll explodes most in the middle of the viewport pass; pointer hover adds separation.
     const s = useScroll ? Math.sin(Math.min(1, ctx.scroll.current * 1.25) * Math.PI) : 0.35
-    const target = Math.min(1, Math.max(s, usePointer ? hover.current : 0))
+    // Idle "breathing" of the layers (motion allowed only): the exploded structure stays legible as
+    // modular even when the visitor is not scrolling. Off under prefers-reduced-motion / motion 'none'.
+    breath.current += dt
+    const idle = ctx.reduce || motion === 'none' ? 0 : 0.12 * Math.sin(breath.current * 1.3)
+    const target = Math.min(1, Math.max(0, Math.max(s, usePointer ? hover.current : 0) + idle))
     explode.current += (target - explode.current) * Math.min(1, dt * 3)
     layers.current.forEach((g, i) => { if (g) g.position.y = REST[i] + SPREAD[i] * explode.current * 1.4 })
     if (root.current) {
@@ -109,7 +123,7 @@ function Assembly({ ctx, accent, motion, material, interaction }:
         <Edges geo={geos.plate} color={light} opacity={0.5} />
       </group>
       <group ref={setL(2)}>
-        <mesh geometry={geos.ring}><meshStandardMaterial color={light} side={THREE.DoubleSide} {...mp} /></mesh>
+        <mesh geometry={geos.ring}><meshStandardMaterial color={light} side={THREE.DoubleSide} {...shell} /></mesh>
       </group>
       <group ref={setL(3)}>
         <mesh geometry={geos.core}><meshStandardMaterial color={accent} {...mp} /></mesh>
@@ -117,11 +131,11 @@ function Assembly({ ctx, accent, motion, material, interaction }:
       </group>
       <group ref={setL(4)}>
         <instancedMesh ref={pinRef} args={[geos.pin, undefined, pinCount]}>
-          <meshStandardMaterial color={light} metalness={0.9} roughness={0.2} />
+          <meshStandardMaterial color={light} metalness={0.4} roughness={0.35} />
         </instancedMesh>
       </group>
       <group ref={setL(5)}>
-        <mesh geometry={geos.cap}><meshStandardMaterial color={body} {...mp} /></mesh>
+        <mesh geometry={geos.cap}><meshStandardMaterial color={body} {...shell} /></mesh>
         <Edges geo={geos.cap} color={accent} />
       </group>
     </group>

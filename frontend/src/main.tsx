@@ -1,5 +1,5 @@
 import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App'
 // Self-hosted fonts (SIL OFL 1.1, @fontsource; provenance: docs/ASSETS.md). @font-face rules only:
 // the browser downloads just the faces + unicode ranges a page actually renders. No CDN requests.
@@ -11,8 +11,15 @@ import '@fontsource-variable/space-grotesk/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+const el = document.getElementById('root')!
+const tree = <React.StrictMode><App /></React.StrictMode>
+// Prerendered builds ship the page HTML (scripts/prerender.mjs): hydrate it. Candidate previews
+// (?candidate=N) and the dev server render client-side, because their markup differs from the prerender.
+const candidate = new URLSearchParams(window.location.search).has('candidate')
+if (el.hasAttribute('data-prerendered') && !candidate) {
+  hydrateRoot(el, tree)
+} else {
+  el.removeAttribute('data-prerendered')
+  el.textContent = ''
+  createRoot(el).render(tree)
+}

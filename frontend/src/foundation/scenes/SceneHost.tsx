@@ -2,7 +2,8 @@
 // One place implements the non-negotiables so each scene only describes geometry:
 //  - synchronous WebGL detection + an accessible static fallback
 //  - prefers-reduced-motion (autonomous motion off; user-driven pointer/scroll stays)
-//  - adaptive quality: low tier on small screens / few cores, then runtime DPR drop if FPS < ~40
+//  - adaptive quality: low tier on small screens / few cores, runtime DPR drop if FPS < ~40, then
+//    on-demand rendering if still < ~20 FPS (measured capability, not user-agent guessing)
 //  - offscreen suspension (IntersectionObserver -> frameloop 'never')
 //  - scroll progress of the host through the viewport (0..1) in a ref (no React re-renders)
 //  - theme colors read from the page's CSS variables, so scenes match the art direction
@@ -28,19 +29,41 @@ function detectWebGL(): boolean {
   } catch { return false }
 }
 
-/** Drops the device-pixel-ratio once if the first ~90 frames average below ~40 FPS. */
-function AdaptiveDpr() {
+/** Adaptive quality: drop the device-pixel-ratio once if the first ~90 frames average below ~40 FPS; if a
+ * second window (~60 frames) at DPR 1 is still below ~20 FPS, the device cannot animate this scene
+ * smoothly, so switch to on-demand rendering (onLowPower). The scene stays visible and still responds
+ * to pointer/scroll, but no longer burns the main thread every frame (protects interaction latency). */
+function AdaptiveQuality({ onLowPower }: { onLowPower: () => void }) {
   const setDpr = useThree((s) => s.setDpr)
-  const acc = useRef({ n: 0, t: 0, done: false })
+  const acc = useRef({ n: 0, t: 0, phase: 0 })
   useFrame((_, dt) => {
     const a = acc.current
-    if (a.done) return
+    if (a.phase > 1) return
     a.n += 1; a.t += dt
-    if (a.n >= 90) {
-      a.done = true
-      if (a.n / a.t < 40) setDpr(1)
+    const need = a.phase === 0 ? 90 : 60
+    if (a.n < need) return
+    const fps = a.n / a.t
+    if (a.phase === 0) {
+      if (fps < 40) { setDpr(1); a.phase = 1 } else a.phase = 2
+    } else {
+      if (fps < 20) onLowPower()
+      a.phase = 2
     }
+    a.n = 0; a.t = 0
   })
+  return null
+}
+
+/** In on-demand mode, render a frame whenever the visitor moves the pointer or scrolls. */
+function DemandDriver({ host }: { host: HTMLElement | null }) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    const kick = () => { for (let i = 0; i < 8; i++) invalidate() }
+    host?.addEventListener('pointermove', kick)
+    window.addEventListener('scroll', kick, { passive: true })
+    kick()
+    return () => { host?.removeEventListener('pointermove', kick); window.removeEventListener('scroll', kick) }
+  }, [host, invalidate])
   return null
 }
 
@@ -89,6 +112,7 @@ export interface SceneHostProps {
 export function SceneHost({ label, accent, bare = false, aspect = '1 / 1', camera, children }: SceneHostProps) {
   const [webgl] = useState(() => (typeof document !== 'undefined' ? detectWebGL() : true))
   const [active, setActive] = useState(true)
+  const [lowPower, setLowPower] = useState(false)
   const hostRef = useRef<HTMLDivElement>(null)
   const scroll = useRef(0)
   const [theme, setTheme] = useState<SceneTheme>({ surface: '#F3F1EB', ink: '#141210', accent })
@@ -145,11 +169,13 @@ export function SceneHost({ label, accent, bare = false, aspect = '1 / 1', camer
     )
   }
   return (
-    <div ref={hostRef} role="img" aria-label={label} style={box} data-lf-scene="">
-      <Canvas aria-hidden="true" dpr={lowQuality ? [1, 1.5] : [1, 2]} frameloop={active ? 'always' : 'never'}
+    <div ref={hostRef} role="img" aria-label={label} style={box} data-lf-scene="" data-lf-lowpower={lowPower ? '' : undefined}>
+      <Canvas aria-hidden="true" dpr={lowQuality ? [1, 1.5] : [1, 2]}
+        frameloop={!active ? 'never' : lowPower ? 'demand' : 'always'}
         gl={{ antialias: !lowQuality, alpha: true, powerPreference: 'high-performance' }}
         camera={camera} style={{ width: '100%', height: '100%' }}>
-        <AdaptiveDpr />
+        <AdaptiveQuality onLowPower={() => setLowPower(true)} />
+        {lowPower && <DemandDriver host={hostRef.current} />}
         {children({ lowQuality, reduce, scroll, theme })}
       </Canvas>
     </div>

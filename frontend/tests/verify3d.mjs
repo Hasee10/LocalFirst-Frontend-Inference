@@ -37,6 +37,9 @@ try {
   page.on('console', m => { if (m.type() === 'error') route(`console: ${m.text()}`) })
   page.on('pageerror', e => route(`pageerror: ${e.message}`))
   await page.goto(BASE, { waitUntil: 'networkidle' })
+  // V4 gate: WebGL loads after window load + idle + in-view (progressive 3D). Wait for the real canvas
+  // (up to 20 s) instead of assuming it exists at load; every gate below still requires real rendering.
+  await page.waitForSelector('[data-lf-scene] canvas', { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(800) // let the scene start
 
   // 1) a sized WebGL canvas exists
@@ -94,6 +97,7 @@ try {
   const before = errors.length
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForSelector('[data-lf-scene] canvas', { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(500)
   set('reduced_motion_ok', errors.length === before, { new_errors: errors.length - before })
 

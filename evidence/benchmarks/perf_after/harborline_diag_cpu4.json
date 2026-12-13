@@ -1,0 +1,81 @@
+{
+  "base": "http://127.0.0.1:4185",
+  "cpu": 4,
+  "nav": {
+    "responseEnd": 193,
+    "domInteractive": 421,
+    "dcl": 2280,
+    "load": 2289
+  },
+  "paint": {
+    "first-paint": 2444,
+    "first-contentful-paint": 2444
+  },
+  "resources": [
+    {
+      "name": "inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "type": "link",
+      "start": 330,
+      "end": 1244,
+      "kb": 47
+    },
+    {
+      "name": "jetbrains-mono-latin-wght-normal-B9CIFXI",
+      "type": "link",
+      "start": 340,
+      "end": 1173,
+      "kb": 39
+    },
+    {
+      "name": "index-CFs80G6s.js",
+      "type": "script",
+      "start": 345,
+      "end": 1311,
+      "kb": 59
+    },
+    {
+      "name": "index-BPPwsbiM.css",
+      "type": "link",
+      "start": 348,
+      "end": 697,
+      "kb": 9
+    },
+    {
+      "name": "favicon.svg",
+      "type": "other",
+      "start": 3542,
+      "end": 3713,
+      "kb": 0
+    }
+  ],
+  "longtasks": [
+    [
+      2229,
+      56
+    ],
+    [
+      2287,
+      240
+    ],
+    [
+      2737,
+      578
+    ],
+    [
+      3408,
+      124
+    ],
+    [
+      3714,
+      196
+    ]
+  ],
+  "lcp": [
+    [
+      2444,
+      "P.lf-lede",
+      16000
+    ]
+  ],
+  "htmlTextChars": 1107
+}

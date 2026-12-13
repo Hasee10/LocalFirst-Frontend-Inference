@@ -2,7 +2,7 @@
 // REAL interactivity, EXAMPLE data: the data table filters, sorts and announces results; the form
 // validates in the browser and reports honestly that no backend is connected (engineers wire `action`
 // or replace onSubmit with their API call — see docs/ENGINEER_GUIDE.md "Backend integration").
-import { useId, useMemo, useState } from 'react'
+import { useDeferredValue, useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { SectionHead } from './Section'
 import type { DataTableConfig, FormConfig, DataColumn } from '../page'
@@ -21,8 +21,10 @@ export function DataTable({ config }: { config: DataTableConfig }) {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null)
   const searchId = useId()
+  // Typing stays responsive on slow devices: the input updates immediately, filtering runs deferred.
+  const dq = useDeferredValue(q)
   const rows = useMemo(() => {
-    const needle = q.trim().toLowerCase()
+    const needle = dq.trim().toLowerCase()
     let r = cfg.rows.filter((row) => !needle || Object.values(row).some((v) => String(v).toLowerCase().includes(needle)))
     if (sort) {
       const col = cfg.columns.find((c) => c.key === sort.key)
@@ -33,7 +35,7 @@ export function DataTable({ config }: { config: DataTableConfig }) {
       })
     }
     return r
-  }, [cfg.rows, cfg.columns, q, sort])
+  }, [cfg.rows, cfg.columns, dq, sort])
   const toggle = (c: DataColumn) => setSort((s) => (s && s.key === c.key ? { key: c.key, dir: s.dir === 1 ? -1 : 1 } : { key: c.key, dir: 1 }))
   const ariaSort = (c: DataColumn) => (sort?.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none')
 

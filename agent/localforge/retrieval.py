@@ -14,6 +14,12 @@ from collections import Counter
 from .core import LF_ROOT
 
 REGISTRY_PATH = os.path.join(LF_ROOT, "knowledge", "design_registry.json")
+# Optional dependencies may be installed project-locally by scripts/setup.py --with-retrieval.
+_PYLIB = os.path.join(LF_ROOT, "runtime", "pylib")
+if os.path.isdir(_PYLIB):
+    import sys as _sys
+    if _PYLIB not in _sys.path:
+        _sys.path.append(_PYLIB)
 MINILM_REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 MINILM_DIR = os.path.join(LF_ROOT, "models", "micro", "all-MiniLM-L6-v2", MINILM_REV)
 CACHE_DIR = os.path.join(LF_ROOT, "runtime", "cache")

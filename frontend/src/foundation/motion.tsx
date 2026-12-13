@@ -4,7 +4,9 @@
 //    (the hidden state only applies under html.lf-motion, set at runtime);
 //  - transform/opacity only (compositor-friendly, no layout shift — CLS-safe);
 //  - elements already in view on load reveal immediately; each element reveals once.
-import { useEffect, useRef } from 'react'
+//  - prerendered pages (scripts/prerender.mjs): blocks in the first viewport are marked shown in a layout
+//    effect BEFORE the hide rule is enabled, so readable HTML never blinks out during hydration.
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 
 let installed = false
@@ -19,6 +21,9 @@ export function installMotion() {
     document.querySelectorAll('[data-reveal]').forEach((e) => e.setAttribute('data-shown', ''))
   })
 }
+
+// useLayoutEffect on the client (runs before paint), useEffect on the server (no-op, no warning).
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 const observers = new WeakMap<Element, IntersectionObserver>()
 function observe(el: Element) {
@@ -37,11 +42,13 @@ export function Reveal({ as: Tag = 'div', index = 0, children, style, className,
   { as?: ElementType; index?: number; children: ReactNode; style?: CSSProperties; className?: string }
   & Record<string, unknown>) {
   const ref = useRef<HTMLElement>(null)
-  useEffect(() => {
-    installMotion()
+  useIsoLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    observe(el)
+    const r = el.getBoundingClientRect()
+    if (r.top < window.innerHeight && r.bottom > 0) el.setAttribute('data-shown', '')   // already visible
+    installMotion()
+    if (!el.hasAttribute('data-shown')) observe(el)
     return () => observers.get(el)?.disconnect()
   }, [])
   return (

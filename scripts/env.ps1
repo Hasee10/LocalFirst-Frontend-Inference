@@ -5,6 +5,14 @@
 # Portable root: env override, else the parent of scripts/ (this file's directory).
 if ($env:LF_ROOT) { $LF_ROOT = $env:LF_ROOT } else { $LF_ROOT = Split-Path $PSScriptRoot -Parent }
 $LF_BIN     = Join-Path $LF_ROOT "runtime\ollama\ollama.exe"
+# Per-workstation override (written by scripts/setup.py --ollama-bin): reuse an existing Ollama binary
+# instead of a copied runtime. Only the binary is shared; models, host/port and all OLLAMA_* settings
+# below stay process-scoped and LocalForge-specific. Global Ollama settings are never changed.
+$LF_LOCAL_CFG = Join-Path $LF_ROOT "config\local.json"
+if (Test-Path $LF_LOCAL_CFG) {
+  try { $lc = Get-Content $LF_LOCAL_CFG -Raw | ConvertFrom-Json; if ($lc.ollama_bin) { $LF_BIN = $lc.ollama_bin } } catch {}
+}
+if ($env:LF_OLLAMA_BIN) { $LF_BIN = $env:LF_OLLAMA_BIN }
 $LF_MODELS  = Join-Path $LF_ROOT "models"
 $LF_TMP     = Join-Path $LF_ROOT "runtime\tmp"
 $LF_LOG     = Join-Path $LF_ROOT "runtime\server.log"
