@@ -53,6 +53,15 @@ which ran local inference against the isolated 11435 endpoint):
 
 **Conclusion: ERP remained frozen and untouched throughout Generation Engine V2.**
 
+## V3 re-check (2026-12-13) — PASS
+Re-verified after the V3 product work (multi-section COMPOSE, registry, advanced 3D, projects/export,
+and the AURELIS + HALCYON acceptance generations, all local inference on 11435):
+- Manifest SHA-256s **unchanged**: `D84267E5DF12E19A`, `2FCBA4E039B23928`, `0BFD9B30A103A15F`.
+- Blobs **14 / 5.503 GB** unchanged. Global `OLLAMA_MODELS` (User) still `D:\ERP_AI_Local_Lab\models\ollama`.
+- Only `ollama.exe` running is the LocalForge runtime; **no ERP process started**.
+
+**Conclusion: ERP remained frozen and untouched throughout V3.**
+
 ## Known limitations
 - A full SHA-256 of all 5.503 GB of ERP blobs on every pass is time-costly; integrity is tracked via (a) the manifest hashes above and (b) blob filenames (which are themselves SHA-256 digests) plus count/size. The 7 blobs LocalForge actually reads are fully hash-verified.
 - CPU-only host: LocalForge and ERP must not run inference concurrently for acceptable performance; this is an operational note, not an isolation breach.

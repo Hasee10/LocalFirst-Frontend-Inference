@@ -38,6 +38,15 @@ No hidden retries, no full-file fallback: schema-constrained decoding, at most o
 corrective retry, explicit `done_reason`, bounded output budgets. The foundation is Claude-authored and
 clearly labeled; the local model makes the design/composition/customization decisions.
 
+**V3 — multi-section websites + projects.** COMPOSE extends to a **PageSpec** (ordered, typed,
+independently-editable sections) via a two-step plan→per-section flow and an extensible section
+**registry** (only registered types render). **Projects** (`projects/`, git-ignored — never push client
+briefs/code) are independent sites; the shared app previews the active one; **export** is
+runtime-independent. A hard total inference-call budget is enforced; `MaxRepairs=0` genuinely disables
+corrective inference; deterministic refinements cost zero tokens. Portable roots (env `LF_ROOT`). One
+engineer CLI: `scripts/forge.ps1`. Handover docs in `docs/`. Generated frontend code is untrusted until
+verified; application-level path enforcement is **not** an OS sandbox.
+
 ## Loop
 `checkpoint → select skills → read files → request ops → validate schema+paths → diff → write →
 run allowlisted validation → (≤3 bounded repairs) → pass? commit : rollback`. All steps and raw

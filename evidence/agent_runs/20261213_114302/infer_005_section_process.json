@@ -1,0 +1,70 @@
+{
+  "index": 5,
+  "tag": "section_process",
+  "at": "2026-12-13T06:48:17.741497+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: HALCYON\nTAGLINE: Orchestrate the silent flow of enterprise data.\nBRIEF:\n# BRIEF (V3 acceptance Demo B): HALCYON\n\nBrand: HALCYON \u2014 an enterprise data-orchestration platform for engineering teams.\nAudience: platform and data engineers at large companies. Tone: calm, authoritative, technical.\nIdentity: deliberately distinct from a warm industrial look \u2014 prefer a dark, nocturnal surface with a\ncool, luminous accent and editorial, considered typography.\n\nBuild a complete website with: a hero, an editorial section explaining the approach, a capabilities\ngrid, an architecture/process section, proof metrics, and a strong closing call to action.\n\nPrimary link: https://example.com/halcyon\n\nFacts you may use (invent nothing else):\n- 200+ connectors\n- 12 petabytes orchestrated daily\n- SOC 2 Type II certified\n\nSECTION TYPE: process\nTHIS SECTION SHOULD: Deconstruct the data pipeline into a linear, step-by-step flow that emphasizes reliability over speed.\nDESIGN GUIDANCE: 3-5 ordered steps. Each: an imperative title + one sentence. Logical progression.\nsurface/ink/accent are set globally; display=serif, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"The Halcyon Pipeline\",\n  \"steps\": [\n    {\n      \"title\": \"Ingest with fidelity\",\n      \"body\": \"Capture raw streams from over 200 sources without transformation.\"\n    },\n    {\n      \"title\": \"Sanitize in silence\",\n      \"body\": \"Apply deterministic rules to purge noise and resolve conflicts.\"\n    },\n    {\n      \"title\": \"Orchestrate the flow\",\n      \"body\": \"Route validated datasets through a resilient, petabyte-scale graph.\"\n    },\n    {\n      \"title\": \"Deliver with certainty\",\n      \"body\": \"Expose curated views to engineering teams via secure endpoints.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 50.569,
+    "load_ms": 12,
+    "prompt_tokens": 340,
+    "gen_tokens": 163,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 50558
+  }
+}

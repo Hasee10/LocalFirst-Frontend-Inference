@@ -1,0 +1,126 @@
+{
+  "index": 1,
+  "tag": "plan",
+  "at": "2026-12-13T06:44:57.418620+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND / DESIGN BRIEF:\n# BRIEF (V3 acceptance Demo B): HALCYON\n\nBrand: HALCYON \u2014 an enterprise data-orchestration platform for engineering teams.\nAudience: platform and data engineers at large companies. Tone: calm, authoritative, technical.\nIdentity: deliberately distinct from a warm industrial look \u2014 prefer a dark, nocturnal surface with a\ncool, luminous accent and editorial, considered typography.\n\nBuild a complete website with: a hero, an editorial section explaining the approach, a capabilities\ngrid, an architecture/process section, proof metrics, and a strong closing call to action.\n\nPrimary link: https://example.com/halcyon\n\nFacts you may use (invent nothing else):\n- 200+ connectors\n- 12 petabytes orchestrated daily\n- SOC 2 Type II certified\n\nAllowed section types: ['hero', 'feature-grid', 'editorial', 'showcase', 'process', 'metrics', 'cta', 'scene']\nReturn the plan now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director planning a complete marketing website for a brand. You do NOT write code. Return ONE JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly contrasting ink, and a deep accent that white or near-black text sits on), a display family, a density, a primary link, and an ORDERED list of 4-7 sections. The FIRST section must be 'hero'; include a 'cta' near the end. For each section give a short id, its type, and a one-line 'intent' describing what it should say. Pick section types deliberately to tell the brand's story.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "primary_href": {
+          "type": "string"
+        },
+        "nav_cta": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "accent": {
+              "type": "string"
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "grotesk",
+                "serif",
+                "mono"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            }
+          },
+          "required": [
+            "surface",
+            "ink",
+            "accent",
+            "display",
+            "density"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hero",
+                  "feature-grid",
+                  "editorial",
+                  "showcase",
+                  "process",
+                  "metrics",
+                  "cta",
+                  "scene"
+                ]
+              },
+              "intent": {
+                "type": "string"
+              },
+              "nav": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "intent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "brand",
+        "tagline",
+        "primary_href",
+        "tokens",
+        "sections"
+      ]
+    }
+  },
+  "response_text": "{\n  \"brand\": \"HALCYON\",\n  \"tagline\": \"Orchestrate the silent flow of enterprise data.\",\n  \"primary_href\": \"https://example.com/halcyon\",\n  \"tokens\": {\n    \"surface\": \"#0a0c10\",\n    \"ink\": \"#e8edf2\",\n    \"accent\": \"#3b7dda\",\n    \"display\": \"serif\",\"density\": \"compact\"\n  },\n  \"sections\": [\n    {\n      \"id\": \"hero\",\n      \"type\": \"hero\",\n      \"intent\": \"Establish a nocturnal, authoritative presence with a single, high-contrast headline promising silent data control.\"\n    },\n    {\n      \"id\": \"editorial\",\n      \"type\": \"editorial\",\n      \"intent\": \"Articulate the philosophy of 'calm orchestration' as an antidote to engineering chaos using editorial typography.\"\n    },\n    {\n      \"id\": \"feature-grid\",\n      \"type\": \"feature-grid\",\n      \"intent\": \"Visually map the 200+ connectors and petabyte-scale capacity in a dense, technical grid layout.\"\n    },\n    {\n      \"id\": \"process\",\n      \"type\": \"process\",\n      \"intent\": \"Deconstruct the data pipeline into a linear, step-by-step flow that emphasizes reliability over speed.\"\n    },\n    {\n      \"id\": \"metrics\",\n      \"type\": \"metrics\",\n      \"intent\": \"Present SOC 2 Type II certification and throughput numbers as stark, unadorned facts to build trust.\"\n    },\n    {\n      \"id\": \"cta\",\n      \"type\": \"cta\",\n      \"intent\": \"Invite engineers to initiate the orchestration process with a high-contrast button against the dark surface.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 114.761,
+    "load_ms": 13713,
+    "prompt_tokens": 367,
+    "gen_tokens": 417,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 114747
+  }
+}

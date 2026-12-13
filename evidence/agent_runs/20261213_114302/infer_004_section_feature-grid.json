@@ -1,0 +1,80 @@
+{
+  "index": 4,
+  "tag": "section_feature-grid",
+  "at": "2026-12-13T06:47:27.169462+00:00",
+  "request": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "BRAND: HALCYON\nTAGLINE: Orchestrate the silent flow of enterprise data.\nBRIEF:\n# BRIEF (V3 acceptance Demo B): HALCYON\n\nBrand: HALCYON \u2014 an enterprise data-orchestration platform for engineering teams.\nAudience: platform and data engineers at large companies. Tone: calm, authoritative, technical.\nIdentity: deliberately distinct from a warm industrial look \u2014 prefer a dark, nocturnal surface with a\ncool, luminous accent and editorial, considered typography.\n\nBuild a complete website with: a hero, an editorial section explaining the approach, a capabilities\ngrid, an architecture/process section, proof metrics, and a strong closing call to action.\n\nPrimary link: https://example.com/halcyon\n\nFacts you may use (invent nothing else):\n- 200+ connectors\n- 12 petabytes orchestrated daily\n- SOC 2 Type II certified\n\nSECTION TYPE: feature-grid\nTHIS SECTION SHOULD: Visually map the 200+ connectors and petabyte-scale capacity in a dense, technical grid layout.\nDESIGN GUIDANCE: 3-6 crisp capabilities. Each: a 2-4 word title + one concrete sentence. No filler, no icons.\nsurface/ink/accent are set globally; display=serif, density=compact.\nReturn the section content now.",
+    "stream": false,
+    "think": false,
+    "options": {
+      "num_ctx": 4096,
+      "temperature": 0.2,
+      "num_predict": 700
+    },
+    "keep_alive": "5m",
+    "system": "You are an art director writing ONE section of a website for the brand below. You do NOT write code \u2014 return ONLY this section's JSON content. Be specific and on-brief; no lorem, no invented facts beyond the brief.",
+    "format": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer",
+          "enum": [
+            2,
+            3
+          ]
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "items"
+      ]
+    }
+  },
+  "response_text": "{\n  \"title\": \"The Engine\",\n  \"items\": [\n    {\n      \"title\": \"200+ Connectors\",\n      \"body\": \"Native integration with every major data source and cloud provider.\"\n    },\n    {\n      \"title\": \"12 PB Daily\",\n      \"body\": \"Orchestrates petabyte-scale ingestion without latency spikes.\"\n    },\n    {\n      \"title\": \"Zero-Config Sync\",\n      \"body\": \"Automated pipelines deploy silently across heterogeneous environments.\"\n    },\n    {\n      \"title\": \"SOC 2 Certified\",\n      \"body\": \"Enterprise-grade security guarantees for mission-critical workloads.\"\n    }\n  ]\n}",
+  "error": null,
+  "timing": {
+    "wall_s": 49.307,
+    "load_ms": 13,
+    "prompt_tokens": 353,
+    "gen_tokens": 159,
+    "num_predict": 700,
+    "done_reason": "stop",
+    "truncated": false,
+    "total_ms": 49297
+  }
+}

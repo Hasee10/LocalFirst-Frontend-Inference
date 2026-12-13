@@ -43,6 +43,26 @@ same snapshot → build + browser-gate → bounded-repair → non-destructive ro
 Reliability rules: schema-constrained decoding (no JSON-recovery call), explicit `done_reason`, bounded
 output budgets, at most one explicit logged corrective retry, and no fallback to full-file generation.
 
+## V3 — complete multi-section websites + per-engineer projects
+- **PageSpec** (`frontend/src/foundation/page.ts`): a page = global tokens + an ordered list of typed,
+  independently-editable `SectionSpec`s (stable ids) + nav + footer. Rendered by `ComposedPage` via an
+  extensible **registry** of Claude-authored section renderers (`foundation/sections/`): hero,
+  feature-grid, editorial, showcase, process, metrics, cta, scene. Only registered types render.
+- **Two-step COMPOSE** (`agent/localforge/compose_page.py`): the model emits a compact **PagePlan**
+  (brand, tokens, ordered sections), then one **SectionSpec per section** (guided by compact per-type
+  design knowledge, which is recorded). Deterministic code validates each response independently
+  (enums, hex, **AA contrast**, bounded lists), assembles the registry, and writes a typed PageSpec.
+- **Refine** regenerates ONE section (others untouched) — or a **zero-token deterministic** edit
+  (recolor/density/display). **Advanced 3D**: `OrbitalScene` (layered metallic sculpture, pointer
+  parallax, adaptive quality, offscreen suspend, fallback), verified by decoded-pixel + interaction gates.
+- **Projects** (`agent/localforge/project.py`, `projects/` — git-ignored): independent per-engineer
+  sites (`page.spec.json` + history). The shared app previews the **active** project; **export** emits a
+  self-contained, runtime-independent buildable copy.
+- **Portable + budgeted**: roots derive from the install location (env `LF_ROOT`/`LF_PROJECTS` override);
+  a hard total inference-call budget is enforced in the client; `MaxRepairs=0` truly disables corrective
+  inference. One engineer CLI: `scripts/forge.ps1` (doctor/new/generate/preview/refine/export/…).
+  Engineer handover docs live in `docs/`.
+
 ## Data flow (one agent task)
 1. `run_task.py` loads a **task file** + a canonical **workspace** (a frontend project dir).
 2. Git **pre-task checkpoint** (rollback anchor).
