@@ -6,9 +6,11 @@ from .core import redact, BudgetError
 
 class OllamaClient:
     def __init__(self, base_url: str, model: str, evidence_run_dir: str, timeout_s: int = 600,
-                 max_calls: int = 0):
+                 max_calls: int = 0, stream: bool = False, profile: str | None = None):
         self.base = base_url.rstrip("/")
         self.model = model
+        self.stream = stream          # stream tokens for live progress (same final accounting)
+        self.profile = profile
         self.evidence_dir = evidence_run_dir
         self.timeout = timeout_s
         self.max_calls = max_calls   # 0 = unlimited; otherwise hard cap on total generate() calls
@@ -21,6 +23,34 @@ class OllamaClient:
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             return json.loads(r.read().decode())
+
+    def _post_stream(self, path: str, payload: dict, tag: str) -> dict:
+        """NDJSON streaming: print progress, return a dict shaped like the non-stream response."""
+        data = json.dumps(payload).encode()
+        req = urllib.request.Request(self.base + path, data=data,
+                                     headers={"Content-Type": "application/json"})
+        parts, n, t0, last, final = [], 0, time.time(), 0.0, {}
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            for line in r:
+                line = line.strip()
+                if not line:
+                    continue
+                chunk = json.loads(line.decode())
+                if chunk.get("error"):
+                    raise RuntimeError(chunk["error"])
+                if chunk.get("response"):
+                    parts.append(chunk["response"]); n += 1
+                if chunk.get("done"):
+                    final = chunk
+                    break
+                now = time.time()
+                if now - last >= 5:
+                    last = now
+                    print(f"  [{tag}] streaming... ~{n} tok, {now - t0:.0f}s", flush=True)
+        final = dict(final)
+        final["response"] = "".join(parts)
+        final["_streamed_chunks"] = n
+        return final
 
     def version(self) -> str:
         with urllib.request.urlopen(self.base + "/api/version", timeout=10) as r:
@@ -39,7 +69,7 @@ class OllamaClient:
             opts["num_predict"] = num_predict
         if stop:
             opts["stop"] = stop
-        body = {"model": self.model, "prompt": prompt, "stream": False,
+        body = {"model": self.model, "prompt": prompt, "stream": bool(self.stream),
                 "think": think, "options": opts, "keep_alive": "5m"}
         if system: body["system"] = system
         if fmt: body["format"] = fmt
@@ -52,7 +82,8 @@ class OllamaClient:
         t0 = time.time()
         err = None
         try:
-            resp = self._post("/api/generate", body)
+            resp = (self._post_stream("/api/generate", body, tag) if self.stream
+                    else self._post("/api/generate", body))
         except Exception as e:
             resp = {"response": "", "_error": str(e)}
             err = str(e)
@@ -66,7 +97,7 @@ class OllamaClient:
         if system:
             safe_body["system"] = redact(system)
         record = {
-            "index": self._n, "tag": tag,
+            "index": self._n, "tag": tag, "profile": self.profile, "model": self.model,
             "at": datetime.now(timezone.utc).isoformat(),
             "request": safe_body,
             "response_text": redact(resp.get("response", "")),

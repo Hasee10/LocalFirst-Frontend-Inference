@@ -21,13 +21,25 @@ export interface Palette {
   panelInk: string   // text on panel
 }
 
+export type SceneKind = 'primitive' | 'orbital' | 'assembly' | 'monolith'
+export type SceneMaterial = 'metal' | 'satin' | 'matte' | 'ceramic'
+export type SceneLighting = 'studio' | 'dusk' | 'noir'
+export type SceneFraming = 'close' | 'wide'
+export type SceneInteraction = 'pointer' | 'scroll' | 'both'
+
 export interface SceneSpec {
   enabled: boolean
-  kind?: 'primitive' | 'orbital'   // 'orbital' = the advanced metallic sculpture (default 'primitive')
+  // 'orbital' = metallic orbital sculpture; 'assembly' = layered/exploded industrial assembly;
+  // 'monolith' = procedural architectural field; 'primitive' = single configurable mesh (legacy).
+  kind?: SceneKind
   geometry: Geometry               // used by the 'primitive' scene
   color: string
   wireframe?: boolean
   motion: MotionPreset
+  material?: SceneMaterial
+  lighting?: SceneLighting
+  framing?: SceneFraming
+  interaction?: SceneInteraction
 }
 
 export interface MetaItem { k: string; v: string }

@@ -13,22 +13,30 @@ const BG: Record<SectionBackground, CSSProperties> = {
     background: 'var(--lf-panel-0)',
     ['--lf-ink' as string]: 'var(--lf-panel-ink-0)',
     ['--lf-muted' as string]: 'color-mix(in srgb, var(--lf-panel-ink-0) 72%, var(--lf-panel-0))',
+    ['--lf-surface' as string]: 'var(--lf-panel-0)',
+    ['--lf-scene-bg' as string]: 'var(--lf-panel-0)',
+    ['--lf-scene-fg' as string]: 'var(--lf-panel-ink-0)',
   } as CSSProperties,
   ink: {
     background: 'var(--lf-ink-0)',
     ['--lf-ink' as string]: 'var(--lf-surface-0)',
     ['--lf-muted' as string]: 'color-mix(in srgb, var(--lf-surface-0) 72%, var(--lf-ink-0))',
+    ['--lf-surface' as string]: 'var(--lf-ink-0)',
+    ['--lf-scene-bg' as string]: 'var(--lf-ink-0)',
+    ['--lf-scene-fg' as string]: 'var(--lf-surface-0)',
   } as CSSProperties,
 }
 
-export function Section({ id, background = 'surface', children }:
-  { id: string; background?: SectionBackground; children: ReactNode }) {
+export function Section({ id, background = 'surface', bleed = false, children }:
+  { id: string; background?: SectionBackground; bleed?: boolean; children: ReactNode }) {
+  // bleed: edge-to-edge composition (full-bleed hero / scene band); the child manages its own gutters.
   return (
-    <section id={id} style={{
+    <section id={id} className={bleed ? 'lf-section lf-section--bleed' : 'lf-section'} style={{
       ...BG[background], color: 'var(--lf-ink)',
-      paddingBlock: 'var(--lf-section-gap)', paddingInline: 'var(--lf-gutter)',
+      paddingBlock: bleed ? 0 : 'var(--lf-section-gap)', paddingInline: bleed ? 0 : 'var(--lf-gutter)',
     }}>
-      <div style={{ maxWidth: 'var(--lf-maxw)', margin: '0 auto', width: '100%' }}>{children}</div>
+      {bleed ? children
+        : <div style={{ maxWidth: 'var(--lf-maxw)', margin: '0 auto', width: '100%' }}>{children}</div>}
     </section>
   )
 }
@@ -37,23 +45,13 @@ export function Section({ id, background = 'surface', children }:
 export function SectionHead({ eyebrow, title, intro, align = 'left' }:
   { eyebrow?: string; title: string; intro?: string; align?: 'left' | 'center' }) {
   return (
-    <header style={{
-      display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '54ch',
+    <header className="lf-head" style={{
       marginInline: align === 'center' ? 'auto' : undefined,
-      textAlign: align === 'center' ? 'center' : 'left', marginBottom: 'var(--lf-stack)',
+      textAlign: align === 'center' ? 'center' : 'left',
     }}>
-      {eyebrow && <p style={{
-        margin: 0, fontFamily: 'var(--lf-text)', fontSize: 'var(--lf-step-eyebrow)',
-        letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 600, color: 'var(--lf-muted)',
-      }}>{eyebrow}</p>}
-      <h2 style={{
-        margin: 0, fontFamily: 'var(--lf-display)', fontSize: 'var(--lf-step-h2)', lineHeight: 1.08,
-        letterSpacing: '-0.01em', fontWeight: 700, color: 'var(--lf-ink)',
-      }}>{title}</h2>
-      {intro && <p style={{
-        margin: 0, fontFamily: 'var(--lf-text)', fontSize: 'var(--lf-step-lede)', lineHeight: 1.5,
-        color: 'var(--lf-muted)',
-      }}>{intro}</p>}
+      {eyebrow && <p className="lf-eyebrow">{eyebrow}</p>}
+      {title && <h2 className="lf-h2">{title}</h2>}
+      {intro && <p className="lf-lede">{intro}</p>}
     </header>
   )
 }

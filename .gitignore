@@ -62,3 +62,4 @@ secrets.json
 # OS
 Thumbs.db
 desktop.ini
+config/local.json

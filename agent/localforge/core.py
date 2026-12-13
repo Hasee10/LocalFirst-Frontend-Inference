@@ -83,6 +83,9 @@ class AgentConfig:
     # CLI validations pass; its verify_report.json is parsed into structured repair diagnostics.
     browser_verify_command: list[str] = field(default_factory=list)
     evidence_dir: str = os.path.join(LF_ROOT, "evidence", "agent_runs")
+    # Effective model profile (profiles.resolve()): name, per-call-kind token caps, stream, guidance size.
+    # Empty dict = legacy behaviour (single max_output_tokens cap, no streaming).
+    profile: dict = field(default_factory=dict)
 
     def canonical_workspace(self) -> str:
         ws = os.path.realpath(os.path.abspath(self.workspace))

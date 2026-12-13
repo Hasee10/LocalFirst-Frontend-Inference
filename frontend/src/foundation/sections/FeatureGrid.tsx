@@ -1,36 +1,66 @@
-// AUTHORED BY CLAUDE (Opus 4.8). Responsive feature/capability grid. Configurable columns (2|3),
-// alignment, and heading block. Editorial, not an icon-tile-per-card cliché: hairline-ruled cells.
+// AUTHORED BY CLAUDE (Opus 4.8; V4 variants by Opus 5.5). Capabilities / features.
+// Variants (chosen deterministically from item count + art direction, overridable in the spec):
+//  - cards : hairline-ruled cells (V3)
+//  - bento : asymmetric spans — the lead capability gets a 2x2 tile with an index numeral, others vary
+//  - index : editorial ruled list — large index, title left, description right (no boxes at all)
 import { SectionHead } from './Section'
+import { Reveal } from '../motion'
 import type { FeatureGridConfig } from '../page'
+
+const num = (i: number) => String(i + 1).padStart(2, '0')
 
 export function FeatureGrid({ config }: { config: FeatureGridConfig }) {
   const cfg = config
+  const variant = cfg.variant || 'cards'
+
+  if (variant === 'index') {
+    return (
+      <div className="lf-index">
+        <SectionHead eyebrow={cfg.eyebrow} title={cfg.title} intro={cfg.intro} />
+        <ol className="lf-index__list">
+          {cfg.items.map((it, i) => (
+            <Reveal as="li" key={i} index={i} className="lf-index__row">
+              <span className="lf-index__num" aria-hidden="true">{num(i)}</span>
+              <h3 className="lf-h3">{it.title}</h3>
+              <p className="lf-body">{it.body}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+
+  if (variant === 'bento') {
+    return (
+      <div>
+        <SectionHead eyebrow={cfg.eyebrow} title={cfg.title} intro={cfg.intro} align={cfg.align} />
+        <ul className={`lf-bento lf-bento--${Math.min(cfg.items.length, 6)}`}>
+          {cfg.items.map((it, i) => (
+            <Reveal as="li" key={i} index={i} className={i === 0 ? 'lf-bento__cell lf-bento__lead' : 'lf-bento__cell'}>
+              <span className="lf-bento__num" aria-hidden="true">{num(i)}</span>
+              <div className="lf-stack-sm">
+                <h3 className="lf-h3" style={i === 0 ? { fontSize: 'clamp(1.5rem,1.1rem+1.6vw,2.4rem)' } : undefined}>{it.title}</h3>
+                <p className="lf-body">{it.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   const min = cfg.columns === 2 ? 280 : 220
   return (
     <div>
       <SectionHead eyebrow={cfg.eyebrow} title={cfg.title} intro={cfg.intro} align={cfg.align} />
-      <ul style={{
-        listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '1px',
-        gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`,
-        background: 'color-mix(in srgb, var(--lf-ink) 12%, transparent)',
-        border: '1px solid color-mix(in srgb, var(--lf-ink) 12%, transparent)', borderRadius: 4,
-        overflow: 'hidden',
-      }}>
+      <ul className="lf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` }}>
         {cfg.items.map((it, i) => (
-          <li key={i} style={{
-            background: 'var(--lf-surface)', padding: 'clamp(1.25rem, 1rem + 1.5vw, 2rem)',
-            display: 'flex', flexDirection: 'column', gap: '0.5rem',
-            textAlign: cfg.align === 'center' ? 'center' : 'left',
-          }}>
-            <span aria-hidden="true" style={{
-              fontFamily: 'var(--lf-text)', fontVariantNumeric: 'tabular-nums', fontSize: '0.8rem',
-              fontWeight: 700, letterSpacing: '0.1em', color: 'var(--lf-accent-text)',
-            }}>{String(i + 1).padStart(2, '0')}</span>
-            <h3 style={{ margin: 0, fontFamily: 'var(--lf-display)', fontSize: '1.2rem', fontWeight: 650,
-              color: 'var(--lf-ink)' }}>{it.title}</h3>
-            <p style={{ margin: 0, fontFamily: 'var(--lf-text)', fontSize: '0.98rem', lineHeight: 1.5,
-              color: 'var(--lf-muted)' }}>{it.body}</p>
-          </li>
+          <Reveal as="li" key={i} index={i} className="lf-cards__cell"
+            style={{ textAlign: cfg.align === 'center' ? 'center' : 'left' }}>
+            <span className="lf-num" aria-hidden="true">{num(i)}</span>
+            <h3 className="lf-h3">{it.title}</h3>
+            <p className="lf-body">{it.body}</p>
+          </Reveal>
         ))}
       </ul>
     </div>

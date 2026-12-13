@@ -24,6 +24,23 @@ const serious = (axe) => axe.violations.filter((v) => ['serious', 'critical'].in
   .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
 
 const report = { base: BASE, at: new Date().toISOString(), gates: {} }
+
+// V4: scroll the whole page like a visitor BEFORE screenshots/axe, so reveal-on-scroll content and lazy
+// 3D chunks are actually shown (a full-page capture does not scroll, and axe skips opacity-0 text —
+// without this the contrast gate would silently check less). Returns to the top afterwards.
+async function scrollThrough(page) {
+  await page.evaluate(async () => {
+    const step = Math.max(200, Math.floor(window.innerHeight * 0.8))
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 220))
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 600))
+    window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 900))
+  })
+}
+// Gate support: count reveal elements still hidden after a full scroll (must be 0).
+const hiddenReveals = (page) => page.evaluate(() =>
+  [...document.querySelectorAll('[data-reveal]')].filter((e) => !e.hasAttribute('data-shown')).length)
 const setGate = (name, ok, detail) => { report.gates[name] = { ok, detail } }
 
 const browser = await launch()
@@ -38,6 +55,9 @@ try {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${w}] console: ${m.text()}`) })
     page.on('pageerror', (e) => errors.push(`[${w}] pageerror: ${e.message}`))
     await page.goto(BASE, { waitUntil: 'networkidle' })
+    await scrollThrough(page)
+    const stillHidden = await hiddenReveals(page)
+    if (stillHidden) errors.push(`[${w}] ${stillHidden} reveal element(s) never became visible after scrolling`)
 
     overflow[w] = await page.evaluate(() => {
       const d = document.documentElement
@@ -110,6 +130,7 @@ try {
     const ctxDark = await browser.newContext({ viewport: { width: 375, height: 900 }, colorScheme: 'dark' })
     const pDark = await ctxDark.newPage()
     await pDark.goto(BASE, { waitUntil: 'networkidle' })
+    await scrollThrough(pDark)
     await pDark.screenshot({ path: path.join(OUT, 'screenshot_dark_375.png'), fullPage: true })
     const axeDark = await new AxeBuilder({ page: pDark }).analyze()
     setGate('axe_dark_scheme', serious(axeDark).length === 0,

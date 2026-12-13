@@ -4,6 +4,7 @@
 import type { CSSProperties } from 'react'
 import type { HeroSpec, DisplayFamily, Palette } from './types'
 import type { Density } from './page'
+import { directionVars, type Direction } from './directions'
 
 const FONT_STACKS: Record<DisplayFamily, string> = {
   grotesk: "'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif",
@@ -43,7 +44,7 @@ function accentTextOn(accent: string, surface: string, ink: string): string {
 
 /** CSS variables consumed by every foundation primitive and section. */
 export function pageThemeVars(palette: Palette, display: DisplayFamily,
-                             density: Density = 'comfortable'): CSSProperties {
+                             density: Density = 'comfortable', direction?: Direction): CSSProperties {
   const p = palette
   const vars: Record<string, string> = {
     '--lf-surface': p.surface,
@@ -71,7 +72,19 @@ export function pageThemeVars(palette: Palette, display: DisplayFamily,
     '--lf-stack': 'clamp(1rem, 0.7rem + 1.2vw, 1.75rem)',
     '--lf-section-gap': SECTION_GAP[density],
     '--lf-maxw': '1200px',
+    '--lf-label': TEXT_STACK,
+    '--lf-title-weight': '700',
+    '--lf-title-track': '-0.02em',
+    '--lf-title-leading': '1.02',
+    '--lf-title-case': 'none',
+    '--lf-eyebrow-track': '0.22em',
+    '--lf-radius': '4px',
+    '--lf-btn-radius': '2px',
+    '--lf-rule': '1px',
+    '--lf-hair': 'color-mix(in srgb, var(--lf-ink) 14%, transparent)',
   }
+  // V4: an art direction overrides type pairing, scale, tracking, radius and rules as a coherent system.
+  if (direction) Object.assign(vars, directionVars(direction))
   return vars as CSSProperties
 }
 

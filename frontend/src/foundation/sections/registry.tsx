@@ -6,6 +6,7 @@ import { HeroSection } from './HeroSection'
 import { FeatureGrid } from './FeatureGrid'
 import { CtaSection } from './CtaSection'
 import { Editorial, Showcase, Process, Metrics, SceneSection } from './content'
+import { DataTable, FormSection } from './interface'
 
 export type SectionRenderer = ComponentType<{ config: any }>
 
@@ -18,6 +19,8 @@ export const SECTION_RENDERERS: Record<string, SectionRenderer> = {
   'process': Process as SectionRenderer,
   'metrics': Metrics as SectionRenderer,
   'scene': SceneSection as SectionRenderer,
+  'data-table': DataTable as SectionRenderer,
+  'form': FormSection as SectionRenderer,
 }
 
 export function registerSection(type: string, renderer: SectionRenderer): void {

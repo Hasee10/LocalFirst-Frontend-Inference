@@ -1,52 +1,129 @@
-// AUTHORED BY CLAUDE (Opus 4.8). Page hero section (no internal wordmark — the Nav owns the brand).
-// Config-driven: layout (split-right/left/centered), optional 3D scene, optional technical meta panel.
-// Reuses the foundation primitives so colors/focus/motion follow the active theme.
+// AUTHORED BY CLAUDE (Opus 4.8; V4 compositions by Opus 5.5). Page hero.
+// Layouts: split-right | split-left | editorial-centered (V3) and V4 compositions:
+//  - fullbleed : the 3D scene IS the hero backdrop (transparent canvas over the page surface), oversized
+//                type anchored bottom-left over a legibility scrim, meta as a ruled bottom row;
+//  - monumental: full-width oversized headline, then an asymmetric 5/7 row (lede+CTA | inset scene);
+//  - offset    : asymmetric 7/5 split where the scene drops below the headline baseline and overlaps.
+// Typography/scale/case come from the art direction (CSS vars), so the same layout reads differently
+// under 'swiss' vs 'luxe' vs 'architectural'.
 import { Eyebrow, CTA, TextLink, MetaPanel } from '../primitives'
-import { Scene3D } from '../Scene3D'
-import { OrbitalScene } from '../OrbitalScene'
+import { LazyScene } from '../scenes/LazyScene'
+import { Reveal } from '../motion'
 import type { HeroConfig } from '../page'
 
-function Aside({ cfg }: { cfg: HeroConfig }) {
-  if (!cfg.scene?.enabled && !cfg.meta) return null
-  const s = cfg.scene
+function Title({ text, big = false }: { text: string; big?: boolean }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--lf-stack)' }}>
-      {s?.enabled && (s.kind === 'orbital'
-        ? <OrbitalScene accent={s.color} motion={s.motion} />
-        : <Scene3D geometry={s.geometry} color={s.color} wireframe={s.wireframe} motion={s.motion} />)}
-      {cfg.meta && <MetaPanel label={cfg.meta.label} items={cfg.meta.items} />}
+    <h1 className="lf-title" style={{ maxWidth: big ? '18ch' : '16ch',
+      fontSize: big ? 'var(--lf-step-title)' : 'calc(var(--lf-step-title) * 0.86)' }}>{text}</h1>
+  )
+}
+
+function Actions({ cfg, center = false }: { cfg: HeroConfig; center?: boolean }) {
+  if (!cfg.cta && !cfg.secondary) return null
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center', marginTop: '0.5rem',
+      justifyContent: center ? 'center' : 'flex-start' }}>
+      {cfg.cta && <CTA label={cfg.cta.label} href={cfg.cta.href} />}
+      {cfg.secondary && <TextLink label={cfg.secondary.label} href={cfg.secondary.href} />}
     </div>
+  )
+}
+
+function Lede({ text, width = '46ch' }: { text?: string; width?: string }) {
+  if (!text) return null
+  return <p className="lf-lede" style={{ maxWidth: width }}>{text}</p>
+}
+
+function MetaRow({ cfg }: { cfg: HeroConfig }) {
+  if (!cfg.meta) return null
+  return (
+    <dl className="lf-meta-row">
+      {cfg.meta.items.map((it, i) => (
+        <div key={i}><dt>{it.k}</dt><dd>{it.v}</dd></div>
+      ))}
+    </dl>
   )
 }
 
 export function HeroSection({ config }: { config: HeroConfig }) {
   const cfg = config
+  const scene = cfg.scene?.enabled ? cfg.scene : undefined
+
+  if (cfg.layout === 'fullbleed') {
+    return (
+      <div className="lf-hero-fb">
+        {scene && <div className="lf-hero-fb__scene"><LazyScene spec={scene} bare /></div>}
+        <div className="lf-hero-fb__scrim" aria-hidden="true" />
+        <div className="lf-hero-fb__content">
+          <Reveal className="lf-stack">
+            {cfg.eyebrow && <Eyebrow>{cfg.eyebrow}</Eyebrow>}
+            <Title text={cfg.title} big />
+          </Reveal>
+          <Reveal index={1} className="lf-stack" style={{ maxWidth: '44ch' }}>
+            <Lede text={cfg.lede} />
+            <Actions cfg={cfg} />
+          </Reveal>
+          <Reveal index={2}><MetaRow cfg={cfg} /></Reveal>
+        </div>
+      </div>
+    )
+  }
+
+  if (cfg.layout === 'monumental') {
+    return (
+      <div className="lf-hero-mon">
+        <Reveal className="lf-stack">
+          {cfg.eyebrow && <Eyebrow>{cfg.eyebrow}</Eyebrow>}
+          <Title text={cfg.title} big />
+        </Reveal>
+        <div className="lf-hero-mon__row">
+          <Reveal index={1} className="lf-stack">
+            <Lede text={cfg.lede} width="38ch" />
+            <Actions cfg={cfg} />
+            <MetaRow cfg={cfg} />
+          </Reveal>
+          {scene && <Reveal index={2} className="lf-hero-mon__scene"><LazyScene spec={scene} /></Reveal>}
+        </div>
+      </div>
+    )
+  }
+
+  if (cfg.layout === 'offset') {
+    return (
+      <div className="lf-hero-off">
+        <Reveal className="lf-stack lf-hero-off__text">
+          {cfg.eyebrow && <Eyebrow>{cfg.eyebrow}</Eyebrow>}
+          <Title text={cfg.title} big />
+          <Lede text={cfg.lede} width="40ch" />
+          <Actions cfg={cfg} />
+        </Reveal>
+        <Reveal index={1} className="lf-hero-off__aside">
+          {scene && <LazyScene spec={scene} />}
+          {cfg.meta && <MetaPanel label={cfg.meta.label} items={cfg.meta.items} />}
+        </Reveal>
+      </div>
+    )
+  }
+
+  // V3 layouts (split-right | split-left | editorial-centered)
   const centered = cfg.layout === 'editorial-centered'
   const text = (
-    <div className="lf-rise" style={{
-      display: 'flex', flexDirection: 'column', gap: 'var(--lf-stack)',
+    <Reveal className="lf-stack" style={{
       alignItems: centered ? 'center' : 'flex-start', textAlign: centered ? 'center' : 'left',
       maxWidth: centered ? '52ch' : undefined, marginInline: centered ? 'auto' : undefined,
     }}>
       {cfg.eyebrow && <Eyebrow>{cfg.eyebrow}</Eyebrow>}
-      <h1 style={{
-        margin: 0, fontFamily: 'var(--lf-display)', fontSize: 'var(--lf-step-title)', lineHeight: 1.02,
-        letterSpacing: '-0.02em', fontWeight: 700, color: 'var(--lf-ink)', maxWidth: '16ch',
-      }}>{cfg.title}</h1>
-      {cfg.lede && <p style={{
-        margin: 0, fontFamily: 'var(--lf-text)', fontSize: 'var(--lf-step-lede)', lineHeight: 1.5,
-        color: 'var(--lf-muted)', maxWidth: '46ch',
-      }}>{cfg.lede}</p>}
-      {(cfg.cta || cfg.secondary) && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center',
-          marginTop: '0.5rem', justifyContent: centered ? 'center' : 'flex-start' }}>
-          {cfg.cta && <CTA label={cfg.cta.label} href={cfg.cta.href} />}
-          {cfg.secondary && <TextLink label={cfg.secondary.label} href={cfg.secondary.href} />}
-        </div>
-      )}
-    </div>
+      <Title text={cfg.title} />
+      <Lede text={cfg.lede} />
+      <Actions cfg={cfg} center={centered} />
+    </Reveal>
   )
-  const aside = <Aside cfg={cfg} />
+  const aside = (scene || cfg.meta) ? (
+    <Reveal index={1} className="lf-stack">
+      {scene && <LazyScene spec={scene} />}
+      {cfg.meta && <MetaPanel label={cfg.meta.label} items={cfg.meta.items} />}
+    </Reveal>
+  ) : null
   if (centered) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(2rem,1rem+3vw,3.5rem)' }}>
@@ -55,11 +132,8 @@ export function HeroSection({ config }: { config: HeroConfig }) {
       </div>
     )
   }
-  const cls = cfg.layout === 'split-left'
-    ? 'grid grid-cols-1 gap-x-12 gap-y-10 items-center md:[grid-template-columns:0.9fr_1.1fr]'
-    : 'grid grid-cols-1 gap-x-12 gap-y-10 items-center md:[grid-template-columns:1.1fr_0.9fr]'
   return (
-    <div className={cls}>
+    <div className={cfg.layout === 'split-left' ? 'lf-split lf-split--left' : 'lf-split'}>
       {cfg.layout === 'split-left' ? <>{aside}{text}</> : <>{text}{aside}</>}
     </div>
   )

@@ -15,57 +15,100 @@ from __future__ import annotations
 import json, os, re
 from .agent import LocalForgeAgent
 from .core import validate_fileops, SafetyError
+from . import requirements as rq
 from .modes import (ComposeError, complete_palette, approx_tokens,
                     _s, _href, _short_label, _clamp_words, LAYOUTS, MOTIONS, GEOMETRIES, DISPLAYS)
 
 GENERATED_PAGE_PATH = "src/generated/pageSpec.ts"
-SECTION_TYPES = ["hero", "feature-grid", "editorial", "showcase", "process", "metrics", "cta", "scene"]
+SECTION_TYPES = list(rq.ALL_TYPES)          # every registered renderer type
 DENSITIES = ["compact", "comfortable", "spacious"]
-SCENE_KINDS = ["none", "primitive", "orbital"]
+SCENE_KINDS = ["none", "primitive", "orbital", "assembly", "monolith"]
+SCENE_MATERIALS = ["metal", "satin", "matte", "ceramic"]
+SCENE_LIGHTING = ["studio", "dusk", "noir"]
+DIRECTIONS = ["swiss", "cinematic", "editorial", "architectural", "luxe", "technical"]
 
 # Compact, actionable design guidance injected into each section's generation call (not whole skills).
 SECTION_GUIDANCE = {
     "hero": "One strong idea; a punchy <=8-word title, a 1-2 sentence lede, one primary CTA. Choose a "
-            "layout and (optionally) an orbital 3D scene. Include a short technical meta panel only if it fits.",
+            "layout and (optionally) a 3D scene. Include a short technical meta panel only if it fits.",
     "feature-grid": "3-6 crisp capabilities. Each: a 2-4 word title + one concrete sentence. No filler, no icons.",
     "editorial": "A short narrative: 1-3 tight paragraphs and optionally one memorable pull-quote. Specific, not generic.",
-    "showcase": "2-3 product/use-case rows. Each: a one-word tag, a concrete title, one sentence. Make them distinct.",
+    "showcase": "2-3 product/use-case rows. Each: a one-word tag, a concrete title, one sentence, and the visual "
+                "that best explains it (interface, architecture, assembly, signal, bars, nodes).",
     "process": "3-5 ordered steps. Each: an imperative title + one sentence. Logical progression.",
     "metrics": "3-4 headline numbers with short labels. Use real, specific figures from the brief; never invent.",
     "cta": "One clear action and a single compelling sentence. Confident, not salesy.",
     "scene": "A caption that frames a 3D moment in one sentence. Choose motion that suits the brand.",
+    "data-table": "4-6 columns and 5-8 rows of clearly EXAMPLE data that matches the domain. Keep cells short.",
+    "form": "3-6 fields an operator would really need; label each plainly; mark required fields.",
 }
 
 # ---------------------------------------------------------------- plan ------------------------------
+# V4 planning (MONOLITH fix): MANDATORY structure comes from the brief (requirements.analyze, zero
+# tokens) and is enforced by the schema itself; the model only makes the CREATIVE decisions (brand
+# voice, tokens, art direction, ids, intents, nav labels). Shapes, chosen per brief:
+#   explicit numbered list -> fixed slots s1..sN, each type a single-value enum (count/order/types locked)
+#   marketing, no list     -> required `hero` object + `sections` content list (hero excluded from enum)
+#   application interface  -> `sections` list of application types (no marketing hero forced)
+# (Probed on Ollama 0.40.16: fixed slots and min/maxItems are enforced — evidence/demos/monolith_fix.)
 
 PAGE_PLAN_SYSTEM = (
-    "You are an art director planning a complete marketing website for a brand. You do NOT write code. "
-    "Return ONE JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly "
-    "contrasting ink, and a deep accent that white or near-black text sits on), a display family, a "
-    "density, a primary link, and an ORDERED list of 4-7 sections. The FIRST section must be 'hero'; "
-    "include a 'cta' near the end. For each section give a short id, its type, and a one-line 'intent' "
-    "describing what it should say. Pick section types deliberately to tell the brand's story."
+    "You are an art director planning a complete website for a brand. You do NOT write code. Return ONE "
+    "JSON plan: the brand, a one-line tagline, global colors (a confident surface, a strongly contrasting "
+    "ink, and a deep accent that white or near-black text sits on), a display family, an art direction, a "
+    "density, a primary link, and the sections. Follow the REQUIRED STRUCTURE exactly when one is given. "
+    "For each section give a short id, a one-line 'intent' describing what it should say, and an optional "
+    "1-word 'nav' label. Art directions: swiss (grotesk, strict grid, oversized type), cinematic (dark, "
+    "full-bleed), editorial (serif magazine), architectural (uppercase, blueprint grid), luxe (light serif, "
+    "calm), technical (mono, data-forward)."
 )
 
-PAGE_PLAN_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "brand": {"type": "string"},
-        "tagline": {"type": "string"},
-        "primary_href": {"type": "string"},
-        "nav_cta": {"type": "string"},
-        "tokens": {"type": "object", "properties": {
-            "surface": {"type": "string"}, "ink": {"type": "string"}, "accent": {"type": "string"},
-            "display": {"type": "string", "enum": DISPLAYS},
-            "density": {"type": "string", "enum": DENSITIES}},
-            "required": ["surface", "ink", "accent", "display", "density"]},
-        "sections": {"type": "array", "items": {"type": "object", "properties": {
-            "id": {"type": "string"}, "type": {"type": "string", "enum": SECTION_TYPES},
-            "intent": {"type": "string"}, "nav": {"type": "string"}},
-            "required": ["id", "type", "intent"]}},
-    },
-    "required": ["brand", "tagline", "primary_href", "tokens", "sections"],
-}
+_STR = {"type": "string"}
+
+
+def _tokens_schema() -> dict:
+    return {"type": "object", "properties": {
+        "surface": _STR, "ink": _STR, "accent": _STR,
+        "display": {"type": "string", "enum": DISPLAYS},
+        "direction": {"type": "string", "enum": DIRECTIONS},
+        "density": {"type": "string", "enum": DENSITIES}},
+        "required": ["surface", "ink", "accent", "display", "direction", "density"]}
+
+
+def _sec_item(types: list[str]) -> dict:
+    return {"type": "object", "properties": {
+        "id": _STR, "type": {"type": "string", "enum": types}, "intent": _STR, "nav": _STR},
+        "required": ["id", "type", "intent"]}
+
+
+def build_plan_schema(req: "rq.Requirements | None" = None) -> dict:
+    req = req or rq.Requirements()
+    props = {"brand": _STR, "tagline": _STR, "primary_href": _STR, "nav_cta": _STR,
+             "tokens": _tokens_schema()}
+    required = ["brand", "tagline", "primary_href", "tokens"]
+    if req.slots:
+        props["slots"] = {"type": "object",
+                          "properties": {f"s{s.slot}": _sec_item([s.type]) for s in req.slots},
+                          "required": [f"s{s.slot}" for s in req.slots]}
+        required.append("slots")
+    elif req.kind == "marketing":
+        props["hero"] = {"type": "object", "properties": {"id": _STR, "intent": _STR, "nav": _STR},
+                         "required": ["id", "intent"]}
+        n = (req.count - 1) if req.count else None
+        content = [t for t in rq.MARKETING_TYPES if t != "hero"]
+        props["sections"] = {"type": "array", "items": _sec_item(content),
+                             "minItems": n or 3, "maxItems": n or 6}
+        required += ["hero", "sections"]
+    else:
+        n = req.count
+        props["sections"] = {"type": "array", "items": _sec_item(rq.APP_TYPES + ["hero"]),
+                             "minItems": n or 2, "maxItems": n or 6}
+        required.append("sections")
+    return {"type": "object", "properties": props, "required": required}
+
+
+# Backwards-compatible default (unconstrained marketing brief).
+PAGE_PLAN_SCHEMA = build_plan_schema()
 
 
 def _slug(s: str, fallback: str) -> str:
@@ -73,54 +116,136 @@ def _slug(s: str, fallback: str) -> str:
     return v[:24] or fallback
 
 
-def validate_and_complete_plan(raw: dict) -> dict:
+def _raw_sections(raw: dict) -> list:
+    """Flatten any accepted plan shape (slots / hero+sections / legacy list) into an ordered list."""
+    if isinstance(raw.get("slots"), dict):
+        slots = raw["slots"]
+        keys = sorted((k for k in slots if re.fullmatch(r"s\d+", k)), key=lambda k: int(k[1:]))
+        return [slots[k] for k in keys]
+    out = []
+    if isinstance(raw.get("hero"), dict):
+        out.append({**raw["hero"], "type": "hero"})
+    secs = raw.get("sections")
+    if isinstance(secs, list):
+        out.extend(secs)
+    return out
+
+
+def reconcile_sections(sections: list[dict], req: "rq.Requirements", notes: list[str]) -> list[dict]:
+    """Make the plan satisfy the brief's mandatory structure WITHOUT another inference call, when that
+    is safe (never contradicting the brief); otherwise raise ComposeError with a precise diagnostic."""
+    allowed = req.allowed_types() + (["hero"] if req.kind == "application" else [])
+    if req.slots:
+        want = req.slots
+        if len(sections) == len(want):
+            for s, w in zip(sections, want):
+                if s["type"] != w.type:
+                    notes.append(f"slot s{w.slot} '{s['id']}': type {s['type']!r} -> {w.type!r} "
+                                 f"(brief requires: {w.text!r})")
+                    s["type"] = w.type
+        else:
+            # Align by type in brief order; synthesize a missing slot from the engineer's own words
+            # (the section content is generated by its own call later, so no invented content here).
+            pool, out = list(sections), []
+            for w in want:
+                j = next((k for k, s in enumerate(pool) if s["type"] == w.type), None)
+                if j is None:
+                    sid = _slug(w.text.split()[0] if w.text else w.type, f"s{w.slot}")
+                    out.append({"id": sid, "type": w.type, "intent": w.text, "nav": ""})
+                    notes.append(f"slot s{w.slot} missing from plan -> added {w.type!r} from the brief ({w.text!r})")
+                else:
+                    out.append(pool.pop(j))
+            for extra in pool:
+                notes.append(f"dropped unrequested section '{extra['id']}' ({extra['type']}); brief fixes {len(want)} sections")
+            sections = out
+        for s, w in zip(sections, want):
+            s["brief"] = w.text
+            if w.scene:
+                s["scene"] = w.scene
+        return sections
+
+    if req.kind == "marketing":
+        heroes = [i for i, s in enumerate(sections) if s["type"] == "hero"]
+        if not heroes:
+            cand = next((i for i, s in enumerate(sections) if s["id"] == "hero" or s["type"] == "scene"), 0)
+            notes.append(f"'{sections[cand]['id']}' type {sections[cand]['type']!r} -> 'hero' (marketing plan had no hero)")
+            sections[cand]["type"] = "hero"
+            heroes = [cand]
+        for i in heroes[1:]:
+            notes.append(f"duplicate hero '{sections[i]['id']}' -> 'editorial' (a page has one hero)")
+            sections[i]["type"] = "editorial"
+        h = heroes[0]
+        if h != 0:
+            notes.append(f"hero '{sections[h]['id']}' moved to first position")
+            sections.insert(0, sections.pop(h))
+        if req.wants_cta and not any(s["type"] == "cta" for s in sections):
+            label = req.cta_label or "the primary action"
+            sections.append({"id": "cta", "type": "cta", "intent": f"Primary call to action: {label}", "nav": ""})
+            notes.append(f"brief requests a CTA ({label!r}) but plan had none -> appended a 'cta' section")
+        if req.wants_3d and sections[0]["type"] == "hero":
+            sections[0]["scene"] = req.scene_family or "orbital"
+    bad = [s["type"] for s in sections if s["type"] not in allowed]
+    if bad:
+        raise ComposeError(f"section types {bad} are not allowed for a {req.kind} page; allowed: {allowed}.")
+    if req.count is not None and len(sections) != req.count:
+        raise ComposeError(f"the brief requires exactly {req.count} sections; plan has {len(sections)} "
+                           f"({[s['type'] for s in sections]}) and they cannot be reconciled safely.")
+    return sections
+
+
+def validate_and_complete_plan(raw: dict, req: "rq.Requirements | None" = None) -> dict:
+    req = req or rq.Requirements()
     if not isinstance(raw, dict):
         raise ComposeError("plan is not an object.")
     brand = _s(raw, "brand", 40, "brand", clamp=True)
     tagline = _s(raw, "tagline", 120, "tagline", clamp=True)
     primary = raw.get("primary_href")
+    if req.cta_href and re.match(r"^(https?://|mailto:|#|/)", req.cta_href):
+        primary = req.cta_href                      # the engineer's explicit URL is mandatory
     if not isinstance(primary, str) or not re.match(r"^(https?://|mailto:|#|/)", primary.strip()):
         raise ComposeError("primary_href is required (http(s)/mailto/#/relative).")
     primary = primary.strip()[:200]
-    nav_cta = _s(raw, "nav_cta", 24, "nav_cta", clamp=True) if raw.get("nav_cta") else "Get started"
+    nav_cta = (req.cta_label[:24] if req.cta_label else
+               (_s(raw, "nav_cta", 24, "nav_cta", clamp=True) if raw.get("nav_cta") else "Get started"))
     tk = raw.get("tokens") or {}
     palette = complete_palette(tk.get("surface"), tk.get("ink"), tk.get("accent"))
     if tk.get("display") not in DISPLAYS:
         raise ComposeError(f"tokens.display must be one of {DISPLAYS}.")
     if tk.get("density") not in DENSITIES:
         raise ComposeError(f"tokens.density must be one of {DENSITIES}.")
-    secs_in = raw.get("sections")
-    if not isinstance(secs_in, list) or not (3 <= len(secs_in) <= 7):
-        raise ComposeError("sections must be an ordered list of 3-7 entries.")
+    direction = tk.get("direction") if tk.get("direction") in DIRECTIONS else None
+    secs_in = _raw_sections(raw)
+    if not isinstance(secs_in, list) or not (2 <= len(secs_in) <= 8):
+        raise ComposeError("the plan must contain 2-8 sections.")
+    notes: list[str] = []
     seen, sections = set(), []
     for i, s in enumerate(secs_in):
-        if not isinstance(s, dict) or s.get("type") not in SECTION_TYPES:
-            raise ComposeError(f"sections[{i}].type must be one of {SECTION_TYPES}.")
+        if not isinstance(s, dict):
+            raise ComposeError(f"sections[{i}] is not an object.")
+        t = rq.normalize_type(s.get("type"))
+        if t is None:
+            raise ComposeError(f"sections[{i}].type {s.get('type')!r} is not a registered section type "
+                               f"{SECTION_TYPES} (and no known alias).")
+        if t != s.get("type"):
+            notes.append(f"sections[{i}] type alias {s.get('type')!r} -> {t!r}")
         sid = _slug(s.get("id", ""), f"s{i+1}")
         while sid in seen:
             sid += "-x"
         seen.add(sid)
-        sections.append({"id": sid, "type": s["type"],
+        sections.append({"id": sid, "type": t,
                          "intent": _s(s, "intent", 160, f"sections[{i}].intent", clamp=True),
                          "nav": _clamp_or_empty(s.get("nav"))})
-    types = [s["type"] for s in sections]
-    normalized = []
-    if "hero" not in types:
-        # Deterministic, zero-token repair (MONOLITH root cause, 2026-12-13): the model often names its
-        # opening section "hero" but types it 'scene' (a 3D hero). Promote that section — or, failing
-        # that, the first section — to 'hero' instead of discarding a complete, valid plan.
-        cand = next((i for i, s in enumerate(sections) if s["id"] == "hero" or s["type"] == "scene"), 0)
-        normalized.append(f"sections[{cand}] '{sections[cand]['id']}' type "
-                          f"{sections[cand]['type']!r} -> 'hero' (plan had no hero)")
-        sections[cand]["type"] = "hero"
-        types = [s["type"] for s in sections]
-    # ensure hero is first
-    if types[0] != "hero":
-        hero_i = types.index("hero")
-        sections.insert(0, sections.pop(hero_i))
+    sections = reconcile_sections(sections, req, notes)
+    # Navigation: when the model gave no labels, derive them from section ids (deterministic, 0 tokens).
+    if not any(s.get("nav") for s in sections):
+        for s in sections:
+            if s["type"] not in ("hero", "cta") and sum(1 for x in sections if x.get("nav")) < 4:
+                s["nav"] = s["id"].replace("-x", "").replace("-", " ").title()[:18]
+    if not (3 <= len(sections) <= 8) and req.kind == "marketing":
+        raise ComposeError(f"a marketing page needs 3-8 sections (got {len(sections)}).")
     return {"brand": brand, "tagline": tagline, "primary_href": primary, "nav_cta": nav_cta,
-            "palette": palette, "display": tk["display"], "density": tk["density"], "sections": sections,
-            "normalized": normalized}
+            "palette": palette, "display": tk["display"], "density": tk["density"], "direction": direction,
+            "kind": req.kind, "sections": sections, "normalized": notes}
 
 
 def _clamp_or_empty(v) -> str:
@@ -140,30 +265,41 @@ def _list(obj, key, lo, hi, label):
     return v[:hi]
 
 
-def _scene(kind, geometry, motion, accent):
+def _scene(kind, geometry, motion, accent, material=None, lighting=None):
     k = kind if kind in SCENE_KINDS else "none"
-    if k == "none":
-        return {"enabled": False, "kind": "primitive",
-                "geometry": geometry if geometry in GEOMETRIES else "icosahedron",
-                "color": accent, "wireframe": False, "motion": motion if motion in MOTIONS else "calm"}
-    return {"enabled": True, "kind": "orbital" if k == "orbital" else "primitive",
+    spec = {"enabled": k != "none", "kind": "primitive" if k in ("none", "primitive") else k,
             "geometry": geometry if geometry in GEOMETRIES else "icosahedron",
             "color": accent, "wireframe": False, "motion": motion if motion in MOTIONS else "calm"}
+    if material in SCENE_MATERIALS:
+        spec["material"] = material
+    if lighting in SCENE_LIGHTING:
+        spec["lighting"] = lighting
+    return spec
 
 
-def section_schema(stype: str) -> dict:
+VISUALS = ["interface", "architecture", "assembly", "signal", "bars", "nodes"]
+HERO_LAYOUTS = LAYOUTS + ["fullbleed", "monumental", "offset"]
+
+
+def section_schema(stype: str, required_scene: str | None = None) -> dict:
+    """Schema for one section call. `required_scene` (from the brief) narrows the scene enum to the
+    requested family so a requested interactive 3D scene cannot be dropped by the model."""
     S = lambda **p: {"type": "object", "properties": p, "required": list(p.keys())}  # noqa: E731
     STR = {"type": "string"}
+    scene_enum = [required_scene] if required_scene else SCENE_KINDS
+    scene_props = {"sceneKind": {"type": "string", "enum": scene_enum},
+                   "sceneMotion": {"type": "string", "enum": MOTIONS},
+                   "sceneMaterial": {"type": "string", "enum": SCENE_MATERIALS},
+                   "sceneLighting": {"type": "string", "enum": SCENE_LIGHTING}}
     if stype == "hero":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "lede": STR, "ctaLabel": STR, "secondaryLabel": STR,
-            "layout": {"type": "string", "enum": LAYOUTS},
-            "sceneKind": {"type": "string", "enum": SCENE_KINDS},
+            "layout": {"type": "string", "enum": HERO_LAYOUTS},
+            **scene_props,
             "sceneGeometry": {"type": "string", "enum": GEOMETRIES},
-            "sceneMotion": {"type": "string", "enum": MOTIONS},
             "metaLabel": STR,
-            "metaItems": {"type": "array", "items": S(k=STR, v=STR)}},
-            "required": ["title", "lede", "ctaLabel", "layout"]}
+            "metaItems": {"type": "array", "items": S(k=STR, v=STR), "maxItems": 4}},
+            "required": ["title", "lede", "ctaLabel", "layout"] + (["sceneKind"] if required_scene else [])}
     if stype == "feature-grid":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "intro": STR, "columns": {"type": "integer", "enum": [2, 3]},
@@ -180,7 +316,7 @@ def section_schema(stype: str) -> dict:
             "eyebrow": STR, "title": STR, "alternate": {"type": "boolean"},
             "items": {"type": "array", "items": {"type": "object", "properties": {
                 "tag": STR, "title": STR, "body": STR,
-                "visual": {"type": "string", "enum": ["signal", "bars", "nodes"]}},
+                "visual": {"type": "string", "enum": VISUALS}},
                 "required": ["title", "body"]}}},
             "required": ["items"]}
     if stype == "process":
@@ -196,10 +332,26 @@ def section_schema(stype: str) -> dict:
             "title": STR, "body": STR, "ctaLabel": STR,
             "align": {"type": "string", "enum": ["left", "center"]}}, "required": ["title", "ctaLabel"]}
     if stype == "scene":
+        sp = dict(scene_props)
+        sp["sceneKind"] = {"type": "string", "enum": [required_scene] if required_scene
+                           else ["orbital", "assembly", "monolith"]}
+        return {"type": "object", "properties": {"eyebrow": STR, "title": STR, "caption": STR, **sp},
+                "required": ["caption", "sceneKind"]}
+    if stype == "data-table":
         return {"type": "object", "properties": {
-            "eyebrow": STR, "title": STR, "caption": STR,
-            "sceneKind": {"type": "string", "enum": ["primitive", "orbital"]},
-            "sceneMotion": {"type": "string", "enum": MOTIONS}}, "required": ["caption"]}
+            "eyebrow": STR, "title": STR, "intro": STR,
+            "columns": {"type": "array", "minItems": 3, "maxItems": 6, "items": S(
+                key=STR, label=STR, kind={"type": "string", "enum": ["text", "number", "status"]})},
+            "rows": {"type": "array", "minItems": 4, "maxItems": 8, "items": {"type": "array", "items": STR}}},
+            "required": ["title", "columns", "rows"]}
+    if stype == "form":
+        return {"type": "object", "properties": {
+            "eyebrow": STR, "title": STR, "intro": STR, "submitLabel": STR,
+            "fields": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"type": "object", "properties": {
+                "label": STR, "type": {"type": "string", "enum": ["text", "email", "number", "select", "textarea"]},
+                "required": {"type": "boolean"}, "options": {"type": "array", "items": STR, "maxItems": 6},
+                "placeholder": STR}, "required": ["label", "type"]}}},
+            "required": ["title", "fields", "submitLabel"]}
     raise ComposeError(f"unknown section type {stype!r}")
 
 
@@ -219,8 +371,15 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                            "items": [{"k": _str(it, "k", 24, "k"), "v": _str(it, "v", 40, "v")}
                                      for it in items[:5] if isinstance(it, dict)]}
         cfg["motion"] = raw.get("sceneMotion") if raw.get("sceneMotion") in MOTIONS else "calm"
-        cfg["scene"] = _scene(raw.get("sceneKind", "orbital"), raw.get("sceneGeometry"),
-                              raw.get("sceneMotion"), accent)
+        kind = raw.get("sceneKind", "orbital")
+        req_scene = ctx.get("required_scene")
+        if req_scene and kind != req_scene:
+            ctx.setdefault("notes", []).append(f"hero sceneKind {kind!r} -> {req_scene!r} (brief requires 3D)")
+            kind = req_scene
+        cfg["scene"] = _scene(kind, raw.get("sceneGeometry"), raw.get("sceneMotion"), accent,
+                              raw.get("sceneMaterial"), raw.get("sceneLighting"))
+        if cfg["layout"] == "fullbleed" and not cfg["scene"]["enabled"]:
+            cfg["layout"] = "monumental"   # a full-bleed hero needs a scene behind it
         return cfg
     if stype == "feature-grid":
         items = _list(raw, "items", 3, 6, "items")
@@ -253,7 +412,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
             entry = {"tag": _str(it, "tag", 20, "tag") if it.get("tag") else "",
                      "title": _str(it, "title", 60, "it.title"),
                      "body": _str(it, "body", 200, "it.body")}
-            if it.get("visual") in ("signal", "bars", "nodes"):
+            if it.get("visual") in VISUALS:
                 entry["visual"] = it["visual"]
             sc_items.append(entry)
         return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
@@ -279,10 +438,67 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 "cta": {"label": _str(raw, "ctaLabel", 40, "ctaLabel"), "href": href},
                 "align": raw.get("align") if raw.get("align") in ("left", "center") else "left"}
     if stype == "scene":
+        kind = raw.get("sceneKind", "orbital")
+        if ctx.get("required_scene") and kind != ctx["required_scene"]:
+            kind = ctx["required_scene"]
+        if kind in ("none", "primitive"):
+            kind = "orbital"
         return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
                 "title": _str(raw, "title", 80, "title") if raw.get("title") else "",
                 "caption": _str(raw, "caption", 200, "caption"),
-                "scene": _scene(raw.get("sceneKind", "orbital"), "icosahedron", raw.get("sceneMotion"), accent)}
+                "scene": _scene(kind, "icosahedron", raw.get("sceneMotion"), accent,
+                                raw.get("sceneMaterial"), raw.get("sceneLighting"))}
+    if stype == "data-table":
+        cols_in = _list(raw, "columns", 3, 6, "columns")
+        cols, keys = [], set()
+        for i, c in enumerate(cols_in):
+            if not isinstance(c, dict):
+                continue
+            label = _str(c, "label", 28, "column.label")
+            key = _slug(c.get("key") or label, f"c{i+1}")
+            while key in keys:
+                key += "x"
+            keys.add(key)
+            cols.append({"key": key, "label": label,
+                         "kind": c.get("kind") if c.get("kind") in ("text", "number", "status") else "text"})
+        rows_in = _list(raw, "rows", 3, 8, "rows")
+        rows = []
+        for r in rows_in:
+            if isinstance(r, list) and r:
+                cells = [str(v)[:40] for v in r][:len(cols)] + [""] * max(0, len(cols) - len(r))
+                rows.append({c["key"]: cells[j] for j, c in enumerate(cols)})
+        if len(rows) < 3:
+            raise ComposeError("data-table needs at least 3 well-formed rows.")
+        return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
+                "title": _str(raw, "title", 80, "title"),
+                "intro": _str(raw, "intro", 200, "intro") if raw.get("intro") else "",
+                "columns": cols, "rows": rows, "searchable": True, "exampleData": True}
+    if stype == "form":
+        fields_in = _list(raw, "fields", 2, 6, "fields")
+        fields, names = [], set()
+        for i, f in enumerate(fields_in):
+            if not isinstance(f, dict):
+                continue
+            label = _str(f, "label", 40, "field.label")
+            name = _slug(label, f"f{i+1}")
+            while name in names:
+                name += "x"
+            names.add(name)
+            ftype = f.get("type") if f.get("type") in ("text", "email", "number", "select", "textarea") else "text"
+            fd = {"name": name, "label": label, "type": ftype, "required": bool(f.get("required"))}
+            if ftype == "select":
+                opts = [str(o)[:40] for o in (f.get("options") or []) if str(o).strip()][:6]
+                if len(opts) < 2:
+                    fd["type"] = "text"
+                else:
+                    fd["options"] = opts
+            if f.get("placeholder"):
+                fd["placeholder"] = _str(f, "placeholder", 60, "placeholder")
+            fields.append(fd)
+        return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
+                "title": _str(raw, "title", 80, "title"),
+                "intro": _str(raw, "intro", 200, "intro") if raw.get("intro") else "",
+                "fields": fields, "submitLabel": _str(raw, "submitLabel", 30, "submitLabel")}
     raise ComposeError(f"unknown section type {stype!r}")
 
 
@@ -303,14 +519,19 @@ def assemble_page(plan: dict, sections: list[dict]) -> dict:
         out_sections.append({"id": s["id"], "type": s["type"],
                              **({"background": _background_for(s["type"], i)} if _background_for(s["type"], i) else {}),
                              "config": s["config"]})
+    tokens = {"palette": plan["palette"], "display": plan["display"], "density": plan["density"]}
+    if plan.get("direction"):
+        tokens["direction"] = plan["direction"]
+    groups = []
+    if nav_links:
+        groups.append({"title": "Explore", "links": nav_links})
+    groups.append({"title": "Start", "links": [{"label": plan["nav_cta"], "href": plan["primary_href"]}]})
     return {
         "brand": plan["brand"],
-        "tokens": {"palette": plan["palette"], "display": plan["display"], "density": plan["density"]},
+        "tokens": tokens,
         "nav": {"links": nav_links, "cta": {"label": plan["nav_cta"], "href": plan["primary_href"]}},
         "sections": out_sections,
-        "footer": {"blurb": plan["tagline"],
-                   "groups": [{"title": "Links", "links": [{"label": "Get started", "href": plan["primary_href"]}]}],
-                   "copyright": f"© 2026 {plan['brand']}"},
+        "footer": {"blurb": plan["tagline"], "groups": groups, "copyright": f"© 2026 {plan['brand']}"},
     }
 
 
@@ -366,7 +587,9 @@ def _generate_one(agent, system, prompt, schema, tag, validate_fn):
     max_attempts = 1 + (1 if agent.cfg.limits.allow_corrective else 0)
     for i in range(max_attempts):
         in_tok = approx_tokens(system + prompt + feedback)
-        cap = min(agent.cfg.limits.max_output_tokens, agent.cfg.num_ctx - in_tok - 96)
+        # Per-call-kind cap from the model profile (plan vs section); falls back to the run-wide cap.
+        kind_cap = agent.cfg.profile.get("plan_max_tokens") if tag == "plan" else None
+        cap = min(int(kind_cap or agent.cfg.limits.max_output_tokens), agent.cfg.num_ctx - in_tok - 96)
         sub = tag if i == 0 else f"{tag}_fix"
         agent._say(f"[compose-page] {sub} | cap={cap} tok" + (" | corrective" if i else ""))
         r = agent.client.generate(prompt + feedback, system=system, num_ctx=agent.cfg.num_ctx,
@@ -460,34 +683,59 @@ class ComposePageAgent(_PersistMixin, LocalForgeAgent):
 
     def _request_ops(self, task, skills_text, ctx, tag):
         brief = task.strip()
-        plan_prompt = f"BRAND / DESIGN BRIEF:\n{brief}\n\nAllowed section types: {SECTION_TYPES}\nReturn the plan now."
-        plan, pmeta = _generate_one(self, PAGE_PLAN_SYSTEM, plan_prompt, PAGE_PLAN_SCHEMA, "plan",
-                                    validate_and_complete_plan)
-        self._say(f"[compose-page] plan: {plan['brand']} | {len(plan['sections'])} sections "
-                  f"{[s['type'] for s in plan['sections']]}")
-        token_names = (f"surface/ink/accent are set globally; display={plan['display']}, "
-                       f"density={plan['density']}.")
-        ctxd = {"primary_href": plan["primary_href"], "accent": plan["palette"]["accent"]}
-        sections, sec_meta = [], []
+        # 1) Mandatory structure from the brief — deterministic, zero tokens. Conflicts abort HERE,
+        #    before the first inference call (RequirementConflict -> clear diagnostic, nothing spent).
+        try:
+            req = rq.analyze(brief)
+        except rq.RequirementConflict as e:
+            raise ComposeError(f"brief requirements conflict (no inference spent): {e}")
+        self._say(f"[requirements] kind={req.kind} slots={[s.type for s in req.slots] or '-'} "
+                  f"count={req.count} 3d={req.scene_family if req.wants_3d else 'no'} cta={req.cta_label!r}")
+        schema = build_plan_schema(req)
+        plan_prompt = (f"BRAND / DESIGN BRIEF:\n{brief}\n\n{rq.summary(req)}\n"
+                       f"Allowed section types: {req.allowed_types()}\nReturn the plan now.")
+        plan, pmeta = _generate_one(self, PAGE_PLAN_SYSTEM, plan_prompt, schema, "plan",
+                                    lambda raw: validate_and_complete_plan(raw, req))
+        for n in plan["normalized"]:
+            self._say(f"[plan-normalize] {n}  (0 tokens)")
+        self._say(f"[compose-page] plan: {plan['brand']} | direction={plan['direction']} | "
+                  f"{len(plan['sections'])} sections {[s['type'] for s in plan['sections']]}")
+        token_names = (f"surface/ink/accent are set globally; art direction={plan['direction']}, "
+                       f"display={plan['display']}, density={plan['density']}.")
+        sections, sec_meta, sec_notes = [], [], []
         for s in plan["sections"]:
             guide = SECTION_GUIDANCE.get(s["type"], "")
+            ctxd = {"primary_href": plan["primary_href"], "accent": plan["palette"]["accent"],
+                    "required_scene": s.get("scene"), "notes": sec_notes}
+            must = ""
+            if s.get("brief"):
+                must += f"\nTHE BRIEF REQUIRES FOR THIS SECTION: {s['brief']}"
+            if s.get("scene"):
+                must += f"\nTHIS SECTION MUST INCLUDE THE INTERACTIVE 3D SCENE: sceneKind={s['scene']}."
             sys = ("You are an art director writing ONE section of a website for the brand below. You do "
                    "NOT write code — return ONLY this section's JSON content. Be specific and on-brief; "
                    "no lorem, no invented facts beyond the brief.")
             prompt = (f"BRAND: {plan['brand']}\nTAGLINE: {plan['tagline']}\nBRIEF:\n{brief}\n\n"
-                      f"SECTION TYPE: {s['type']}\nTHIS SECTION SHOULD: {s['intent']}\n"
+                      f"SECTION TYPE: {s['type']}\nTHIS SECTION SHOULD: {s['intent']}{must}\n"
                       f"DESIGN GUIDANCE: {guide}\n{token_names}\nReturn the section content now.")
-            cfg, tmeta = _generate_one(self, sys, prompt, section_schema(s["type"]),
-                                       f"section_{s['id']}", lambda raw, st=s["type"]: validate_section(st, raw, ctxd))
+            cfg, tmeta = _generate_one(self, sys, prompt, section_schema(s["type"], s.get("scene")),
+                                       f"section_{s['id']}",
+                                       lambda raw, st=s["type"], c=ctxd: validate_section(st, raw, c))
             sections.append({"id": s["id"], "type": s["type"], "nav": s.get("nav", ""), "config": cfg})
             sec_meta.append({"id": s["id"], "type": s["type"], "gen_tokens": tmeta.get("gen_tokens"),
-                             "guidance_used": s["type"]})
+                             "guidance_used": s["type"], "required_scene": s.get("scene")})
+        for n in sec_notes:
+            self._say(f"[section-normalize] {n}  (0 tokens)")
         page = assemble_page(plan, sections)
+        from . import design_rules
+        page, decisions = design_rules.compose(page, brief)
+        self._say(f"[design] {decisions['summary']}  (deterministic, 0 tokens)")
         content = page_spec_ts(page)
         ops = validate_fileops({"summary": f"COMPOSE PAGE {plan['brand']}",
                                 "operations": [{"op": "write", "path": self.target, "content": content}]},
                                self.cfg.limits)
-        meta = {"mode": "compose-page", "plan": plan, "sections": sec_meta,
+        meta = {"mode": "compose-page", "requirements": req.to_dict(), "plan": plan, "sections": sec_meta,
+                "normalized": plan["normalized"] + sec_notes, "design": decisions,
                 "page_spec": page, "guidance_used": [m["guidance_used"] for m in sec_meta]}
         # Persistence is deferred to the post-accept transaction (run()); never before verification.
         if self.project:

@@ -1,0 +1,60 @@
+{
+  "_comment": "LocalForge model profiles. All profiles share ONE project format and ONE generation architecture; a profile only changes the model and its budgets. Models for standard/pro are NOT preset: set them per workstation (forge.ps1 profile standard -Model <tag>) and validate with `forge.ps1 doctor -Probe`. 'examples' are suggestions only - never treated as validated.",
+  "default": "lite",
+  "profiles": {
+    "lite": {
+      "description": "Default for CPU-only laptops (validated: i5-8350U, 16 GB RAM, CPU inference).",
+      "model": "qwen3.5:4b-q4_K_M",
+      "num_ctx": 4096,
+      "plan_max_tokens": 700,
+      "section_max_tokens": 450,
+      "refine_max_tokens": 450,
+      "patch_max_tokens": 500,
+      "create_max_tokens": 1200,
+      "page_call_budget": 24,
+      "refine_call_budget": 6,
+      "guidance_chars": 600,
+      "stream": true,
+      "vision_critique": "off",
+      "candidates": 3,
+      "min_ram_gb": 8,
+      "examples": []
+    },
+    "standard": {
+      "description": "Stronger workstations (>=32 GB RAM or a mid-range GPU). Configure a compatible local model, e.g. a ~9B instruct model with JSON-schema output.",
+      "model": null,
+      "num_ctx": 8192,
+      "plan_max_tokens": 900,
+      "section_max_tokens": 600,
+      "refine_max_tokens": 600,
+      "patch_max_tokens": 700,
+      "create_max_tokens": 2000,
+      "page_call_budget": 30,
+      "refine_call_budget": 8,
+      "guidance_chars": 1200,
+      "stream": true,
+      "vision_critique": "advisory",
+      "candidates": 3,
+      "min_ram_gb": 24,
+      "examples": ["qwen3.5:9b", "a ~8-9B instruct model with JSON-schema support"]
+    },
+    "pro": {
+      "description": "Dedicated-GPU workstations (>=12 GB VRAM). Configure a larger general or coding model; enables broader exploration and larger CREATE/PATCH budgets.",
+      "model": null,
+      "num_ctx": 16384,
+      "plan_max_tokens": 1200,
+      "section_max_tokens": 900,
+      "refine_max_tokens": 900,
+      "patch_max_tokens": 1200,
+      "create_max_tokens": 4000,
+      "page_call_budget": 40,
+      "refine_call_budget": 10,
+      "guidance_chars": 2400,
+      "stream": true,
+      "vision_critique": "advisory",
+      "candidates": 4,
+      "min_ram_gb": 32,
+      "examples": ["a 14B-32B coding or instruct model that fits in VRAM"]
+    }
+  }
+}
