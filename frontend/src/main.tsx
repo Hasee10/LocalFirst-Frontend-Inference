@@ -10,12 +10,14 @@ import '@fontsource/instrument-serif/400.css'
 import '@fontsource-variable/space-grotesk/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './index.css'
+import './foundation/app/app.css'
 
 const el = document.getElementById('root')!
 const tree = <React.StrictMode><App /></React.StrictMode>
 // Prerendered builds ship the page HTML (scripts/prerender.mjs): hydrate it. Candidate previews
 // (?candidate=N) and the dev server render client-side, because their markup differs from the prerender.
-const candidate = new URLSearchParams(window.location.search).has('candidate')
+const qs = new URLSearchParams(window.location.search)
+const candidate = qs.has('candidate') || qs.has('fixture')
 if (el.hasAttribute('data-prerendered') && !candidate) {
   hydrateRoot(el, tree)
 } else {

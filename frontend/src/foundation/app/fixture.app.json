@@ -1,0 +1,87 @@
+{
+  "_comment": "AUTHORED BY CLAUDE as a FOUNDATION TEST FIXTURE (not a demo, not local-model output). Fictional example data used by tests/app.mjs via ?fixture=app.",
+  "kind": "application",
+  "brand": "FIXTURE OPS",
+  "product": "Foundation test application",
+  "theme": {
+    "mode": "light",
+    "density": "compact",
+    "accent": { "light": "#1D4ED8", "dark": "#7EA6F7" },
+    "accentInk": { "light": "#FFFFFF", "dark": "#0B0F14" }
+  },
+  "dataMode": "fixture",
+  "datasets": [
+    {
+      "id": "orders", "label": "Orders", "entity": "order", "sample": true,
+      "note": "12 fictional example orders.",
+      "fields": [
+        { "key": "order", "label": "Order", "type": "text" },
+        { "key": "vendor", "label": "Vendor", "type": "category" },
+        { "key": "region", "label": "Region", "type": "category" },
+        { "key": "amount", "label": "Amount", "type": "currency", "unit": "USD" },
+        { "key": "placed", "label": "Placed", "type": "date" },
+        { "key": "status", "label": "Status", "type": "status" }
+      ],
+      "records": [
+        { "order": "PO-1001", "vendor": "Alder Supply", "region": "North", "amount": 900, "placed": "2026-01-14", "status": "Approved" },
+        { "order": "PO-1002", "vendor": "Birch Metals", "region": "South", "amount": 12500, "placed": "2026-01-29", "status": "Pending" },
+        { "order": "PO-1003", "vendor": "Cedar Logistics", "region": "North", "amount": 3200, "placed": "2026-02-03", "status": "Approved" },
+        { "order": "PO-1004", "vendor": "Alder Supply", "region": "East", "amount": 100, "placed": "2026-02-18", "status": "Rejected" },
+        { "order": "PO-1005", "vendor": "Dune Textiles", "region": "West", "amount": 45000, "placed": "2026-03-02", "status": "Approved" },
+        { "order": "PO-1006", "vendor": "Birch Metals", "region": "East", "amount": 7800, "placed": "2026-03-21", "status": "Pending" },
+        { "order": "PO-1007", "vendor": "Cedar Logistics", "region": "South", "amount": 2100, "placed": "2026-04-05", "status": "Approved" },
+        { "order": "PO-1008", "vendor": "Dune Textiles", "region": "North", "amount": 650, "placed": "2026-04-22", "status": "Delayed" },
+        { "order": "PO-1009", "vendor": "Alder Supply", "region": "West", "amount": 19999, "placed": "2026-05-09", "status": "Approved" },
+        { "order": "PO-1010", "vendor": "Birch Metals", "region": "North", "amount": 5400, "placed": "2026-05-27", "status": "Pending" },
+        { "order": "PO-1011", "vendor": "Cedar Logistics", "region": "East", "amount": 30, "placed": "2026-06-11", "status": "Approved" },
+        { "order": "PO-1012", "vendor": "Dune Textiles", "region": "South", "amount": 8800, "placed": "2026-06-30", "status": "Rejected" }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview", "label": "Overview", "title": "Order overview", "icon": "grid",
+      "description": "Fixture view: supplied and derived figures, charts and filters.",
+      "filters": { "dataset": "orders", "fields": ["region", "status"], "dateField": "placed" },
+      "widgets": [
+        { "kind": "kpis", "id": "headline", "title": "Headline figures", "items": [
+          { "id": "budget", "label": "Annual budget", "source": "supplied", "display": "$1,250,000", "value": 1250000, "format": "currency", "unit": "USD" },
+          { "id": "n", "label": "Orders", "source": "derived", "format": "number", "derive": { "dataset": "orders", "op": "count" } },
+          { "id": "sum", "label": "Order value", "source": "derived", "format": "currency", "unit": "USD", "derive": { "dataset": "orders", "op": "sum", "field": "amount" } },
+          { "id": "avg", "label": "Average order", "source": "derived", "format": "currency", "unit": "USD", "derive": { "dataset": "orders", "op": "avg", "field": "amount" } }
+        ] },
+        { "kind": "chart", "id": "trend", "title": "Order value by month", "chart": "line", "dataset": "orders", "x": "placed", "y": "amount", "agg": "sum" },
+        { "kind": "chart", "id": "byvendor", "title": "Order value by vendor", "chart": "donut", "dataset": "orders", "x": "vendor", "y": "amount", "agg": "sum" },
+        { "kind": "chart", "id": "bystatus", "title": "Orders by status", "chart": "bar", "dataset": "orders", "x": "status", "agg": "count" },
+        { "kind": "table", "id": "recent", "title": "Orders", "dataset": "orders", "columns": ["order", "vendor", "region", "amount", "placed", "status"],
+          "search": true, "pageSize": 5, "selectable": true, "exportCsv": true, "detail": true }
+      ]
+    },
+    {
+      "id": "requests", "label": "Requests", "title": "Purchase requests", "icon": "form",
+      "widgets": [
+        { "kind": "form", "id": "new-request", "title": "New request", "presentation": "dialog", "submitLabel": "Submit request",
+          "fields": [
+            { "name": "vendor", "label": "Vendor", "type": "select", "required": true, "optionsFrom": { "dataset": "orders", "field": "vendor" } },
+            { "name": "item", "label": "Item", "type": "text", "required": true },
+            { "name": "quantity", "label": "Quantity", "type": "number", "required": true, "min": 1, "max": 500 },
+            { "name": "needed", "label": "Needed by", "type": "date", "required": false },
+            { "name": "notes", "label": "Notes", "type": "textarea", "required": false }
+          ] },
+        { "kind": "form", "id": "inline-request", "title": "Quick request", "presentation": "inline", "submitLabel": "Save draft",
+          "fields": [
+            { "name": "item", "label": "Item", "type": "text", "required": true },
+            { "name": "email", "label": "Requester email", "type": "email", "required": true }
+          ] }
+      ]
+    },
+    {
+      "id": "empty", "label": "Archive", "title": "Archive", "icon": "box",
+      "filters": { "dataset": "orders", "fields": ["status"] },
+      "widgets": [
+        { "kind": "table", "id": "archive", "title": "Archived orders", "dataset": "orders", "columns": ["order", "amount", "status"],
+          "search": true, "pageSize": 0, "selectable": false, "exportCsv": false, "detail": false }
+      ]
+    }
+  ]
+}

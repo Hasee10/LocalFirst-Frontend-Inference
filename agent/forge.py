@@ -179,13 +179,16 @@ def cmd_replay(args, root: Path) -> int:
     run = Path(args.run)
     if not run.is_absolute():
         run = root / run
-    plan_rec = run / "infer_001_plan.json"
-    if not plan_rec.is_file():
-        raise SystemExit(f"[forge] {run} is not a recorded compose-page run (no infer_001_plan.json)")
+    plan_rec = next((p for p in (run / "infer_001_plan.json", run / "infer_001_app_plan.json") if p.is_file()), None)
+    if plan_rec is None:
+        raise SystemExit(f"[forge] {run} is not a recorded compose-page/app run "
+                         "(no infer_001_plan.json / infer_001_app_plan.json)")
     rec = json.loads(plan_rec.read_text(encoding="utf-8"))
     prompt = rec["request"]["prompt"]
-    brief_text = prompt.split("BRAND / DESIGN BRIEF:\n", 1)[1]
-    for marker in ("\n\nPAGE KIND:", "\nRELEVANT DESIGN VOCABULARY", "\n\nAllowed section types:"):
+    head = "APPLICATION BRIEF:\n" if "APPLICATION BRIEF:\n" in prompt else "BRAND / DESIGN BRIEF:\n"
+    brief_text = prompt.split(head, 1)[1]
+    for marker in ("\n\nPAGE KIND:", "\nRELEVANT DESIGN VOCABULARY", "\n\nAllowed section types:",
+                   "\n\nREQUIRED BY THE BRIEF"):
         brief_text = brief_text.split(marker)[0]
     if not proj.exists(args.project):
         proj.create(args.project)
@@ -197,6 +200,9 @@ def cmd_replay(args, root: Path) -> int:
                     browser=not args.no_browser, budget_override=24, kind="page")
     guard_generated(root, args.force)
     agent = ComposePageAgent(cfg, project=args.project)
+    # Runs recorded before V5 planned applications as PageSpecs (first call tagged 'plan'): replay them
+    # through that same legacy path so recorded outputs stay reproducible.
+    agent.legacy_app = rec.get("tag") == "plan"
     agent.client = ReplayClient(str(run), agent.run_dir)
     agent._say(f"[replay] re-applying current validators/composer/gates to {run.name} (0 inference tokens)")
     report = agent.run()
@@ -302,13 +308,19 @@ def cmd_adopt(args, root: Path) -> int:
     from localforge import project as proj, preferences as pref
     gp = _gen_path(root)
     text = gp.read_text(encoding="utf-8")
-    body = text.split("export const pageSpec: PageSpec =", 1)
+    body = re.split(r"export const pageSpec: (?:PageSpec|ApplicationSpec) =", text, maxsplit=1)
     if len(body) != 2:
         raise SystemExit("[forge] pageSpec.ts is not in the generated format; edit projects/<name>/page.spec.json instead")
     try:
         spec = json.loads(body[1].strip().rstrip(";"))
     except json.JSONDecodeError as e:
         raise SystemExit(f"[forge] cannot parse hand-edited pageSpec.ts as JSON ({e}); fix it or edit page.spec.json")
+    if spec.get("kind") == "application":
+        from localforge import compose_app as ca
+        problems = ca.validate_app_spec(spec)
+        if problems:
+            raise SystemExit("[forge] hand-edited application spec is invalid; not adopted:\n  - "
+                             + "\n  - ".join(problems[:12]))
     old = proj.load_spec(args.project) or {}
     n = pref.diff_count(old, spec)
     proj.save_spec(args.project, spec)
@@ -326,6 +338,9 @@ def cmd_explore(args, root: Path) -> int:
     spec = proj.load_spec(args.project)
     if spec is None:
         raise SystemExit(f"[forge] project {args.project!r} has no accepted page; generate first")
+    if spec.get("kind") == "application":
+        raise SystemExit("[forge] explore composes marketing art directions; for an application use refine "
+                         "(theme/density/accent are zero-token) or the in-app light/dark toggle.")
     n = args.n or int(profs.resolve().get("candidates", 3))
     brief_p = Path(proj.project_dir(args.project)) / "BRIEF.md"
     brief = brief_p.read_text(encoding="utf-8") if brief_p.is_file() else proj.load_meta(args.project).get("brief", "")
@@ -420,7 +435,11 @@ def cmd_status(args, root: Path) -> int:
         return 0
     meta = proj.load_meta(name); spec = proj.load_spec(name)
     print(f"project : {name}  created {meta.get('created')}")
-    if spec:
+    if spec and spec.get("kind") == "application":
+        print(f"app     : {spec.get('brand')}  theme={spec['theme']['mode']}/{spec['theme']['density']}  "
+              f"views={[v['id'] for v in spec['views']]}")
+        print(f"widgets : {[w['id'] for v in spec['views'] for w in v['widgets']]}  (refine one with: refine PROJECT REQUEST.md <widget-id>)")
+    elif spec:
         print(f"page    : {spec.get('brand')}  direction={spec.get('tokens', {}).get('direction')}  "
               f"sections={[s['id'] + ':' + s['type'] for s in spec.get('sections', [])]}")
     else:

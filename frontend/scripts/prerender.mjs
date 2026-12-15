@@ -14,7 +14,7 @@ const { render, meta } = await import(pathToFileURL(ssr).href)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const DISPLAY_FONT = { swiss: 'archivo', architectural: 'archivo', cinematic: 'space-grotesk', editorial: 'fraunces',
-  luxe: 'instrument-serif', technical: 'jetbrains-mono' }
+  luxe: 'instrument-serif', technical: 'jetbrains-mono', application: null }
 const LEGACY_DISPLAY = { grotesk: null, serif: null, mono: null }   // system stacks: nothing to preload
 
 const m = meta()

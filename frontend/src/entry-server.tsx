@@ -5,13 +5,23 @@
 import { renderToString } from 'react-dom/server'
 import { StrictMode } from 'react'
 import ComposedPage from './ComposedPage'
-import { pageSpec } from './generated/pageSpec'
+import ApplicationView from './foundation/app/Shell'
+import { isApplicationSpec } from './foundation/app/spec'
+import type { PageSpec } from './foundation/page'
+import { pageSpec as generated } from './generated/pageSpec'
+
+const pageSpec = generated as unknown as PageSpec
 
 export function render(): string {
-  return renderToString(<StrictMode><ComposedPage spec={pageSpec} /></StrictMode>)
+  const s = generated as unknown
+  return renderToString(<StrictMode>{isApplicationSpec(s) ? <ApplicationView spec={s} /> : <ComposedPage spec={pageSpec} />}</StrictMode>)
 }
 
 export function meta(): { title: string; description: string; direction: string; display: string } {
+  const s = generated as unknown
+  if (isApplicationSpec(s)) {
+    return { title: `${s.views[0]?.title || s.brand} · ${s.brand}`, description: s.product || s.brand, direction: 'application', display: 'grotesk' }
+  }
   return {
     title: pageSpec.brand,
     description: pageSpec.footer?.blurb || pageSpec.brand,

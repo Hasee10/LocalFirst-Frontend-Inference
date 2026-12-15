@@ -63,3 +63,14 @@ secrets.json
 Thumbs.db
 desktop.ini
 config/local.json
+
+# V5: browser-verification runs hold private screenshots AND app_report.json (which quotes generated
+# KPI labels / table values / exported CSV). Runs committed before 2026-12-14 stay tracked; new run
+# directories are never staged by `git add -A`. Publish sanitized evidence deliberately (docs/SECURITY.md).
+evidence/verify/2026*/
+evidence/verify/*.csv
+frontend/app-out/
+frontend/interface-out/
+frontend/verify-out/
+# local Claude/IDE tooling
+.claude/

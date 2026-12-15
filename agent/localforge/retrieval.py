@@ -148,9 +148,16 @@ def get(kind: str = "auto", corpus=None):
     return {"keyword": KeywordRetriever, "bm25": BM25Retriever}[kind](corpus)
 
 
-def guidance(query: str, k: int = 6, kind: str = "auto", max_chars: int = 600) -> tuple[str, list[str]]:
-    """Compact guidance block for a prompt + the ids used (recorded for evidence)."""
-    corpus = load_corpus()
+APP_KINDS = ("app", "widget")          # V5 application patterns; marketing retrieval never sees them
+
+
+def guidance(query: str, k: int = 6, kind: str = "auto", max_chars: int = 600,
+             kinds: "tuple[str, ...] | None" = None) -> tuple[str, list[str]]:
+    """Compact guidance block for a prompt + the ids used (recorded for evidence).
+    kinds=None -> the original marketing vocabulary only (application entries excluded, so marketing
+    rankings are unchanged); kinds=APP_KINDS -> application patterns and widgets only."""
+    allow = (lambda e: e["kind"] in kinds) if kinds else (lambda e: e["kind"] not in APP_KINDS)
+    corpus = [e for e in load_corpus() if allow(e)]      # own sub-corpus: BM25 IDF / MiniLM cache unchanged
     by_id = {e["id"]: e for e in corpus}
     hits = get(kind, corpus).search(query, k)
     lines, used = [], []

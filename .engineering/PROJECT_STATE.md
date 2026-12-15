@@ -1,38 +1,36 @@
-# PROJECT_STATE — LocalFirst V4 (adaptive design intelligence release)
+# PROJECT_STATE — LocalFirst V5 (application intelligence & enterprise dashboard engine)
 
 Recovery ledger. Git + files are truth; keep this short. Update at every milestone.
 
-## Authorization (user, 2026-12-13, quoted)
-> "Work autonomously within this approved scope. Do not stop after producing another architecture
-> proposal and ask for approval." — scope = Phases A–G + demos A–G + handover of the V4 brief
-> ("LOCALFIRST — ADAPTIVE DESIGN INTELLIGENCE & PROFESSIONAL FRONTEND RELEASE").
-Limits: no large model downloads; retrieval micromodel ≤500 MB combined; ERP untouched; main only;
-no force-push; no paid inference; Claude must not author final demo specs.
+## Authorization (user, 2026-12-15, quoted)
+> "Proceed autonomously within this approved scope. Do not stop at a design proposal and ask for routine
+> approval." / "Proceed autonomously. Implement, verify, checkpoint, push and deliver the handover."
+Scope = Phases A–H + demos A (NEXORA) / B (QUANTIX) / C (SENTINEL) + handover of the brief
+"LOCALFIRST — APPLICATION INTELLIGENCE & ENTERPRISE DASHBOARD ENGINE".
+Limits: keep Qwen 4B + MiniLM + Lite; no model downloads / fine-tuning; no new frontend framework; no new
+chart dependency unless native is insufficient; no backend/auth/DB; main only; no force-push; ERP + global
+Ollama untouched; preserve accepted projects + manual edits; Claude must not author final demo specs.
 
-## Baseline (verified at session start)
-- HEAD a89be8c, clean tree. 81/81 Python tests, tsc 0. Runtime down.
-- MONOLITH: NOT running. Last run 20261213_131750 = ERROR "plan must include a 'hero' section"
-  (model typed id 'hero' as 'scene'). Preserved privately: projects/monolith/{BRIEF.md,preserved/}.
+## Baseline (verified 2026-12-15)
+HEAD 1bad1e8 == origin/main. 160/160 Python tests. Doctor path fix already in 1bad1e8.
+Private evidence snapshot: evidence/private/preserved_20261215/ (projects aether/nexora/nexora-kpi, runs
+20261214_*, verify dirs, briefs; MANIFEST.sha256). Untracked evidence/verify/20261214_* = private screenshots.
 
-## Completed (all pushed to origin/main)
-- Confidentiality isolation; requirement-driven planning (MONOLITH fix); profiles + doctor + probes;
-  V4 foundation (directions, fonts, compositions, assembly/monolith 3D, motion, visuals, interface
-  sections); design_rules; retrieval (MiniLM kept); preferences; explore/select/reject/adopt/replay/status;
-  rollback scoped to run-written files; npm audit 5 -> 0; perf/interface/shoot/vision tooling; docs.
-- Demos: A KESTREL, B MONOLITH, C HARBORLINE, D explore, E refine, F export, G portability. Evidence in
-  evidence/demos/*; final report evidence/V4_REPORT.md; ERP re-check evidence/erp_check_v4.json (unchanged).
+## Design (V5, additive)
+- Root cause NEXORA: classify_line rule order (data-table cue "orders" precedes metrics). Fix: head-noun
+  precedence (phrase before "showing/with/…", rightmost type noun wins), then full line.
+- Application briefs -> NEW additive ApplicationSpec (`kind: "application"`), rendered by a separate
+  app foundation (src/foundation/app, `.lfa-` CSS). Existing PageSpec projects untouched (no migration).
+- Model decides: brand, theme (mode/accent/density), views+nav, widget selection, dataset fields/types,
+  sample records, chart/table/form config. Deterministic: brief-supplied aggregates (exact), required
+  columns/fields/record counts, derived KPIs, cross-widget filters, form options from shared datasets.
+- Hash routing (#/view), native SVG charts, fixture data mode + typed adapter contract.
 
 ## Current task
-None. V4 release gate delivered (prerender/hydration, deferred 3D, setup.py, PID-safe runtime, fresh-install
-test in D:\LF_install_test). Runtime left STOPPED (start with forge.ps1 start).
-
-## Remaining (needs humans / other hardware)
-Independent visual review (rubric), fresh-workstation install test, three-engineer pilot, validation of a
-standard/pro model on stronger hardware, optional SSG prerender for low-end mobile LCP.
+Phase A (requirements reliability).
 
 ## Test results (latest)
-160/160 Python tests (also 160/160 in a fresh clone); tsc 0; 9 browser gates on demos A/B/C + export; 8 3D gates (assembly);
-interface 7/7; npm audit 0.
+160/160 Python (baseline).
 
 ## Blockers
 None.

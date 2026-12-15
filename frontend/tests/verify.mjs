@@ -6,6 +6,7 @@ import { chromium } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import fs from 'node:fs'
 import path from 'node:path'
+import { runAppChecks, loadActiveSpec } from './app.mjs'
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4173'
 const OUT = process.env.EVIDENCE_DIR || path.resolve('verify-out')
@@ -136,6 +137,26 @@ try {
     setGate('axe_dark_scheme', serious(axeDark).length === 0,
       { scheme: 'dark', violations: serious(axeDark) })
     await ctxDark.close()
+  }
+
+  // ---- V5: application pages must also pass the functional acceptance suite (tests/app.mjs) ----
+  {
+    const probe = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const pp = await probe.newPage()
+    await pp.goto(BASE, { waitUntil: 'networkidle' })
+    const isApp = await pp.evaluate(() => !!document.querySelector('[data-app-shell]'))
+    await probe.close()
+    if (isApp) {
+      EXPECTED.push('app_functional')
+      const spec = loadActiveSpec(false)
+      if (!spec || spec.kind !== 'application') setGate('app_functional', false, 'page is an application but the active spec could not be read')
+      else {
+        const res = await runAppChecks(browser, BASE, spec, OUT)
+        fs.writeFileSync(path.join(OUT, 'app_report.json'), JSON.stringify(res, null, 2))
+        const failed = Object.entries(res.checks).filter(([, c]) => c.ok === false).map(([k]) => k)
+        setGate('app_functional', res.pass, { applicable: res.applicable, not_applicable: res.not_applicable, failed })
+      }
+    }
   }
 
   setGate('runtime_errors', errors.length === 0, errors.slice(0, 20))
