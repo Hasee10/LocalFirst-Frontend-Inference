@@ -3,6 +3,11 @@
 For the frontend engineers who run the engine day to day. Everything goes through one script,
 `.\scripts\forge.ps1`. You do not need to know Python, Ollama or inference parameters.
 
+## Applications (dashboards, analytics, admin portals)
+Application briefs (`Page type: application`, or dashboard / console / admin / portal wording) produce an
+**ApplicationSpec** rendered by `src/foundation/app`. Workflow, brief rules, refinement costs, the backend
+adapter and extension points: **`docs/APPLICATIONS.md`**. Widget ids for `refine` are listed by `forge.ps1 status`.
+
 ## Mental model
 
 - **The brief fixes the structure; the model makes the creative decisions.** Numbered sections, counts,

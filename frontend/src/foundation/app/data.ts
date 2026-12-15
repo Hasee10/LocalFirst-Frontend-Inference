@@ -111,23 +111,44 @@ export function distinct(ds: Dataset | undefined, field: string): string[] {
 // ------------------------------------------------------------------ aggregation
 export interface Point { key: string; label: string; value: number; parts?: Record<string, number> }
 
-const monthKey = (t: number) => new Date(t).toISOString().slice(0, 7)            // YYYY-MM (UTC)
-const monthLabel = (k: string) => new Date(`${k}-01T00:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', year: '2-digit', timeZone: 'UTC' })
+// Time buckets follow the data's real span (SENTINEL 2026-12-15: 8 measurements inside one month collapsed
+// into a single monthly point): <= ~6 weeks -> day, <= ~6 months -> week ... but month when that already
+// gives >= 3 points. All in UTC so server prerender and client agree.
+export type Bucket = 'day' | 'week' | 'month'
+const DAY = 86_400_000
+export function timeBucket(records: Dataset['records'], field: string): Bucket {
+  const ts = records.map((r) => toTime(r[field])).filter((t): t is number => t != null)
+  if (ts.length < 2) return 'month'
+  const months = new Set(ts.map((t) => new Date(t).toISOString().slice(0, 7))).size
+  if (months >= 3) return 'month'
+  const span = (Math.max(...ts) - Math.min(...ts)) / DAY
+  return span <= 45 ? 'day' : 'week'
+}
+const bucketKey = (t: number, b: Bucket) => {
+  if (b === 'month') return new Date(t).toISOString().slice(0, 7)
+  if (b === 'week') { const d = new Date(t); const dow = (d.getUTCDay() + 6) % 7; return new Date(t - dow * DAY).toISOString().slice(0, 10) }
+  return new Date(t).toISOString().slice(0, 10)
+}
+const bucketLabel = (k: string, b: Bucket) => b === 'month'
+  ? new Date(`${k}-01T00:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', year: '2-digit', timeZone: 'UTC' })
+  : (b === 'week' ? 'Wk ' : '') + new Date(`${k}T00:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
-export function aggregate(records: Dataset['records'], ds: Dataset, x: string, y: string | undefined, agg: Agg): Point[] {
+export function aggregate(records: Dataset['records'], ds: Dataset, x: string, y: string | undefined, agg: Agg,
+  bucket?: Bucket): Point[] {
   const xf = ds.fields.find((f) => f.key === x)
+  const b = bucket || (xf?.type === 'date' ? timeBucket(records, x) : 'month')
   const groups = new Map<string, number[]>()
   for (const r of records) {
     let key: string
     if (xf?.type === 'date') {
-      const t = toTime(r[x]); if (t == null) continue; key = monthKey(t)
+      const t = toTime(r[x]); if (t == null) continue; key = bucketKey(t, b)
     } else key = String(r[x] ?? '—')
     const arr = groups.get(key) || []
     arr.push(agg === 'count' || !y ? 1 : (toNumber(r[y]) ?? 0))
     groups.set(key, arr)
   }
   const pts = [...groups.entries()].map(([key, vals]) => ({
-    key, label: xf?.type === 'date' ? monthLabel(key) : key,
+    key, label: xf?.type === 'date' ? bucketLabel(key, b) : key,
     value: agg === 'avg' ? vals.reduce((a, b) => a + b, 0) / vals.length : vals.reduce((a, b) => a + b, 0),
   }))
   return xf?.type === 'date' ? pts.sort((a, b) => a.key.localeCompare(b.key)) : pts.sort((a, b) => b.value - a.value)
@@ -138,10 +159,12 @@ export function aggregate(records: Dataset['records'], ds: Dataset, x: string, y
 export function aggregateSeries(records: Dataset['records'], ds: Dataset, x: string, y: string | undefined, agg: Agg,
   series: string): { points: Point[]; names: string[] } {
   const names = [...new Set(records.map((r) => String(r[series] ?? '—')))]
-  const per = names.map((n) => aggregate(records.filter((r) => String(r[series] ?? '—') === n), ds, x, y, agg))
+  const xf = ds.fields.find((f) => f.key === x)
+  const b = xf?.type === 'date' ? timeBucket(records, x) : undefined
+  const per = names.map((n) => aggregate(records.filter((r) => String(r[series] ?? '—') === n), ds, x, y, agg, b))
   // fixed, data-independent order (alphabetical) so a series keeps its colour in every chart and filter state
   const order = names.map((_, i) => i).sort((a, b) => names[a].localeCompare(names[b]))
-  const base = aggregate(records, ds, x, y, agg)
+  const base = aggregate(records, ds, x, y, agg, b)
   const points = base.map((p) => ({ ...p, parts: Object.fromEntries(order.map((i) => [names[i], per[i].find((q) => q.key === p.key)?.value ?? 0])) }))
   return { points, names: order.map((i) => names[i]) }
 }

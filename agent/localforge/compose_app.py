@@ -756,6 +756,9 @@ def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, 
             agg = "count"
         if agg == "count":
             y = None
+        yf = next((f for f in ds["fields"] if f["key"] == y), None)
+        if yf and agg == "sum" and is_rate(yf):
+            agg = "avg"; notes.append(f"{w['id']}: {yf['label']} is a rate/level -> averaged, not summed")
         xf = next(f for f in ds["fields"] if f["key"] == x)
         chart = raw.get("chart") if raw.get("chart") in CHARTS else "bar"
         if xf["type"] == "date" and chart == "donut":
@@ -958,6 +961,15 @@ def cap_samples(plan: dict, ar, notes: list) -> None:
                              f"{int(pop) if pop else 'all'} can hold given supplied {m.label} {m.display} -> scaled x{k:.2f}")
 
 
+_RATE = re.compile(r"\b(?:throughput|latency|rate|utili[sz]ation|usage|per (?:second|minute|hour)|tps|rps|qps|"
+                   r"speed|temperature|uptime|score|accuracy|load)\b|/s\b|%", re.I)
+
+
+def is_rate(f: dict) -> bool:
+    """Rates, latencies and levels are averaged over a bucket; summing them is meaningless."""
+    return f["type"] in ("duration", "percent") or bool(_RATE.search(f.get("label", "")))
+
+
 def ensure_measures_charted(spec: dict, notes: list, required: dict) -> None:
     """Every measure a temporal chart request named gets its own line chart (one measure per axis)."""
     for ds in spec["datasets"]:
@@ -973,7 +985,7 @@ def ensure_measures_charted(spec: dict, notes: list, required: dict) -> None:
             reuse = next((w for _, w in charts if not w.get("y") or w.get("agg") == "count"), None)
             w = reuse or {"kind": "chart", "id": f"{host['id']}-chart-{k}"[:48], "dataset": ds["id"]}
             w.update({"title": f"{f['label']} over time", "chart": "line", "x": "date", "y": k,
-                      "agg": "avg" if f["type"] in ("duration", "percent") else "sum"})
+                      "agg": "avg" if is_rate(f) else "sum"})
             w.pop("series", None)
             if not reuse:
                 host["widgets"].append(w)
@@ -1004,6 +1016,13 @@ def honest_titles(spec: dict, notes: list) -> None:
             shown |= {x for t in list(shown) for x in _SYN.get(t, set())}
             if w.get("agg") == "count" or not w.get("y"):
                 shown |= {ds["entity"], rq._singular(ds["id"])}
+            t0 = w["title"]
+            t1 = re.sub(r"\s*\((?:last\s+)?\d+\s*(?:h|hrs?|hours?|d|days?|w|weeks?|m|months?)\)|\b(?:last|past)\s+\d+\s+"
+                        r"(?:hours?|days?|weeks?|months?)\b|\(\s*(?:24h|7d|30d|ytd|mtd|monthly|daily|weekly)\s*\)", "", t0, flags=re.I)
+            t1 = re.sub(r"\s{2,}", " ", t1).strip(" -:")
+            if t1 != t0 and t1:
+                notes.append(f"{w['id']}: title {t0!r} claims a time window the fictional data does not cover -> {t1!r}")
+                w["title"] = t1
             named = {m for m in _MEASURE_WORDS if re.search(rf"\b{m}s?\b", w["title"].lower())}
             if named - shown:
                 xf = next(f for f in ds["fields"] if f["key"] == w["x"])

@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { ApplicationSpec, ChartWidget, Dataset, FormFieldDef, FormWidget, KpiWidget, TableWidget, CellValue } from './spec'
-import { aggregate, aggregateSeries, compareBy, deriveKpi, distinct, formatKpi, formatValue, toCsv, toneOf, type DataAdapter } from './data'
+import { aggregate, aggregateSeries, compareBy, timeBucket, deriveKpi, distinct, formatKpi, formatValue, toCsv, toneOf, type DataAdapter } from './data'
 import { Chart, Sparkline } from './charts'
 import { Icon } from './icons'
 
@@ -140,7 +140,7 @@ export function ChartCard({ w, spec, rows, state, full }: { w: ChartWidget; spec
   const measure = w.agg === 'count' || !yf ? `${ds.label} (count)` : `${yf.label} (${w.agg === 'avg' ? 'average' : 'total'})`
   const splitBy = w.series && w.chart !== 'donut' ? ds.fields.find((f) => f.key === w.series)?.label.toLowerCase() : undefined
   return (
-    <Card title={w.title} description={w.description || `${measure} by ${xf?.label.toLowerCase() || w.x}${xf?.type === 'date' ? ' (month)' : ''}${splitBy ? `, split by ${splitBy}` : ''}`} span={full ? 'full' : 'half'}
+    <Card title={w.title} description={w.description || `${measure} by ${xf?.label.toLowerCase() || w.x}${xf?.type === 'date' ? ` (${timeBucket(rows, w.x)})` : ''}${splitBy ? `, split by ${splitBy}` : ''}`} span={full ? 'full' : 'half'}
       actions={<span className="lfa-tag">Example data</span>}>
       {state !== 'ready' ? <StateMessage state={state} /> :
         <Chart kind={w.chart} points={points} valueField={w.agg === 'count' ? undefined : yf} title={w.title} measureLabel={measure}

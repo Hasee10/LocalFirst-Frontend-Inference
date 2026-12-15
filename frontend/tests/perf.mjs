@@ -86,9 +86,11 @@ try {
     const away = await fps(page, 1500)
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400)
     await page.keyboard.press('Tab'); await page.keyboard.press('Tab')
-    const sortBtn = await page.$('.lf-th-btn'); if (sortBtn) { await sortBtn.scrollIntoViewIfNeeded(); await sortBtn.click() }
-    const filter = await page.$('input[type="search"]'); if (filter) { await filter.click(); await filter.type('ab', { delay: 60 }) }
-    const nav = await page.$('nav a[href^="#"]:not([href="#top"])'); if (nav) await nav.click()
+    // V5: application pages hide desktop-only controls on mobile, so interact with VISIBLE elements only
+    const visible = async (sel) => { for (const e of await page.$$(sel)) if (await e.isVisible()) return e; return null }
+    const sortBtn = await visible('.lf-th-btn, .lfa-th-btn'); if (sortBtn) { await sortBtn.scrollIntoViewIfNeeded(); await sortBtn.click() }
+    const filter = await visible('input[type="search"]'); if (filter) { await filter.click(); await filter.type('ab', { delay: 60 }) }
+    const nav = await visible('nav a[href^="#"]:not([href="#top"])'); if (nav) await nav.click()
     await page.waitForTimeout(600)
     const p = await page.evaluate(() => window.__perf)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)

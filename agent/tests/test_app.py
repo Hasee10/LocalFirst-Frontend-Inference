@@ -401,6 +401,7 @@ class TestComposeBehaviour(unittest.TestCase):
         self.assertEqual(sorted(w.get("y") for w in charts if w["dataset"] == "metrics-timeline"),
                          ["inference_latency", "token_throughput"])
         self.assertTrue(all(w["x"] == "date" and w["chart"] == "line" for w in charts if w["dataset"] == "metrics-timeline"))
+        self.assertTrue(all(w["agg"] == "avg" for w in charts if w["dataset"] == "metrics-timeline"))   # rates averaged
         kp = [i for v in spec["views"] for w in v["widgets"] if w["kind"] == "kpis" for i in w["items"]]
         self.assertFalse(any(i["label"] == "System Health" for i in kp))
         self.assertEqual(ca.validate_app_spec(spec), [])
@@ -428,6 +429,9 @@ class TestComposeBehaviour(unittest.TestCase):
         notes = []
         ca.honest_titles(spec, notes)
         self.assertEqual(spec["views"][0]["widgets"][0]["title"], "Deployments by date")
+        spec["views"][0]["widgets"][0]["title"] = "Deployments (24h)"
+        ca.honest_titles(spec, notes)
+        self.assertEqual(spec["views"][0]["widgets"][0]["title"], "Deployments")
 
     def test_validator_catches_bad_bindings(self):
         spec, *_ = compose(NEXORA, NEXORA_PLAN)

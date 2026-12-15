@@ -2,6 +2,9 @@
 
 How to write briefs that produce distinctive, correct sites from a small local model.
 
+> **Applications** (dashboards, analytics tools, admin portals) have their own brief rules and examples:
+> `docs/APPLICATIONS.md`, `examples/briefs/BRIEF_app_quantix.md`, `examples/briefs/BRIEF_app_sentinel.md`.
+
 ## How the engine reads your brief
 
 Before any model call, LocalForge reads the brief deterministically (zero tokens) and pulls out the

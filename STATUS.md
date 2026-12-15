@@ -1,6 +1,6 @@
 # LocalForge — STATUS
 
-_Last updated: 2026-12-13 (V4 adaptive design intelligence)_
+_Last updated: 2026-12-15 (V5 application intelligence)_
 
 Project root: `D:\Local_Frontend_Inference`
 Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineering agent (LocalForge). The flagship 3D landing page is **not** built in this session — it is produced later by the local agent.
@@ -24,6 +24,7 @@ Goal of bootstrap: stand up a fully local, zero-paid-inference frontend engineer
 | V2 | Generation Engine V2 (efficiency + reliability) | ✅ PASS | Root-caused the boilerplate-budget failures; three modes **COMPOSE/PATCH/CREATE** (schema-constrained, independently validated, AA-by-construction); Claude-authored editorial `src/foundation` + configurable 3D; single standalone `forge.ps1`; Demos A–E all build + 9/9 browser gates PASS with real local inference; tests 55/55; ERP unchanged; pushed to origin/main. See `evidence/GENERATION_V2_REPORT.md`. |
 | V3 | Professional hybrid frontend engine | ✅ PASS | Multi-section **PageSpec** (two-step plan→per-section COMPOSE); extensible 8-type section **registry**; advanced **OrbitalScene** 3D (interaction-verified); per-engineer **projects** + export; per-section **refine** (zero-token deterministic path); portable roots; hard inference-call budget + `MaxRepairs=0` honored. Demo A (AURELIS, 6 sections) generated + refined (sections preserved); tests 78/78; ERP unchanged. Docs in `docs/`. See `evidence/GENERATION_V3_REPORT.md`. |
 | V4 | Adaptive design intelligence release | ✅ PASS (technical) / ⬜ human review pending | MONOLITH planning failure fixed (requirement-driven, schema-enforced structure); lite/standard/pro profiles + real capability probes; 6 art directions, self-hosted OFL fonts, new hero compositions and section variants, assembly + monolith 3D families; zero-token explore/select/replay; MiniLM retrieval (kept on measured gains, BM25 fallback); rollback scoped to run-written files. See `evidence/V4_REPORT.md` and `.engineering/PROJECT_STATE.md`. |
+| V5 | Application intelligence & enterprise dashboards | ✅ PASS (technical) / ⬜ human review pending | NEXORA classification fixed (head-noun precedence; original brief pinned in tests); additive ApplicationSpec + `.lfa` application foundation (shell, routing, KPIs, native SVG charts, data grid, forms, dialogs, filters, themes); schema-constrained app composition with data-honesty rules; app_functional browser gate. Demos NEXORA / QUANTIX / SENTINEL by real local inference, all gates PASS; widget refine 43 tokens; tests 199/199; npm audit 0; ERP unchanged. See `evidence/V5_REPORT.md`, `docs/APPLICATIONS.md`. |
 
 > Remote: https://github.com/Hasee10/LocalFirst-Frontend-Inference (branch `main`, in sync).
 
