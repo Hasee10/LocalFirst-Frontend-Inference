@@ -138,7 +138,8 @@ export function deriveKpi(k: KpiItem, spec: ApplicationSpec, filtered: (dsId: st
   if (!k.derive) return null
   const ds = spec.datasets.find((d) => d.id === k.derive!.dataset)
   if (!ds) return null
-  const rows = filtered(ds.id)
+  const w = k.derive.where
+  const rows = filtered(ds.id).filter((r) => !w || String(r[w.field]) === w.equals)
   if (k.derive.op === 'count') return rows.length
   const nums = rows.map((r) => toNumber(r[k.derive!.field || ''])).filter((n): n is number => n != null)
   if (!nums.length) return null

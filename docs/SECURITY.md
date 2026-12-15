@@ -40,6 +40,13 @@ real ignore rules and the current index on every test run:
 - Evidence logs are secret-redacted. Generated code must never embed real credentials: call your
   backend and let it hold secrets.
 - Known residual disclosure: the committer's git identity and local paths in evidence. No credentials.
+- **Browser-verification runs** (`evidence/verify/<timestamp>/`) contain screenshots and, for applications,
+  `app_report.json`, which quotes generated KPI labels, table values and the exported CSV. Since V5 every
+  new run directory is git-ignored (`evidence/verify/2026*/`); runs committed before 2026-12-14 stay tracked.
+- **Application data honesty:** generated applications run in *fixture* mode. Every dataset is fictional
+  sample data and is labelled *Example data*; forms report that nothing was sent or saved. Connect a real
+  backend only through `frontend/src/foundation/app/adapter.ts` (see `docs/APPLICATIONS.md`), and keep its
+  credentials on the server, never in the frontend.
 
 ## Rollback and concurrent work
 A failed run restores **only the files that run wrote** (tracked in `apply_ops`) from its pre-run

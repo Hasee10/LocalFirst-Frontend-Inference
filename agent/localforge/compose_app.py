@@ -86,13 +86,29 @@ def _push(color: str, target: str, against: str, need: float, ink: str | None = 
     return target
 
 
+def _lighten_hue(color: str, against: str, need: float, ink: str) -> str:
+    """Dark-theme accent: raise HSL lightness (keeping hue, with saturation >= 0.55 for chromatic inputs)
+    until both the accent on the dark surface and the dark ink on the accent reach `need`."""
+    import colorsys
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, sat = colorsys.rgb_to_hls(r, g, b)
+    if sat > 0.15:
+        sat = max(sat, 0.55)
+    for step in range(0, 61):
+        ll = min(0.92, l + step * 0.01) if step else l
+        c = "#%02X%02X%02X" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, ll, sat))
+        if contrast(c, against) >= need and contrast(ink, c) >= need:
+            return c
+    return _push(color, "#FFFFFF", against, need, ink=ink)
+
+
 def app_theme(accent: str | None, mode: str, density: str, notes: list) -> dict:
     a = accent.strip() if isinstance(accent, str) else ""
     if not _HEX.match(a):
         notes.append(f"theme accent {accent!r} is not #RRGGBB -> #2563EB")
         a = "#2563EB"
     light = _push(a, "#000000", SURFACE["light"][1], 4.6, ink="#FFFFFF")
-    dark = _push(a, "#FFFFFF", SURFACE["dark"][0], 4.6, ink="#0B0F14")
+    dark = _lighten_hue(a, SURFACE["dark"][0], 4.6, ink="#0B0F14")
     if light.upper() != a.upper() or dark.upper() != a.upper():
         notes.append(f"theme accent {a} adjusted for AA contrast -> light {light}, dark {dark}")
     return {"mode": mode if mode in ("light", "dark") else "light",
@@ -101,35 +117,87 @@ def app_theme(accent: str | None, mode: str, density: str, notes: list) -> dict:
 
 
 # ------------------------------------------------------------------------------------------- plan
+# Token discipline (Demo A attempt 1, 2026-12-15: the plan hit its 700-token cap): datasets the brief
+# already defines are built deterministically at 0 tokens; the model adds only EXTRA datasets it needs
+# (e.g. a time series for charts) and references datasets by a 1-token integer, never by free text.
 APP_PLAN_SYSTEM = (
     "You are a senior product designer configuring an internal business APPLICATION (dashboard / console / "
-    "admin portal) from a brief. You do NOT write code. Return ONE JSON plan: brand, a short product line, an "
-    "accent colour (#RRGGBB) suited to the brief, theme mode and density, the shared DATASETS the screens use "
-    "(each with an entity noun and typed fields) and the VIEWS for the sidebar navigation, each with its "
-    "widgets (kpis, chart, table, form) bound to a dataset. Use the brief's own field names. Every view must "
-    "be useful: no placeholder, settings-only, profile or notification views. Include every REQUIRED widget. "
-    "Prefer an overview view that pairs headline figures with charts of the shared data.")
+    "admin portal). You do NOT write code. Return ONE compact JSON plan: brand, a short product line, an "
+    "accent colour (#RRGGBB) suited to the brief, theme mode, density, any EXTRA datasets needed for charts "
+    "(the listed datasets already exist; supplied headline figures and forms need NO dataset), and 2-5 VIEWS "
+    "for the sidebar, each with its widgets (kpis, chart, table, form). A widget's 'data' is the NUMBER of "
+    "the dataset it shows. Never create a dataset of headline figures or totals (the engine shows supplied "
+    "figures itself). Every view must be useful: no placeholder, settings-only, profile or notification "
+    "views. Include every REQUIRED widget. Prefer an overview that pairs headline figures with charts.")
+
+
+def _head(text: str) -> str:
+    return re.split(r"\s(?:with|showing|including|containing|listing)\s|[.,:;]", text)[0].strip()
+
+
+_TOK_STOP = {"total", "name", "level", "the", "of", "id", "number", "count", "amount", "value", "ytd"}
+
+
+def _tok(label: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", (label or "").lower())
+    return {rq._singular(w) for w in words if w not in _TOK_STOP} or set(words)
+
+
+def _similar(a: set, b: set) -> bool:
+    return bool(a and b) and (a <= b or b <= a)
+
+
+def required_datasets(req: "rq.Requirements", ar: "rq.AppRequirements") -> list[dict]:
+    """One dataset per required table, built from the brief's own column list (0 tokens). Field types
+    are inferred from the names (spend -> currency, status/risk -> status, date -> date, ...)."""
+    out, ids = [], set()
+    for s in req.slots:
+        if s.type != "data-table" or not s.fields:
+            continue
+        head = _head(s.text)
+        words = re.sub(r"\b(?:records?|table|list|log|data|the|a|an)\b", " ", head.lower()).split()
+        noun = rq._singular(words[-1]) if words else "record"
+        noun = next((k for k in ar.record_counts if k == noun or k in head.lower()), noun)
+        label = _clamp_words(re.sub(r"\s+(?:table|list)$", "", head, flags=re.I), 32)
+        did = slug(noun + "s" if not noun.endswith("s") else noun, f"data{len(out)+1}")
+        while did in ids:
+            did += "-x"
+        ids.add(did)
+        fields = []
+        for j, lbl in enumerate(s.fields):
+            t = infer_type(lbl)
+            if j == 0 and t == "category":
+                t = "text"                                     # the first column identifies a record
+            fields.append({"key": key_of(lbl), "label": lbl[:1].upper() + lbl[1:], "type": t,
+                           **({"unit": "USD"} if t == "currency" else {"unit": "ms"} if t == "duration" else {})})
+        out.append({"id": did, "label": label[:1].upper() + label[1:], "entity": noun, "fields": fields,
+                    "required_columns": [f["key"] for f in fields], "slot": s.slot})
+    return out
 
 
 def build_app_plan_schema(req: "rq.Requirements", ar: "rq.AppRequirements") -> dict:
+    fixed = required_datasets(req, ar)
     mode = {"type": "string", "enum": [ar.mode] if ar.mode else ["light", "dark"]}
     dens = {"type": "string", "enum": [ar.density] if ar.density else ["compact", "comfortable"]}
     field = {"type": "object", "properties": {"label": _STR, "type": {"type": "string", "enum": FIELD_TYPES}},
              "required": ["label", "type"]}
-    ds = {"type": "object", "properties": {"id": _STR, "label": _STR, "entity": _STR,
-                                           "fields": {"type": "array", "items": field, "minItems": 3, "maxItems": 7}},
-          "required": ["id", "label", "entity", "fields"]}
+    ds = {"type": "object", "properties": {"label": _STR, "fields": {"type": "array", "items": field,
+                                                                     "minItems": 3, "maxItems": 6}},
+          "required": ["label", "fields"]}
+    n_extra_max = 1 if fixed and len(fixed) < 3 else max(0, 3 - len(fixed))
     widget = {"type": "object", "properties": {"kind": {"type": "string", "enum": WIDGET_KINDS}, "title": _STR,
-                                               "dataset": _STR}, "required": ["kind", "title"]}
-    view = {"type": "object", "properties": {"id": _STR, "label": _STR, "title": _STR, "description": _STR,
-                                             "icon": {"type": "string", "enum": ICONS},
+                                               "data": {"type": "integer", "enum": list(range(1, len(fixed) + n_extra_max + 1))}},
+              "required": ["kind", "title", "data"]}
+    view = {"type": "object", "properties": {"label": _STR, "title": _STR, "icon": {"type": "string", "enum": ICONS},
                                              "widgets": {"type": "array", "items": widget, "minItems": 1, "maxItems": 4}},
-            "required": ["id", "label", "title", "icon", "widgets"]}
-    return {"type": "object", "properties": {
-        "brand": _STR, "product": _STR, "accent": _STR, "mode": mode, "density": dens,
-        "datasets": {"type": "array", "items": ds, "minItems": 1, "maxItems": 3},
-        "views": {"type": "array", "items": view, "minItems": 2, "maxItems": 5}},
-        "required": ["brand", "product", "accent", "mode", "density", "datasets", "views"]}
+            "required": ["label", "title", "icon", "widgets"]}
+    props = {"brand": _STR, "product": _STR, "accent": _STR, "mode": mode, "density": dens,
+             "views": {"type": "array", "items": view, "minItems": 2, "maxItems": 5}}
+    req_keys = ["brand", "product", "accent", "mode", "density", "views"]
+    if n_extra_max:
+        props["datasets"] = {"type": "array", "items": ds, "minItems": 0 if fixed else 1, "maxItems": n_extra_max}
+        req_keys.insert(5, "datasets")
+    return {"type": "object", "properties": props, "required": req_keys}
 
 
 def requirements_block(req: "rq.Requirements", ar: "rq.AppRequirements") -> str:
@@ -142,18 +210,19 @@ def requirements_block(req: "rq.Requirements", ar: "rq.AppRequirements") -> str:
         lines.append("- supplied headline figures (shown verbatim by the engine; do not invent others): " +
                      "; ".join(f"{m.label} = {m.display}" for m in ar.metrics))
     for noun, n in ar.record_counts.items():
-        lines.append(f"- dataset of {noun} records: exactly {n} fictional sample records")
+        lines.append(f"- {noun} records: exactly {n} fictional sample records")
     if ar.interactions:
         lines.append(f"- interactions: {', '.join(ar.interactions)}")
     if ar.mode:
         lines.append(f"- theme mode: {ar.mode}")
     lines.append("- no marketing hero, promotional call-to-action or marketing footer")
+    fixed = required_datasets(req, ar)
+    if fixed:
+        lines.append("DATASETS THAT ALREADY EXIST (refer to them by number in 'data'):")
+        for i, d in enumerate(fixed):
+            lines.append(f"  {i+1}: {d['label']} ({', '.join(f['key'] + ':' + f['type'] for f in d['fields'])})")
+        lines.append(f"Extra datasets you add are numbered from {len(fixed) + 1}.")
     return "\n".join(lines)
-
-
-def _match_score(a: list[str], b: list[str]) -> int:
-    A = {key_of(x) for x in a}; B = {key_of(x) for x in b}
-    return len(A & B)
 
 
 def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements") -> dict:
@@ -166,77 +235,80 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
     density = ar.density or (raw.get("density") if raw.get("density") in ("compact", "comfortable") else "compact")
     theme = app_theme(raw.get("accent"), mode, density, notes)
 
-    # ---- datasets
-    dss, seen = [], set()
+    # ---- datasets: the brief's (deterministic) first, then the model's extras
+    dss = required_datasets(req, ar)
+    seen = {d["id"] for d in dss}
     for i, d in enumerate(raw.get("datasets") or []):
         if not isinstance(d, dict):
             continue
-        did = slug(d.get("id") or d.get("label") or "", f"data{i+1}")
+        label = _clamp_words(str(d.get("label") or f"Data {i+1}").strip(), 32)
+        did = slug(label, f"data{len(dss)+1}")
         while did in seen:
             did += "-x"
-        seen.add(did)
         fields, keys = [], set()
         for j, f in enumerate(d.get("fields") or []):
             if not isinstance(f, dict) or not str(f.get("label", "")).strip():
                 continue
-            label = _clamp_words(str(f["label"]).strip(), 28)
-            k = key_of(label, f"f{j+1}")
+            flabel = _clamp_words(str(f["label"]).strip(), 28)
+            k = key_of(flabel, f"f{j+1}")
             if k in keys:
                 continue
             keys.add(k)
             mt = f.get("type") if f.get("type") in FIELD_TYPES else "text"
-            it = infer_type(label)
+            it = infer_type(flabel)
             typ = it if it != "text" and mt in ("text", "number", "category") and it != mt else mt
             if typ != mt:
                 notes.append(f"dataset {did}.{k}: type {mt!r} -> {typ!r} (from the field name)")
-            fields.append({"key": k, "label": label[:1].upper() + label[1:], "type": typ,
+            fields.append({"key": k, "label": flabel[:1].upper() + flabel[1:], "type": typ,
                            **({"unit": "USD"} if typ == "currency" else {"unit": "ms"} if typ == "duration" else {})})
         if len(fields) < 2:
+            notes.append(f"extra dataset {label!r} has < 2 usable fields -> dropped")
+            dss.append(None)                                   # keep numbering stable for widget refs
             continue
-        entity = rq._singular(_clamp_words(str(d.get("entity") or did), 24).split()[-1])
-        dss.append({"id": did, "label": _clamp_words(str(d.get("label") or did).strip(), 32), "entity": entity,
-                    "fields": fields})
+        # Data honesty: an extra dataset that restates the brief's SUPPLIED figures would make the model
+        # invent aggregate records (Demo A attempt 2) -> rejected. A near-duplicate of a brief-defined
+        # dataset is merged into it (its widgets are rebound), not generated twice.
+        supplied = [_tok(m.label) for m in ar.metrics]
+        restated = sum(f["type"] in NUMERIC and any(_similar(_tok(f["label"]), sk) for sk in supplied) for f in fields)
+        if supplied and restated * 2 >= len(fields):
+            notes.append(f"extra dataset {label!r} restates supplied headline figures -> rejected (would invent aggregates)")
+            dss.append(None)
+            continue
+        dup = next((r for r in dss if r and r.get("required_columns") and
+                    sum(any(_similar(_tok(f["label"]), _tok(g["label"])) for g in r["fields"]) for f in fields) * 2 >= len(fields)), None)
+        if dup:
+            notes.append(f"extra dataset {label!r} duplicates brief dataset {dup['id']!r} -> merged")
+            dss.append(dup)
+            continue
+        seen.add(did)
+        words = re.sub(r"\b(?:data|records?|metrics|history|log)\b", " ", label.lower()).split()
+        dss.append({"id": did, "label": label[:1].upper() + label[1:],
+                    "entity": rq._singular(words[-1]) if words else "record", "fields": fields})
+    numbered = list(dss)
+    dss = list({id(d): d for d in dss if d}.values())
     if not dss:
         raise ComposeError("the plan must define at least one dataset with 2+ fields.")
-
-    # ---- required table / form columns from the brief (the engineer's own field names win)
-    for s in req.slots:
-        if s.type == "data-table" and s.fields:
-            best = max(dss, key=lambda d: (_match_score([f["label"] for f in d["fields"]], s.fields),
-                                           -dss.index(d)))
-            have = {f["key"]: f for f in best["fields"]}
-            new = []
-            for lbl in s.fields:
-                k = key_of(lbl)
-                if k in have:
-                    new.append(have.pop(k))
-                else:
-                    t = infer_type(lbl)
-                    new.append({"key": k, "label": lbl[:1].upper() + lbl[1:], "type": t,
-                                **({"unit": "USD"} if t == "currency" else {})})
-                    notes.append(f"dataset {best['id']}: added required column {lbl!r} ({t}) from the brief")
-            extras = list(have.values())[:2]
-            best["fields"] = new + extras
-            best["required_columns"] = [key_of(l) for l in s.fields]
-    # the brief's record counts, matched by entity noun
     for d in dss:
         n = ar.record_counts.get(d["entity"]) or next((v for k, v in ar.record_counts.items()
                                                       if k in d["label"].lower() or k in d["id"]), None)
         d["count"] = n or DEFAULT_RECORDS
 
-    # ---- views + widgets
-    ids = {d["id"] for d in dss}
-    def ds_ref(v):
-        r = slug(str(v or ""))
-        if r in ids:
-            return r
-        hit = next((d["id"] for d in dss if r and (r in d["id"] or d["id"] in r or r.rstrip("s") == d["entity"])), None)
-        return hit or dss[0]["id"]
+    # ---- views + widgets (dataset by number)
+    def ds_ref(n, kind):
+        d = numbered[n - 1] if isinstance(n, int) and 1 <= n <= len(numbered) else None
+        if d is not None and kind == "chart" and not any(f["type"] in GROUPABLE for f in d["fields"]):
+            notes.append(f"chart on {d['id']!r} (nothing to group by) -> rebound to a dataset with categories/dates")
+            d = None
+        if d is None:
+            pref = [x for x in dss if any(f["type"] in ("date", "category", "status") for f in x["fields"])]
+            d = (pref or dss)[0] if kind == "chart" else dss[0]
+        return d["id"]
     views, vseen = [], set()
     for i, v in enumerate(raw.get("views") or []):
         if not isinstance(v, dict):
             continue
-        vid = slug(v.get("id") or v.get("label") or "", f"view{i+1}")
+        label = _clamp_words(str(v.get("label") or v.get("title") or f"View {i+1}").strip(), 20)
+        vid = slug(label, f"view{i+1}")
         while vid in vseen:
             vid += "-x"
         vseen.add(vid)
@@ -246,14 +318,13 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
                 continue
             widgets.append({"kind": w["kind"], "id": f"{vid}-{w['kind']}-{j+1}",
                             "title": _clamp_words(str(w.get("title") or w["kind"].title()).strip(), 48),
-                            "dataset": ds_ref(w.get("dataset"))})
+                            "dataset": ds_ref(w.get("data"), w["kind"])})
         if not widgets:
             notes.append(f"view {vid!r} had no valid widgets -> dropped")
             continue
-        label = _clamp_words(str(v.get("label") or v.get("title") or vid).strip(), 20)
         views.append({"id": vid, "label": label, "title": _clamp_words(str(v.get("title") or label).strip(), 48),
-                      "description": _clamp_words(str(v.get("description") or "").strip(), 140),
-                      "icon": v.get("icon") if v.get("icon") in ICONS else "grid", "widgets": widgets})
+                      "description": "", "icon": v.get("icon") if v.get("icon") in ICONS else "grid",
+                      "widgets": widgets})
     if not views:
         raise ComposeError("the plan must define at least one view with widgets.")
 
@@ -262,17 +333,45 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
         kind = APP_SLOT_TYPES[s.type]
         if any(w["kind"] == kind for v in views for w in v["widgets"]):
             continue
-        title = _clamp_words(re.split(r"\s(?:with|showing|including)\s|[.,:]", s.text)[0].strip(), 48)
+        title = _clamp_words(_head(s.text), 48)
         if kind in ("kpis", "chart"):
             views[0]["widgets"].insert(0 if kind == "kpis" else len(views[0]["widgets"]),
                                        {"kind": kind, "id": f"{views[0]['id']}-{kind}-req{s.slot}", "title": title,
-                                        "dataset": dss[0]["id"]})
+                                        "dataset": ds_ref(None, kind)})
         else:
             vid = slug(title, f"req{s.slot}")
+            while vid in {v["id"] for v in views}:
+                vid += "-x"
             views.append({"id": vid, "label": _clamp_words(title, 20), "title": title, "description": "",
                           "icon": "table" if kind == "table" else "form",
                           "widgets": [{"kind": kind, "id": f"{vid}-{kind}-1", "title": title, "dataset": dss[0]["id"]}]})
         notes.append(f"required {kind} widget (brief slot {s.slot}: {s.text!r}) missing from plan -> added")
+    # each brief-defined dataset is shown by a table bound to it
+    req_ids = {d["id"] for d in dss if d.get("required_columns")}
+    for d in dss:
+        if d.get("required_columns") and not any(w["kind"] == "table" and w["dataset"] == d["id"]
+                                                 for v in views for w in v["widgets"]):
+            host = next((w for v in views for w in v["widgets"] if w["kind"] == "table" and w["dataset"] not in req_ids), None)
+            if host is None:
+                # two tables on the same required dataset: rebind the later one
+                seen_t = set()
+                for v in views:
+                    for w in v["widgets"]:
+                        if w["kind"] == "table":
+                            if w["dataset"] in seen_t and host is None:
+                                host = w
+                            seen_t.add(w["dataset"])
+            if host is not None:
+                notes.append(f"table {host['id']} rebound to required dataset {d['id']!r}")
+                host["dataset"] = d["id"]
+            else:
+                vid = slug(d["label"], d["id"])
+                while vid in {v["id"] for v in views}:
+                    vid += "-x"
+                views.append({"id": vid, "label": _clamp_words(d["label"], 20), "title": d["label"], "description": "",
+                              "icon": "table", "widgets": [{"kind": "table", "id": f"{vid}-table-1", "title": d["label"],
+                                                            "dataset": d["id"]}]})
+                notes.append(f"required dataset {d['id']!r} had no table -> added view {vid!r}")
     # supplied figures need a KPI widget even if the brief had no numbered metrics section
     if ar.metrics and not any(w["kind"] == "kpis" for v in views for w in v["widgets"]):
         views[0]["widgets"].insert(0, {"kind": "kpis", "id": f"{views[0]['id']}-kpis-0", "title": "Key figures",
@@ -284,6 +383,16 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
         if len(k) > 1:
             notes.append(f"view {v['id']}: merged {len(k)} KPI widgets into one")
         v["widgets"] = (k[:1] + [w for w in v["widgets"] if w["kind"] != "kpis"])[:5]
+    # datasets nothing shows are not generated (saves a records call)
+    used = {w["dataset"] for v in views for w in v["widgets"] if w["kind"] in ("chart", "table")} | req_ids
+    used |= {w["dataset"] for v in views for w in v["widgets"] if w["kind"] == "kpis" and not ar.metrics}
+    for d in [d for d in dss if d["id"] not in used]:
+        notes.append(f"dataset {d['id']!r} is not shown by any widget -> not generated")
+    dss = [d for d in dss if d["id"] in used] or dss[:1]
+    for v in views:
+        for w in v["widgets"]:
+            if w["dataset"] not in {d["id"] for d in dss}:
+                w["dataset"] = dss[0]["id"]            # forms / supplied KPIs: dataset only gives context
     if len(views) < 2:
         raise ComposeError("an application needs at least two navigable views.")
     return {"brand": brand, "product": product, "theme": theme, "datasets": dss, "views": views[:5],
@@ -378,6 +487,17 @@ def _keys(ds: dict, types: set[str] | None = None) -> list[str]:
     return [f["key"] for f in ds["fields"] if types is None or f["type"] in types]
 
 
+def where_options(ds: dict) -> list[str]:
+    """'field=value' choices for a derived KPI's record filter — only values present in the data."""
+    out = []
+    for f in ds["fields"]:
+        if f["type"] in ("category", "status"):
+            vals = sorted({str(r.get(f["key"])) for r in ds.get("records", []) if r.get(f["key"]) not in (None, "")})
+            if 2 <= len(vals) <= 8:
+                out += [f"{f['key']}={v}" for v in vals]
+    return out[:16]
+
+
 def widget_schema(w: dict, ds: dict, form_fields: list[str] | None, supplied_kpis: bool) -> dict | None:
     S = lambda **p: {"type": "object", "properties": p, "required": list(p)}  # noqa: E731
     if w["kind"] == "kpis":
@@ -386,7 +506,8 @@ def widget_schema(w: dict, ds: dict, form_fields: list[str] | None, supplied_kpi
         nums = _keys(ds, NUMERIC) or ["none"]
         return {"type": "object", "properties": {"items": {"type": "array", "minItems": 2, "maxItems": 4, "items": S(
             label=_STR, op={"type": "string", "enum": ["count", "sum", "avg", "max"]},
-            field={"type": "string", "enum": nums + ["none"]})}}, "required": ["items"]}
+            field={"type": "string", "enum": nums + ["none"]},
+            where={"type": "string", "enum": ["none"] + where_options(ds)})}}, "required": ["items"]}
     if w["kind"] == "chart":
         xs = _keys(ds, GROUPABLE) or _keys(ds)[:1]
         ys = _keys(ds, NUMERIC) + ["count"]
@@ -468,9 +589,11 @@ def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, 
             fmt = {"currency": "currency", "percent": "percent", "duration": "duration-ms"}.get(f["type"] if f else "", "number")
             if f and f["type"] == "duration" and f.get("unit") == "s":
                 fmt = "duration-s"
+            where = it.get("where") if it.get("where") in where_options(ds) else None
+            wh = {"where": {"field": where.split("=", 1)[0], "equals": where.split("=", 1)[1]}} if where else {}
             items.append({"id": f"k{i+1}", "label": _clamp_words(str(it.get("label") or ds["label"]).strip(), 32),
                           "source": "derived", "format": fmt, **({"unit": f["unit"]} if f and f.get("unit") and fmt == "currency" else {}),
-                          "derive": {"dataset": ds["id"], "op": op, **({"field": fld} if fld and op != "count" else {})}})
+                          "derive": {"dataset": ds["id"], "op": op, **({"field": fld} if fld and op != "count" else {}), **wh}})
         if len(items) < 2:
             items = [{"id": "k1", "label": f"{ds['label']}", "source": "derived", "format": "number",
                       "derive": {"dataset": ds["id"], "op": "count"}}]
@@ -561,15 +684,16 @@ def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, 
             elif t == "text" and re.search(r"\bpriority\b", name):
                 fd["type"] = "select"; fd["options"] = ["Low", "Medium", "High", "Urgent"]
                 notes.append(f"{w['id']}.{name}: priority as a select (Low/Medium/High/Urgent)")
-            if re.search(r"\b(?:quantity|qty|amount|count|units|budget|cost|price|replicas|tokens)\b", name) and fd["type"] == "text":
+            low = label.lower()
+            if re.search(r"\b(?:quantity|qty|amount|count|units|budget|cost|price|replicas|tokens)\b", low) and fd["type"] == "text":
                 fd["type"] = "number"; notes.append(f"{w['id']}.{name}: text -> number (numeric field)")
-            if re.search(r"\bnotes?\b|\bcomments?\b|\bdescription\b|\breason\b|\bjustification\b", name) and fd["type"] == "text":
+            if re.search(r"\bnotes?\b|\bcomments?\b|\breason\b|\bjustification\b", low) and fd["type"] == "text":
                 fd["type"] = "textarea"
             if fd["type"] == "number":
                 mn, mx = f.get("min"), f.get("max")
                 if isinstance(mn, (int, float)):
                     fd["min"] = mn
-                elif re.search(r"quantity|qty|units|count|replicas", name):
+                elif re.search(r"quantity|qty|units|count|replicas|tokens", low):
                     fd["min"] = 1
                 if isinstance(mx, (int, float)) and (not isinstance(fd.get("min"), (int, float)) or mx > fd["min"]):
                     fd["max"] = mx
@@ -641,6 +765,46 @@ def ensure_analytics(spec: dict, notes: list) -> None:
             v0["widgets"].insert(k, w)
             notes.append(f"design rule: no chart planned -> added {w['chart']} chart '{w['title']}' to {v0['id']}")
             return
+
+
+_FILLER = {"screen", "view", "page", "dashboard", "configuration", "management", "overview", "entry", "panel",
+           "section", "module", "interface", "application", "app", "for", "and", "the", "of", "a", "an", "to", "with",
+           "enterprise", "intelligence", "main", "this", "your"}
+
+
+def informative(desc: str, context: list[str]) -> bool:
+    """A view description must add something beyond its title / label / brand (no 'X Management Screen')."""
+    words = {rq._singular(w) for w in re.findall(r"[a-z0-9]+", (desc or "").lower())}
+    known = {rq._singular(w) for c in context for w in re.findall(r"[a-z0-9]+", (c or "").lower())} | _FILLER
+    return len(words - known) >= 2
+
+
+def cap_samples(plan: dict, ar, notes: list) -> None:
+    """A SAMPLE cannot exceed its population: when a supplied total (e.g. Total spend: $248,500 for all
+    24 suppliers) measures the same quantity as a sample field (spend), the fictional sample is scaled
+    proportionally to at most its share of the population (2 x n/N of the total when N is supplied, else
+    the total). Deterministic, logged; relative proportions and record order are kept."""
+    for d in plan["datasets"]:
+        n = len(d.get("records") or [])
+        for f in d["fields"]:
+            if f["type"] not in ("currency", "number"):
+                continue
+            m = next((m for m in ar.metrics if m.format in ("currency", "number") and
+                      _similar(_tok(m.label), _tok(f["label"])) and m.value > 0 and
+                      not _similar(_tok(m.label), {d["entity"]})), None)
+            if not m:
+                continue
+            pop = next((x.value for x in ar.metrics if x.format == "number" and d["entity"] in _tok(x.label)
+                        and x.value >= n), None)
+            cap = m.value * min(1.0, 2.0 * n / pop) if pop else m.value
+            total = sum(r[f["key"]] for r in d["records"] if isinstance(r.get(f["key"]), (int, float)))
+            if total > cap > 0:
+                k = cap / total
+                for r in d["records"]:
+                    v = r[f["key"]] * k
+                    r[f["key"]] = int(round(v, -2)) if v >= 1000 else int(round(v)) if f["type"] == "number" else round(v, 2)
+                notes.append(f"dataset {d['id']}.{f['key']}: sample total {total:,.0f} exceeds what {n} of "
+                             f"{int(pop) if pop else 'all'} can hold given supplied {m.label} {m.display} -> scaled x{k:.2f}")
 
 
 def population_notes(spec: dict, ar) -> None:
@@ -720,6 +884,8 @@ def validate_app_spec(spec: dict) -> list[str]:
                         d = dsmap.get(dv.get("dataset"))
                         if not d or (dv.get("op") != "count" and dv.get("field") not in {f["key"] for f in d["fields"]}):
                             p.append(f"{w['id']}.{it.get('id')}: bad derive")
+                        elif dv.get("where") and dv["where"].get("field") not in {f["key"] for f in d["fields"]}:
+                            p.append(f"{w['id']}.{it.get('id')}: bad derive.where")
             elif k == "form":
                 for f in w.get("fields", []):
                     if f.get("type") not in FORM_TYPES:
@@ -864,10 +1030,15 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
             raw = {}
             agent._say(f"[app] view {v['id']}: fully deterministic (supplied figures only), 0 tokens")
         if not v.get("description") and isinstance(raw.get("description"), str):
-            v["description"] = _clamp_words(raw["description"].strip(), 140)
+            d = _clamp_words(raw["description"].strip(), 140)
+            if informative(d, [v["title"], v["label"], plan["brand"], plan["product"]]):
+                v["description"] = d
+            elif d:
+                notes.append(f"view {v['id']}: description {d!r} only restates its title/brand -> omitted")
         widgets = [configure_widget(w, raw.get(w["id"]), dsmap[w["dataset"]], plan["datasets"], req, ar, notes)
                    for w in v["widgets"]]
         views.append(finalize_view(v, widgets, dsmap, ar, notes))
+    cap_samples(plan, ar, notes)
     population_notes(plan, ar)
     spec = assemble(plan, views)
     ensure_analytics(spec, notes)

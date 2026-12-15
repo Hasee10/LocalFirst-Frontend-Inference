@@ -29,7 +29,8 @@ const isNumType = (t) => ['number', 'currency', 'percent', 'duration'].includes(
 
 function expectedDerived(k, spec, rows) {
   const ds = spec.datasets.find((d) => d.id === k.derive.dataset)
-  const rs = rows || ds.records
+  const wh = k.derive.where
+  const rs = (rows || ds.records).filter((r) => !wh || String(r[wh.field]) === wh.equals)
   if (k.derive.op === 'count') return rs.length
   const v = rs.map((r) => num(r[k.derive.field])).filter((n) => n != null)
   if (!v.length) return null
@@ -117,7 +118,7 @@ export async function runAppChecks(browser, base, spec, outDir, { fixture = fals
       const sel = await page.$$('.lfa-filters select')
       await sel[0].selectOption(String(value)); await page.waitForTimeout(150)
       const tableCount = await page.$$eval('.lfa-count', (e) => e.map((x) => x.textContent.trim()))
-      const countKpis = fv.widgets.filter((w) => w.kind === 'kpis').flatMap((w) => w.items).filter((k) => k.source === 'derived' && k.derive.dataset === ds.id && k.derive.op === 'count')
+      const countKpis = fv.widgets.filter((w) => w.kind === 'kpis').flatMap((w) => w.items).filter((k) => k.source === 'derived' && k.derive.dataset === ds.id && k.derive.op === 'count' && !k.derive.where)
       const kpiShown = await page.$$eval('.lfa-kpi', (els) => els.map((e) => [e.querySelector('.lfa-kpi__label')?.textContent.trim(), e.querySelector('.lfa-kpi__value')?.textContent.trim()]))
       const kpiOk = countKpis.every((k) => num((kpiShown.find((x) => x[0] === k.label) || [])[1]) === exp)
       const suppliedUnchanged = fv.widgets.filter((w) => w.kind === 'kpis').flatMap((w) => w.items).filter((k) => k.source === 'supplied')

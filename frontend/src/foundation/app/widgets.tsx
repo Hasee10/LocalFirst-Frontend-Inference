@@ -102,7 +102,8 @@ export function KpiGrid({ w, spec, rowsOf }: { w: KpiWidget; spec: ApplicationSp
           const dateF = ds?.fields.find((f) => f.type === 'date')
           let trend: number[] = []
           if (ds && dateF && k.derive) {
-            trend = aggregate(rowsOf(ds.id), ds, dateF.key, k.derive.field, k.derive.op === 'count' ? 'count' : k.derive.op === 'avg' ? 'avg' : 'sum').map((p) => p.value)
+            const wh = k.derive.where
+            trend = aggregate(rowsOf(ds.id).filter((r) => !wh || String(r[wh.field]) === wh.equals), ds, dateF.key, k.derive.field, k.derive.op === 'count' ? 'count' : k.derive.op === 'avg' ? 'avg' : 'sum').map((p) => p.value)
           }
           const tone = k.tone && k.tone !== 'neutral' ? k.tone : null
           return (
@@ -112,8 +113,11 @@ export function KpiGrid({ w, spec, rowsOf }: { w: KpiWidget; spec: ApplicationSp
               <div className="lfa-kpi__meta">
                 {tone && <span className={`lfa-badge lfa-badge--${tone}`}><span className="lfa-badge__dot" aria-hidden="true" />
                   {tone === 'bad' ? 'Needs attention' : tone === 'warn' ? 'Watch' : 'On track'}</span>}
-                <span className="lfa-kpi__src">{k.source === 'supplied' ? 'Supplied figure'
-                  : `Derived from ${rowsOf(k.derive!.dataset).length} example record${rowsOf(k.derive!.dataset).length === 1 ? '' : 's'}`}</span>
+                <span className="lfa-kpi__src">{k.source === 'supplied' ? 'Supplied figure' : (() => {
+                  const wh = k.derive!.where
+                  const n = rowsOf(k.derive!.dataset).filter((r) => !wh || String(r[wh.field]) === wh.equals).length
+                  return `Derived from ${n} example record${n === 1 ? '' : 's'}${wh ? ` (${wh.equals})` : ''}`
+                })()}</span>
                 {k.compare && <span className="lfa-kpi__src">{k.compare.label}: {k.compare.display}</span>}
               </div>
               {trend.length > 1 && <Sparkline values={trend} />}

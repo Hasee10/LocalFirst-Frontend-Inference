@@ -66,7 +66,7 @@ output budgets, at most one explicit logged corrective retry, and no fallback to
   inference. One engineer CLI: `scripts/forge.ps1` (doctor/new/generate/preview/refine/export/…).
   Engineer handover docs live in `docs/`.
 
-## V4 — adaptive design intelligence (current)
+## V4 — adaptive design intelligence
 
 ```
 brief.md ──► requirements.analyze() ──► plan schema (fixed slots / hero object / app list)   0 tokens
@@ -99,6 +99,37 @@ brief.md ──► requirements.analyze() ──► plan schema (fixed slots / h
 
 Design candidates (`forge explore`) re-run `design_rules.compose()` on the accepted content with
 contrasting directions, build once, and screenshot `?candidate=N`. No inference is involved.
+
+## V5 — application intelligence (dashboards, analytics, admin portals)
+Additive: marketing sites keep `PageSpec`; an application brief composes an **`ApplicationSpec`**
+(`kind: "application"`, `frontend/src/foundation/app/spec.ts`). Existing projects are not migrated, and
+recorded pre-V5 runs replay through the legacy path (`legacy_app`).
+
+```
+brief ─► requirements.analyze  (head-noun section typing, 0 tokens)
+      └► requirements.app_requirements  (supplied figures, record counts, columns, fields, theme, interactions)
+           │
+           ├─ required_datasets   one dataset per required table, from the brief's columns (0 tokens)
+           ├─ app_plan            model: brand, accent, mode/density, extra datasets, views + widgets (data = #)
+           ├─ data_<dataset>      model: N fictional records; fields that name an earlier dataset are
+           │                      schema-restricted to its record names (shared, consistent data)
+           ├─ view_<view>         model: chart type/x/y/agg, table columns/features, form fields/ranges,
+           │                      derived KPIs (+ where filter) — enums built from the real field keys
+           └─ deterministic       supplied KPIs verbatim, required columns/fields restored, interactions
+                                  applied, form options bound to datasets, cross-widget filters, an analytics
+                                  chart when data allows, sample-vs-population notes, AA accents (light+dark)
+           ▼
+   validate_app_spec + check_brief_preserved (independent) ─► src/generated/pageSpec.ts
+           ▼
+   build ─► prerender ─► 9 browser gates + app_functional gate (tests/app.mjs) ─► accept : restore
+```
+
+Rendering: `src/foundation/app` — `Shell.tsx` (sidebar, drawer, header, hash routing, filters, theme),
+`widgets.tsx` (KPI, chart card, data grid, form, dialog), `charts.tsx` (native SVG), `data.ts` (typed values,
+formatting, filtering, aggregation, CSV, adapter contract), `adapter.ts` (the single backend hook),
+`app.css` (`.lfa`-scoped design system). No Three.js is imported by application views; WebGL chunks
+are never requested (checked by the functional gate). Refinement: theme / density / accent are zero-token;
+a widget refinement regenerates one widget (`refine_widget`).
 
 ## Data flow (legacy single-file task, `run_task.py`)
 1. `run_task.py` loads a **task file** + a canonical **workspace** (a frontend project dir).

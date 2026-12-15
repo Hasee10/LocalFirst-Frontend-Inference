@@ -91,6 +91,8 @@ function XY({ kind, points, valueField, title, measureLabel }: ChartProps) {
   const band = iw / points.length
   const xc = (i: number) => PAD.left + band * i + band / 2
   const labelEvery = Math.max(1, Math.ceil(points.length / Math.max(1, Math.floor(iw / 64))))
+  // label length follows the space each shown label actually has (~6.5px per char at 11px)
+  const maxChars = Math.max(4, Math.floor((band * labelEvery) / 6.8))
   const show = (i: number) => setTip({ x: xc(i), y: y(points[i].value), label: points[i].label, value: fmt(points[i].value, valueField) })
   const barW = Math.min(48, Math.max(6, band * 0.6))
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${xc(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
@@ -106,7 +108,7 @@ function XY({ kind, points, valueField, title, measureLabel }: ChartProps) {
         <line x1={PAD.left} x2={PAD.left + iw} y1={y(0)} y2={y(0)} className="lfa-baseline" />
         {points.map((p, i) => i % labelEvery === 0 && (
           <text key={p.key} x={xc(i)} y={H - 10} textAnchor="middle" className="lfa-axis">
-            {p.label.length > 12 ? p.label.slice(0, 11) + '…' : p.label}
+            {p.label.length > maxChars ? p.label.slice(0, maxChars - 1) + '…' : p.label}
           </text>
         ))}
         {kind === 'line' && <path d={path} className="lfa-line" />}

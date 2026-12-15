@@ -44,7 +44,8 @@ export interface KpiItem {
   value?: number
   format: KpiFormat
   unit?: string
-  derive?: { dataset: string; op: 'count' | 'sum' | 'avg' | 'min' | 'max'; field?: string }
+  /** where: only records whose `field` equals `equals` (e.g. type = Revenue). */
+  derive?: { dataset: string; op: 'count' | 'sum' | 'avg' | 'min' | 'max'; field?: string; where?: { field: string; equals: string } }
   tone?: Tone
   compare?: { display: string; label: string }   // only when an engineer/brief supplies one
 }

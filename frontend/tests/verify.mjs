@@ -94,8 +94,11 @@ try {
       const axe0 = await new AxeBuilder({ page }).analyze()
       setGate('axe_serious_critical', serious(axe0).length === 0, serious(axe0))
 
-      // ---- accessibility AFTER interaction (click first button / toggle) ----
-      const btn = await page.$('button, [role="button"]')
+      // ---- accessibility AFTER interaction (click the first VISIBLE button / toggle) ----
+      // V5: an application's desktop sidebar controls exist in the DOM but are hidden at 375 px; clicking
+      // a hidden element would hang, so the gate interacts with the first button a user can actually see.
+      let btn = null
+      for (const b of await page.$$('button, [role="button"]')) { if (await b.isVisible()) { btn = b; break } }
       if (btn) { await btn.click(); await page.waitForTimeout(200) }
       const axe1 = await new AxeBuilder({ page }).analyze()
       setGate('axe_after_interaction', serious(axe1).length === 0,

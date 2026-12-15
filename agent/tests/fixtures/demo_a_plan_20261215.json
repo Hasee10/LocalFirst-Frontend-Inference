@@ -1,0 +1,98 @@
+{
+ "brand": "NEXORA",
+ "product": "Enterprise Procurement Intelligence Dashboard",
+ "accent": "#0A192F",
+ "mode": "light",
+ "density": "compact",
+ "views": [
+  {
+   "label": "Procurement Overview",
+   "title": "Spend & Risk Analysis",
+   "icon": "chart",
+   "widgets": [
+    {
+     "kind": "kpis",
+     "title": "Key Metrics",
+     "data": 1
+    },
+    {
+     "kind": "chart",
+     "title": "Spend by Category",
+     "data": 2
+    }
+   ]
+  },
+  {
+   "label": "Supplier Management",
+   "title": "Active Suppliers",
+   "icon": "table",
+   "widgets": [
+    {
+     "kind": "table",
+     "title": "Supplier Records",
+     "data": 1
+    }
+   ]
+  },
+  {
+   "label": "New Request",
+   "title": "Create Purchase Order",
+   "icon": "form",
+   "widgets": [
+    {
+     "kind": "form",
+     "title": "Purchase Request",
+     "data": 3
+    }
+   ]
+  }
+ ],
+ "datasets": [
+  {
+   "label": "Supplier Records",
+   "fields": [
+    {
+     "label": "Total Spend",
+     "type": "currency"
+    },
+    {
+     "label": "Active Suppliers",
+     "type": "number"
+    },
+    {
+     "label": "Open Orders",
+     "type": "number"
+    },
+    {
+     "label": "High-Risk Suppliers",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "Supplier Records (Detailed)",
+   "fields": [
+    {
+     "label": "Supplier Name",
+     "type": "text"
+    },
+    {
+     "label": "Category",
+     "type": "category"
+    },
+    {
+     "label": "Total Spend",
+     "type": "currency"
+    },
+    {
+     "label": "Status",
+     "type": "status"
+    },
+    {
+     "label": "Risk Level",
+     "type": "status"
+    }
+   ]
+  }
+ ]
+}

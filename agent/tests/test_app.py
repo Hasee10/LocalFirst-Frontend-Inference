@@ -68,16 +68,13 @@ class FakeAppClient:
                 "timing": {"prompt_tokens": 300, "gen_tokens": 120, "done_reason": "stop", "truncated": False}}
 
 
-NEXORA_PLAN = {   # shaped like a plausible 4B plan, deliberately imperfect (types, missing widget)
+NEXORA_PLAN = {   # shaped like a plausible 4B plan, deliberately imperfect (no form widget, a bad data ref)
     "brand": "NEXORA", "product": "Procurement intelligence", "accent": "#1E3A8A", "mode": "light",
-    "density": "compact",
-    "datasets": [{"id": "suppliers", "label": "Suppliers", "entity": "supplier",
-                  "fields": [{"label": "supplier", "type": "text"}, {"label": "category", "type": "text"},
-                             {"label": "spend", "type": "number"}, {"label": "status", "type": "text"}]}],
-    "views": [{"id": "overview", "label": "Overview", "title": "Procurement overview", "icon": "grid",
-               "widgets": [{"kind": "kpis", "title": "Procurement metrics", "dataset": "suppliers"}]},
-              {"id": "suppliers", "label": "Suppliers", "title": "Supplier records", "icon": "table",
-               "widgets": [{"kind": "table", "title": "Suppliers", "dataset": "suppliers"}]}],
+    "density": "compact", "datasets": [],
+    "views": [{"label": "Overview", "title": "Procurement overview", "icon": "grid",
+               "widgets": [{"kind": "kpis", "title": "Procurement metrics", "data": 1}]},
+              {"label": "Suppliers", "title": "Supplier records", "icon": "table",
+               "widgets": [{"kind": "table", "title": "Suppliers", "data": 7}]}],
 }
 
 
@@ -245,15 +242,17 @@ class TestComposeBehaviour(unittest.TestCase):
 
     def test_referenced_dataset_values_are_schema_restricted(self):
         brief = "Page type: application\nA procurement dashboard with suppliers and purchase orders."
+        brief = NEXORA
         plan = json.loads(json.dumps(NEXORA_PLAN))
-        plan["datasets"].append({"id": "orders", "label": "Orders", "entity": "order",
+        plan["datasets"].append({"label": "Orders",
                                  "fields": [{"label": "order", "type": "text"}, {"label": "supplier", "type": "text"},
                                             {"label": "amount", "type": "currency"}, {"label": "placed", "type": "date"}]})
-        plan["views"][1]["widgets"].append({"kind": "table", "title": "Orders", "dataset": "orders"})
+        plan["views"][1]["widgets"].append({"kind": "table", "title": "Orders", "data": 2})
         spec, meta, client, _ = compose(brief, plan)
         call = next(c for c in client.calls if c["tag"] == "data_orders")
         enum = call["fmt"]["properties"]["records"]["items"]["properties"]["supplier"]["enum"]
         names = sorted({r["supplier"] for r in spec["datasets"][0]["records"]})
+        self.assertEqual(spec["datasets"][0]["id"], "suppliers")
         self.assertEqual(enum, names)
         orders = next(d for d in spec["datasets"] if d["id"] == "orders")
         self.assertTrue(all(r["supplier"] in names for r in orders["records"]))
@@ -262,21 +261,94 @@ class TestComposeBehaviour(unittest.TestCase):
     def test_derived_kpis_without_supplied_figures(self):
         brief = "Page type: application\nA finance dashboard with transactions and a monthly revenue chart."
         plan = {"brand": "QX", "product": "Finance", "accent": "#0E7490", "mode": "light", "density": "compact",
-                "datasets": [{"id": "tx", "label": "Transactions", "entity": "transaction", "fields": [
+                "datasets": [{"label": "Transactions", "fields": [
                     {"label": "reference", "type": "text"}, {"label": "category", "type": "category"},
                     {"label": "amount", "type": "currency"}, {"label": "date", "type": "date"}]}],
-                "views": [{"id": "overview", "label": "Overview", "title": "Overview", "icon": "grid", "widgets": [
-                    {"kind": "kpis", "title": "Figures", "dataset": "tx"}, {"kind": "chart", "title": "Revenue", "dataset": "tx"}]},
-                    {"id": "tx", "label": "Transactions", "title": "Transactions", "icon": "table",
-                     "widgets": [{"kind": "table", "title": "Transactions", "dataset": "tx"}]}]}
+                "views": [{"label": "Overview", "title": "Overview", "icon": "grid", "widgets": [
+                    {"kind": "kpis", "title": "Figures", "data": 1}, {"kind": "chart", "title": "Revenue", "data": 1}]},
+                    {"label": "Transactions", "title": "Transactions", "icon": "table",
+                     "widgets": [{"kind": "table", "title": "Transactions", "data": 1}]}]}
         spec, *_ = compose(brief, plan)
         k = next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "kpis")
-        self.assertTrue(all(i["source"] == "derived" and i["derive"]["dataset"] == "tx" for i in k["items"]))
+        self.assertTrue(all(i["source"] == "derived" and i["derive"]["dataset"] == "transactions" for i in k["items"]))
         self.assertTrue(all("value" not in i for i in k["items"]))         # derived => computed, never invented
         ch = next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart")
         self.assertIn(ch["x"], ("category", "date"))
-        self.assertEqual(spec["views"][0]["filters"]["dataset"], "tx")
+        self.assertEqual(spec["views"][0]["filters"]["dataset"], "transactions")
         self.assertEqual(ca.validate_app_spec(spec), [])
+
+    def test_two_required_tables_get_their_own_datasets(self):
+        brief = open(os.path.join(ROOT, "examples", "briefs", "BRIEF_app_sentinel.md"), encoding="utf-8").read()
+        plan = {"brand": "SENTINEL", "product": "AI ops", "accent": "#22D3EE", "mode": "dark", "density": "compact",
+                "datasets": [{"label": "Telemetry", "fields": [
+                    {"label": "date", "type": "date"}, {"label": "latency", "type": "number"}, {"label": "throughput", "type": "number"}]}],
+                "views": [{"label": "Models", "title": "Model inventory", "icon": "cpu",
+                           "widgets": [{"kind": "table", "title": "Models", "data": 1},
+                                       {"kind": "chart", "title": "Latency", "data": 3}]},
+                          {"label": "Configure", "title": "Configuration", "icon": "settings",
+                           "widgets": [{"kind": "form", "title": "Configure", "data": 1}]}]}
+        spec, meta, client, _ = compose(brief, plan)
+        self.assertEqual(ca.validate_app_spec(spec), [])
+        self.assertEqual(ca.check_brief_preserved(spec, rq.analyze(brief), rq.app_requirements(brief)), [])
+        counts = {d["entity"]: len(d["records"]) for d in spec["datasets"]}
+        self.assertEqual((counts.get("model"), counts.get("deployment")), (6, 8))
+        tables = {w["dataset"] for v in spec["views"] for w in v["widgets"] if w["kind"] == "table"}
+        self.assertEqual(len(tables), 2)
+        tel = next(d for d in spec["datasets"] if d["id"] == "telemetry")
+        self.assertEqual({f["key"]: f["type"] for f in tel["fields"]}["latency"], "duration")
+        self.assertEqual(next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart")["dataset"], "telemetry")
+        self.assertEqual(spec["theme"]["mode"], "dark")
+        form = next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "form")
+        types = {f["name"]: f["type"] for f in form["fields"]}
+        self.assertEqual((types["replicas"], types["max_tokens"], types["notes"]), ("number", "number", "textarea"))
+        self.assertEqual(form["fields"][0].get("optionsFrom", {}).get("dataset"), "models")
+        dep = next(d for d in spec["datasets"] if d["id"] == "deployments")
+        models = {r["model"] for r in next(d for d in spec["datasets"] if d["id"] == "models")["records"]}
+        self.assertTrue(all(r["model"] in models for r in dep["records"]))   # shared names across tables
+
+    def test_kpi_where_filter_is_schema_restricted_to_real_values(self):
+        ds = {"id": "tx", "fields": [{"key": "type", "type": "category"}, {"key": "amount", "type": "currency"}],
+              "records": [{"type": "Revenue", "amount": 10}, {"type": "Expense", "amount": 4}]}
+        self.assertEqual(ca.where_options(ds), ["type=Expense", "type=Revenue"])
+        w = {"kind": "kpis", "id": "k", "title": "K", "dataset": "tx"}
+        cfg = ca.configure_widget(w, {"items": [
+            {"label": "Revenue", "op": "sum", "field": "amount", "where": "type=Revenue"},
+            {"label": "Bogus", "op": "sum", "field": "amount", "where": "type=Profit"}]},
+            {**ds, "label": "Tx", "entity": "tx"}, [ds], rq.Requirements(kind="application"), rq.AppRequirements(), [])
+        self.assertEqual(cfg["items"][0]["derive"]["where"], {"field": "type", "equals": "Revenue"})
+        self.assertNotIn("where", cfg["items"][1]["derive"])          # invented value dropped
+
+    def test_real_demo_a_plan_cannot_invent_aggregates(self):
+        """Recorded local-model plan (evidence/agent_runs/20261215_165022): an extra dataset restating the
+        supplied figures + a duplicate of the supplier table. Neither may be generated."""
+        raw = json.load(open(os.path.join(HERE, "fixtures", "demo_a_plan_20261215.json"), encoding="utf-8"))
+        r, ar = rq.analyze(NEXORA), rq.app_requirements(NEXORA)
+        p = ca.validate_app_plan(raw, r, ar)
+        self.assertEqual([d["id"] for d in p["datasets"]], ["suppliers"])
+        self.assertTrue(any("restates supplied" in n for n in p["normalized"]))
+        self.assertTrue(any("duplicates brief dataset" in n for n in p["normalized"]))
+        chart = next(w for v in p["views"] for w in v["widgets"] if w["kind"] == "chart")
+        self.assertEqual(chart["dataset"], "suppliers")
+        self.assertEqual(ca.build_app_plan_schema(r, ar)["properties"]["datasets"]["maxItems"], 1)
+
+    def test_sample_never_exceeds_supplied_population_total(self):
+        ar = rq.app_requirements(NEXORA)
+        plan = {"datasets": [{"id": "suppliers", "entity": "supplier", "fields": [
+            {"key": "supplier", "label": "Supplier", "type": "text"}, {"key": "spend", "label": "Spend", "type": "currency"}],
+            "records": [{"supplier": f"S{i}", "spend": v} for i, v in enumerate([45200, 89300, 124500, 32100, 56800])]}]}
+        notes = []
+        ca.cap_samples(plan, ar, notes)
+        total = sum(r["spend"] for r in plan["datasets"][0]["records"])
+        self.assertLessEqual(total, 248500 * 2 * 5 / 24 + 300)
+        vals = [r["spend"] for r in plan["datasets"][0]["records"]]
+        self.assertEqual(sorted(range(5), key=lambda i: vals[i]), [3, 0, 4, 1, 2])   # proportions kept
+        self.assertTrue(notes and "scaled" in notes[0])
+
+    def test_uninformative_view_descriptions_dropped(self):
+        ctx = ["Active Suppliers", "Supplier Management", "NEXORA", "Enterprise Procurement Intelligence Dashboard"]
+        self.assertFalse(ca.informative("Active Suppliers Management Screen", ctx))
+        self.assertFalse(ca.informative("NEXORA - Enterprise Procurement Intelligence Dashboard", ctx))
+        self.assertTrue(ca.informative("Spend, status and risk for every sampled supplier.", ctx))
 
     def test_validator_catches_bad_bindings(self):
         spec, *_ = compose(NEXORA, NEXORA_PLAN)
