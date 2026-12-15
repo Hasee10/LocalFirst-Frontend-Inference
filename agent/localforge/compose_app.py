@@ -147,6 +147,17 @@ def _similar(a: set, b: set) -> bool:
     return bool(a and b) and (a <= b or b <= a)
 
 
+def nav_label(text: str, limit: int = 22) -> str:
+    """Sidebar label: whole words that fit `limit`, never an ellipsis, no dangling '&' / 'and'."""
+    out = ""
+    for wd in re.split(r"\s+", text.strip()):
+        if len((out + " " + wd).strip()) > limit:
+            break
+        out = (out + " " + wd).strip()
+    out = re.sub(r"\s*(?:&|and|of|for|-|/)$", "", out or text.strip()[:limit]).strip()
+    return out or text.strip()[:limit]
+
+
 def required_datasets(req: "rq.Requirements", ar: "rq.AppRequirements") -> list[dict]:
     """One dataset per required table, built from the brief's own column list (0 tokens). Field types
     are inferred from the names (spend -> currency, status/risk -> status, date -> date, ...)."""
@@ -172,7 +183,48 @@ def required_datasets(req: "rq.Requirements", ar: "rq.AppRequirements") -> list[
                            **({"unit": "USD"} if t == "currency" else {"unit": "ms"} if t == "duration" else {})})
         out.append({"id": did, "label": label[:1].upper() + label[1:], "entity": noun, "fields": fields,
                     "required_columns": [f["key"] for f in fields], "slot": s.slot})
+    ts = timeseries_requirement(req, out)
+    if ts:
+        out.append(ts)
     return out
+
+
+_TEMPORAL = re.compile(r"\bover time\b|\btrends?\b|\bhistor(?:y|ical)\b|\btime[- ]series\b|\b(?:daily|weekly|monthly|hourly)\b", re.I)
+
+
+def chart_measures(text: str) -> list[str]:
+    """Measures a requested chart line names: 'Inference latency and token throughput charts over time'
+    -> ['inference latency', 'token throughput']."""
+    m = re.search(r"^(.*?)\b(?:charts?|graphs?|trends?|visuali[sz]ations?|plots?)\b", text.strip(), re.I)
+    body = (m.group(1) if m else "").strip(" :,-")
+    body = re.sub(r"^.*?:\s*", "", body)
+    parts = [x.strip(" .,") for x in re.split(r",\s*(?:and\s+)?|\s+and\s+|\s*&\s*", body) if x.strip(" .,")]
+    return [x.lower() for x in parts if 1 <= len(x.split()) <= 3 and infer_type(x) in NUMERIC][:3]
+
+
+def timeseries_requirement(req, fixed: list[dict]) -> dict | None:
+    """A requested chart 'over time' needs dated numeric data. When no brief dataset has a date AND a
+    numeric field, define one from the measures the brief names (records are still written by the model,
+    fictional and labelled). SENTINEL 2026-12-15: the model bound 'Latency & Throughput Trends' to a
+    count of deployments because no dataset held latency or throughput over time."""
+    for s in req.slots:
+        if s.type != "chart" or not _TEMPORAL.search(s.text):
+            continue
+        if any(any(f["type"] == "date" for f in d["fields"]) and any(f["type"] in NUMERIC for f in d["fields"])
+               for d in fixed):
+            return None
+        measures = chart_measures(s.text)
+        if not measures:
+            return None
+        fields = [{"key": "date", "label": "Date", "type": "date"}]
+        for mlabel in measures:
+            t = infer_type(mlabel)
+            fields.append({"key": key_of(mlabel), "label": mlabel[:1].upper() + mlabel[1:], "type": t,
+                           **({"unit": "USD"} if t == "currency" else {"unit": "ms"} if t == "duration" else {})})
+        label = _clamp_words(" & ".join(x.title() for x in measures), 32)
+        return {"id": "metrics-timeline", "label": label, "entity": "measurement", "fields": fields,
+                "required_series": [key_of(x) for x in measures], "slot": s.slot}
+    return None
 
 
 def build_app_plan_schema(req: "rq.Requirements", ar: "rq.AppRequirements") -> dict:
@@ -274,7 +326,7 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
             notes.append(f"extra dataset {label!r} restates supplied headline figures -> rejected (would invent aggregates)")
             dss.append(None)
             continue
-        dup = next((r for r in dss if r and r.get("required_columns") and
+        dup = next((r for r in dss if r and (r.get("required_columns") or r.get("required_series")) and
                     sum(any(_similar(_tok(f["label"]), _tok(g["label"])) for g in r["fields"]) for f in fields) * 2 >= len(fields)), None)
         if dup:
             notes.append(f"extra dataset {label!r} duplicates brief dataset {dup['id']!r} -> merged")
@@ -307,8 +359,10 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
     for i, v in enumerate(raw.get("views") or []):
         if not isinstance(v, dict):
             continue
-        label = _clamp_words(str(v.get("label") or v.get("title") or f"View {i+1}").strip(), 20)
-        vid = slug(label, f"view{i+1}")
+        raw_label = str(v.get("label") or v.get("title") or f"View {i+1}").strip()
+        label = nav_label(raw_label)
+        # id derivation is part of the recorded-run contract (replay, refine <widget-id>): keep it stable
+        vid = slug(_clamp_words(raw_label, 20), f"view{i+1}")
         while vid in vseen:
             vid += "-x"
         vseen.add(vid)
@@ -346,6 +400,15 @@ def validate_app_plan(raw: dict, req: "rq.Requirements", ar: "rq.AppRequirements
                           "icon": "table" if kind == "table" else "form",
                           "widgets": [{"kind": kind, "id": f"{vid}-{kind}-1", "title": title, "dataset": dss[0]["id"]}]})
         notes.append(f"required {kind} widget (brief slot {s.slot}: {s.text!r}) missing from plan -> added")
+    ts = next((d for d in dss if d.get("required_series")), None)
+    if ts:
+        for v in views:
+            for w in v["widgets"]:
+                d = next(x for x in dss if x["id"] == w["dataset"])
+                has_ts = any(f["type"] == "date" for f in d["fields"]) and any(f["type"] in NUMERIC for f in d["fields"])
+                if w["kind"] == "chart" and not has_ts and d["id"] != ts["id"]:
+                    notes.append(f"chart {w['id']} ({w['title']!r}) needs measures over time -> bound to {ts['id']!r}")
+                    w["dataset"] = ts["id"]
     # each brief-defined dataset is shown by a table bound to it
     req_ids = {d["id"] for d in dss if d.get("required_columns")}
     for d in dss:
@@ -404,7 +467,9 @@ DATA_SYSTEM = (
     "You write realistic, clearly FICTIONAL example records for a business application's sample data. "
     "Return ONLY JSON. Use plausible, varied values that fit the domain; short text; numbers as plain numbers "
     "without symbols or thousands separators; dates as YYYY-MM-DD within 2026; status values as short words "
-    "(for example Active, Pending, On hold, Delayed). Never use real company or person names.")
+    "(for example Active, Pending, On hold, Delayed). When a category or status field separates kinds of "
+    "record (income vs expense, production vs staging), include several records of each kind. Never use "
+    "real company or person names.")
 
 
 def _ref_enum(f: dict, done: list[dict]) -> list[str] | None:
@@ -419,20 +484,34 @@ def _ref_enum(f: dict, done: list[dict]) -> list[str] | None:
 
 
 def build_data_schema(ds: dict, done: list[dict]) -> dict:
+    """COLUMNAR records: one fixed-length typed array per field. Keys are written once instead of once per
+    record (Demo B attempt 1: object records cost ~130 tokens each and 10 did not fit the cap)."""
+    n = ds["count"]
     props = {}
     for f in ds["fields"]:
         if f["type"] in NUMERIC:
-            props[f["key"]] = {"type": "number"}
+            item = {"type": "number"}
         else:
             ref = _ref_enum(f, done)
-            props[f["key"]] = {"type": "string", "enum": ref} if ref else {"type": "string"}
-    rec = {"type": "object", "properties": props, "required": list(props)}
-    return {"type": "object", "properties": {"records": {"type": "array", "items": rec, "minItems": ds["count"],
-                                                         "maxItems": ds["count"]}}, "required": ["records"]}
+            item = {"type": "string", "enum": ref} if ref else {"type": "string"}
+        props[f["key"]] = {"type": "array", "items": item, "minItems": n, "maxItems": n}
+    return {"type": "object", "properties": props, "required": list(props)}
+
+
+def _rows(raw, ds: dict):
+    """Accept columnar output (current) or a list of record objects (runs recorded before the change)."""
+    if isinstance(raw, dict) and isinstance(raw.get("records"), list):
+        return raw["records"]
+    if isinstance(raw, dict) and all(isinstance(raw.get(f["key"]), list) for f in ds["fields"]):
+        cols = [raw[f["key"]] for f in ds["fields"]]
+        if len({len(c) for c in cols}) != 1:
+            raise ComposeError(f"dataset {ds['id']}: columns have different lengths {[len(c) for c in cols]}.")
+        return [{f["key"]: col[i] for f, col in zip(ds["fields"], cols)} for i in range(len(cols[0]))]
+    return None
 
 
 def validate_records(raw: dict, ds: dict, notes: list) -> list[dict]:
-    recs = raw.get("records") if isinstance(raw, dict) else None
+    recs = _rows(raw, ds)
     if not isinstance(recs, list) or len(recs) < min(3, ds["count"]):
         raise ComposeError(f"dataset {ds['id']}: expected {ds['count']} records.")
     if len(recs) != ds["count"]:
@@ -487,6 +566,17 @@ def _keys(ds: dict, types: set[str] | None = None) -> list[str]:
     return [f["key"] for f in ds["fields"] if types is None or f["type"] in types]
 
 
+def series_options(ds: dict) -> list[str]:
+    """Fields a chart may be split by: category/status with 2-4 distinct values in the actual data."""
+    out = []
+    for f in ds["fields"]:
+        if f["type"] in ("category", "status"):
+            vals = {str(r.get(f["key"])) for r in ds.get("records", []) if r.get(f["key"]) not in (None, "")}
+            if 2 <= len(vals) <= 4:
+                out.append(f["key"])
+    return out
+
+
 def where_options(ds: dict) -> list[str]:
     """'field=value' choices for a derived KPI's record filter — only values present in the data."""
     out = []
@@ -512,7 +602,8 @@ def widget_schema(w: dict, ds: dict, form_fields: list[str] | None, supplied_kpi
         xs = _keys(ds, GROUPABLE) or _keys(ds)[:1]
         ys = _keys(ds, NUMERIC) + ["count"]
         return S(title=_STR, chart={"type": "string", "enum": CHARTS}, x={"type": "string", "enum": xs},
-                 y={"type": "string", "enum": ys}, agg={"type": "string", "enum": AGGS})
+                 y={"type": "string", "enum": ys}, agg={"type": "string", "enum": AGGS},
+                 series={"type": "string", "enum": ["none"] + series_options(ds)})
     if w["kind"] == "table":
         keys = _keys(ds)
         return S(title=_STR, columns={"type": "array", "items": {"type": "string", "enum": keys}, "minItems": 2,
@@ -564,6 +655,55 @@ def _opt_binding(label: str, dss: list[dict]) -> dict | None:
     return None
 
 
+_PERIOD = re.compile(r"\b(?:monthly|quarterly|annual(?:i[sz]ed)?|yearly|weekly|daily|ytd|mtd|year[- ]to[- ]date|"
+                     r"month[- ]to[- ]date|this (?:month|quarter|year)|q[1-4])\b", re.I)
+_CLAIM = re.compile(r"\b(?:net|profit|margin|growth|change|delta|variance|forecast|projected|roi|yoy|mom|trend|"
+                    r"rate|ratio|percent(?:age)?|burn)\b", re.I)
+
+
+def kpi_matches_data(it: dict, ds: dict) -> bool:
+    toks = {rq._singular(t) for t in re.findall(r"[a-z0-9]+", it["label"].lower())}
+    dv = it.get("derive") or {}
+    if dv.get("op") == "count":
+        names = {ds.get("entity", ""), rq._singular(ds["id"])} | {rq._singular(t) for t in re.findall(r"[a-z]+", ds.get("label", "").lower())}
+        return bool(toks & (names | {"count", "number", "total"}))
+    f = next((f for f in ds["fields"] if f["key"] == dv.get("field")), None)
+    ok = {rq._singular(t) for t in re.findall(r"[a-z0-9]+", f.get("label", f["key"]).lower())} if f else set()
+    if dv.get("where"):                       # "Total revenue" filtered to type = Income names what it measures
+        ok |= {rq._singular(t) for t in re.findall(r"[a-z0-9]+", str(dv["where"].get("equals", "")).lower())}
+    ok |= {x for t in list(ok) for x in _SYN.get(t, set())}
+    return bool(f) and bool(toks & ok)
+
+
+def honest_kpis(items: list[dict], wid: str, notes: list, ds: dict | None = None) -> list[dict]:
+    """A derived KPI is a plain count / sum / average / max over sample records. Its label may not claim a
+    period ("Monthly revenue" for an all-time total) or a calculation that was not done ("Net profit" for
+    a sum of income; growth, margin, rate...). Period words are removed; unsupported claims are dropped."""
+    out = []
+    for it in items:
+        lbl = it["label"]
+        if _CLAIM.search(lbl):
+            notes.append(f"{wid}: KPI {lbl!r} claims a calculation the data does not perform -> dropped")
+            continue
+        clean = re.sub(r"\s{2,}", " ", _PERIOD.sub("", lbl)).strip(" -:")
+        if clean != lbl:
+            notes.append(f"{wid}: KPI {lbl!r} implied a period it does not measure -> {clean!r}")
+            it = {**it, "label": clean[:1].upper() + clean[1:] if clean else lbl}
+        if ds is not None and not kpi_matches_data(it, ds):
+            dv = it.get("derive") or {}
+            f = next((f for f in ds["fields"] if f["key"] == dv.get("field")), None)
+            op = {"sum": "Total", "avg": "Average", "max": "Highest", "min": "Lowest"}.get(dv.get("op"), "")
+            new = (f"{op} {f.get('label', f['key']).lower()}" if f else f"{ds.get('entity', 'record').capitalize()}s").strip()
+            if dv.get("where"):
+                new += f" ({dv['where']['equals']})"
+            notes.append(f"{wid}: KPI {it['label']!r} does not name what it measures -> {new!r}")
+            it = {**it, "label": new[:1].upper() + new[1:]}
+        if any(o["label"].lower() == it["label"].lower() for o in out):
+            continue
+        out.append(it)
+    return out
+
+
 def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, ar, notes: list) -> dict:
     """Validate one widget's model configuration and apply the brief's deterministic requirements."""
     raw = raw if isinstance(raw, dict) else {}
@@ -594,6 +734,7 @@ def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, 
             items.append({"id": f"k{i+1}", "label": _clamp_words(str(it.get("label") or ds["label"]).strip(), 32),
                           "source": "derived", "format": fmt, **({"unit": f["unit"]} if f and f.get("unit") and fmt == "currency" else {}),
                           "derive": {"dataset": ds["id"], "op": op, **({"field": fld} if fld and op != "count" else {}), **wh}})
+        items = honest_kpis(items, w["id"], notes, ds)
         if len(items) < 2:
             items = [{"id": "k1", "label": f"{ds['label']}", "source": "derived", "format": "number",
                       "derive": {"dataset": ds["id"], "op": "count"}}]
@@ -623,8 +764,18 @@ def configure_widget(w: dict, raw: dict | None, ds: dict, dss: list[dict], req, 
             chart = "bar"; notes.append(f"{w['id']}: line over categories -> bar")
         if chart == "donut" and agg == "avg":
             chart = "bar"; notes.append(f"{w['id']}: donut of averages -> bar (parts of a whole must add up)")
+        series = raw.get("series") if raw.get("series") in series_options(ds) and raw.get("series") != x else None
+        if series and chart == "donut":
+            series = None
+        if not series and re.search(r"\bvs\.?\b|\bversus\b|\band\b", title.lower()):
+            # a title promising two measures ("Revenue vs Expenses") must show them: split by the field whose
+            # values are named in the title, else drop the promise from the title
+            for k in series_options(ds):
+                vals = {str(r.get(k)).lower() for r in ds.get("records", [])}
+                if chart != "donut" and k != x and sum(1 for v in vals if v and v in title.lower()) >= 1:
+                    series = k; notes.append(f"{w['id']}: title {title!r} compares groups -> split by {k!r}"); break
         return {"kind": "chart", "id": w["id"], "title": title, "chart": chart, "dataset": ds["id"], "x": x,
-                **({"y": y} if y else {}), "agg": agg}
+                **({"y": y} if y else {}), "agg": agg, **({"series": series} if series else {})}
     if w["kind"] == "table":
         keys = _keys(ds)
         cols = [c for c in (raw.get("columns") or []) if c in keys]
@@ -807,6 +958,62 @@ def cap_samples(plan: dict, ar, notes: list) -> None:
                              f"{int(pop) if pop else 'all'} can hold given supplied {m.label} {m.display} -> scaled x{k:.2f}")
 
 
+def ensure_measures_charted(spec: dict, notes: list, required: dict) -> None:
+    """Every measure a temporal chart request named gets its own line chart (one measure per axis)."""
+    for ds in spec["datasets"]:
+        want = list(required.get(ds["id"], []))
+        if not want:
+            continue
+        charts = [(v, w) for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart" and w["dataset"] == ds["id"]]
+        host = charts[0][0] if charts else spec["views"][0]
+        for k in want:
+            if any(w.get("y") == k for _, w in charts):
+                continue
+            f = next(f for f in ds["fields"] if f["key"] == k)
+            reuse = next((w for _, w in charts if not w.get("y") or w.get("agg") == "count"), None)
+            w = reuse or {"kind": "chart", "id": f"{host['id']}-chart-{k}"[:48], "dataset": ds["id"]}
+            w.update({"title": f"{f['label']} over time", "chart": "line", "x": "date", "y": k,
+                      "agg": "avg" if f["type"] in ("duration", "percent") else "sum"})
+            w.pop("series", None)
+            if not reuse:
+                host["widgets"].append(w)
+                charts.append((host, w))
+            notes.append(f"measure {k!r} requested over time -> line chart {w['id']!r}")
+
+
+_MEASURE_WORDS = ["latency", "throughput", "revenue", "expense", "spend", "cost", "utilization", "utilisation",
+                  "token", "request", "error", "uptime", "income", "profit", "budget", "sales", "memory", "cpu", "gpu"]
+_SYN = {"revenue": {"income", "sales"}, "income": {"revenue"}, "expense": {"cost", "spend"}, "cost": {"expense", "spend"},
+        "spend": {"cost", "expense", "amount"}}
+
+
+def honest_titles(spec: dict, notes: list) -> None:
+    """Chart titles may only name measures the chart actually shows (its fields or series values)."""
+    for v in spec["views"]:
+        for w in v["widgets"]:
+            if w["kind"] != "chart":
+                continue
+            ds = next(d for d in spec["datasets"] if d["id"] == w["dataset"])
+            shown = set()
+            for k in (w.get("x"), w.get("y"), w.get("series")):
+                f = next((f for f in ds["fields"] if f["key"] == k), None)
+                if f:
+                    shown |= {rq._singular(t) for t in re.findall(r"[a-z]+", f["label"].lower())}
+            if w.get("series"):
+                shown |= {rq._singular(t) for r in ds["records"] for t in re.findall(r"[a-z]+", str(r.get(w["series"])).lower())}
+            shown |= {x for t in list(shown) for x in _SYN.get(t, set())}
+            if w.get("agg") == "count" or not w.get("y"):
+                shown |= {ds["entity"], rq._singular(ds["id"])}
+            named = {m for m in _MEASURE_WORDS if re.search(rf"\b{m}s?\b", w["title"].lower())}
+            if named - shown:
+                xf = next(f for f in ds["fields"] if f["key"] == w["x"])
+                yf = next((f for f in ds["fields"] if f["key"] == w.get("y")), None)
+                new = (f"{yf['label']} by {xf['label'].lower()}" if yf and w.get("agg") != "count"
+                       else f"{ds['label']} by {xf['label'].lower()}")
+                notes.append(f"{w['id']}: title {w['title']!r} names {sorted(named - shown)} the chart does not show -> {new!r}")
+                w["title"] = new
+
+
 def population_notes(spec: dict, ar) -> None:
     """Distinguish a SAMPLE of records from the population the supplied aggregates describe."""
     for ds in spec["datasets"]:
@@ -871,6 +1078,8 @@ def validate_app_spec(spec: dict) -> list[str]:
                         p.append(f"{w['id']}: y must be numeric unless agg=count")
                     if w.get("chart") not in CHARTS or w.get("agg") not in AGGS:
                         p.append(f"{w['id']}: bad chart/agg")
+                    if w.get("series") and fk.get(w["series"]) not in ("category", "status"):
+                        p.append(f"{w['id']}: series must be a category/status field")
                 else:
                     bad = [c for c in w.get("columns", []) if c not in fk]
                     if bad or len(w.get("columns", [])) < 1:
@@ -1005,7 +1214,8 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
         ref = [f["key"] for f in d["fields"] if _ref_enum(f, done)]
         prompt = (f"APPLICATION: {plan['brand']} - {plan['product']}\nBRIEF (context):\n{brief[:900]}\n\n"
                   f"DATASET: {d['label']} (one record = one {d['entity']})\nFIELDS: {fl}\n"
-                  f"Write exactly {d['count']} varied, fictional example records."
+                  f"Write exactly {d['count']} varied, fictional example records, as one list per field "
+                  f"(item i of every list belongs to record i)."
                   + (f" Fields {ref} must use the listed existing names." if ref else "")
                   + (" These are a SAMPLE only: do not try to make them add up to any supplied totals." if ar.metrics else ""))
         sch = build_data_schema(d, done)
@@ -1040,8 +1250,18 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
         views.append(finalize_view(v, widgets, dsmap, ar, notes))
     cap_samples(plan, ar, notes)
     population_notes(plan, ar)
+    seen_k = set()
+    for v in views:
+        for w in [w for w in v["widgets"] if w["kind"] == "kpis" and not any(i["source"] == "supplied" for i in w["items"])]:
+            sig = tuple(sorted(json.dumps(i.get("derive"), sort_keys=True) for i in w["items"]))
+            if sig in seen_k and len(v["widgets"]) > 1:
+                v["widgets"].remove(w)
+                notes.append(f"view {v['id']}: KPI strip repeats an earlier view's figures -> removed")
+            seen_k.add(sig)
     spec = assemble(plan, views)
     ensure_analytics(spec, notes)
+    ensure_measures_charted(spec, notes, {d["id"]: d["required_series"] for d in plan["datasets"] if d.get("required_series")})
+    honest_titles(spec, notes)
     if spec["views"][0].get("filters") is None:
         v0 = spec["views"][0]
         fin = finalize_view({k: v0[k] for k in v0 if k != "widgets"}, v0["widgets"], dsmap, ar, notes)

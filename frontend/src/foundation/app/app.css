@@ -114,7 +114,7 @@
 .lfa-note { color: var(--lfa-muted); font-size: calc(var(--lfa-fs) - 1px); }
 
 /* ---- KPIs ---- */
-.lfa-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--lfa-gap); }
+.lfa-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--lfa-gap); }
 .lfa-kpi { position: relative; border: 1px solid var(--lfa-border); border-radius: 6px; padding: 12px; display: grid; gap: 4px; background: var(--lfa-surface); }
 .lfa-kpi__label { color: var(--lfa-muted); font-weight: 520; }
 .lfa-kpi__value { font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
@@ -217,6 +217,13 @@
 .lfa-legend__k { color: var(--lfa-ink); }
 .lfa-legend__v { color: var(--lfa-muted); }
 .lfa-swatch { width: 10px; height: 10px; border-radius: 3px; }
+.lfa-legend--row { display: flex; flex-wrap: wrap; gap: 6px 16px; min-width: 0; }
+.lfa-legend--row li { display: inline-flex; gap: 6px; align-items: center; }
+.lfa-multi { display: grid; gap: 8px; }
+.lfa-plot .lfa-line.lfa-stroke1 { stroke: var(--lfa-c1); } .lfa-plot .lfa-line.lfa-stroke2 { stroke: var(--lfa-c2); }
+.lfa-plot .lfa-line.lfa-stroke3 { stroke: var(--lfa-c3); } .lfa-plot .lfa-line.lfa-stroke4 { stroke: var(--lfa-c4); }
+.lfa-plot .lfa-mark.lfa-c1 { fill: var(--lfa-c1); } .lfa-plot .lfa-mark.lfa-c2 { fill: var(--lfa-c2); }
+.lfa-plot .lfa-mark.lfa-c3 { fill: var(--lfa-c3); } .lfa-plot .lfa-mark.lfa-c4 { fill: var(--lfa-c4); }
 .lfa-c1 { fill: var(--lfa-c1); background: var(--lfa-c1); } .lfa-c2 { fill: var(--lfa-c2); background: var(--lfa-c2); }
 .lfa-c3 { fill: var(--lfa-c3); background: var(--lfa-c3); } .lfa-c4 { fill: var(--lfa-c4); background: var(--lfa-c4); }
 .lfa-c5 { fill: var(--lfa-c5); background: var(--lfa-c5); } .lfa-c6 { fill: var(--lfa-c6); background: var(--lfa-c6); }
@@ -250,8 +257,12 @@
   .lfa-header { padding: 8px 12px; }
   .lfa-main { padding: 12px; }
   .lfa-header .lfa-tag { display: none; }
-  .lfa-field--inline { flex-wrap: wrap; }
-  .lfa-field--inline .lfa-input { min-width: 0; flex: 1 1 140px; }
+  .lfa-filters .lfa-field--inline, .lfa-toolbar .lfa-field--inline { flex-direction: column; align-items: stretch; gap: 4px; flex: 1 1 140px; }
+  .lfa-field--inline .lfa-input { min-width: 0; width: 100%; }
+  .lfa-kpi { padding: 10px; }
+  .lfa-kpi__value { font-size: 20px; }
+  .lfa-kpi__label { padding-right: 0; }
+  .lfa-spark { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lfa-nav__link, .lfa-btn, .lfa-icon-btn { transition: background-color .12s ease, filter .12s ease; }

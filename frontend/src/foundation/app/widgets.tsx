@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { ApplicationSpec, ChartWidget, Dataset, FormFieldDef, FormWidget, KpiWidget, TableWidget, CellValue } from './spec'
-import { aggregate, compareBy, deriveKpi, distinct, formatKpi, formatValue, toCsv, toneOf, type DataAdapter } from './data'
+import { aggregate, aggregateSeries, compareBy, deriveKpi, distinct, formatKpi, formatValue, toCsv, toneOf, type DataAdapter } from './data'
 import { Chart, Sparkline } from './charts'
 import { Icon } from './icons'
 
@@ -134,13 +134,17 @@ export function ChartCard({ w, spec, rows, state, full }: { w: ChartWidget; spec
   const ds = spec.datasets.find((d) => d.id === w.dataset)!
   const yf = w.y ? ds.fields.find((f) => f.key === w.y) : undefined
   const xf = ds.fields.find((f) => f.key === w.x)
-  const points = useMemo(() => aggregate(rows, ds, w.x, w.y, w.agg), [rows, ds, w.x, w.y, w.agg])
+  const sf = w.series && w.chart !== 'donut' ? ds.fields.find((f) => f.key === w.series) : undefined
+  const { points, names } = useMemo(() => (sf ? aggregateSeries(rows, ds, w.x, w.y, w.agg, sf.key)
+    : { points: aggregate(rows, ds, w.x, w.y, w.agg), names: undefined as string[] | undefined }), [rows, ds, w.x, w.y, w.agg, sf])
   const measure = w.agg === 'count' || !yf ? `${ds.label} (count)` : `${yf.label} (${w.agg === 'avg' ? 'average' : 'total'})`
+  const splitBy = w.series && w.chart !== 'donut' ? ds.fields.find((f) => f.key === w.series)?.label.toLowerCase() : undefined
   return (
-    <Card title={w.title} description={w.description || `${measure} by ${xf?.label.toLowerCase() || w.x}${xf?.type === 'date' ? ' (month)' : ''}`} span={full ? 'full' : 'half'}
+    <Card title={w.title} description={w.description || `${measure} by ${xf?.label.toLowerCase() || w.x}${xf?.type === 'date' ? ' (month)' : ''}${splitBy ? `, split by ${splitBy}` : ''}`} span={full ? 'full' : 'half'}
       actions={<span className="lfa-tag">Example data</span>}>
       {state !== 'ready' ? <StateMessage state={state} /> :
-        <Chart kind={w.chart} points={points} valueField={w.agg === 'count' ? undefined : yf} title={w.title} measureLabel={measure} />}
+        <Chart kind={w.chart} points={points} valueField={w.agg === 'count' ? undefined : yf} title={w.title} measureLabel={measure}
+          series={names && names.length > 1 ? names : undefined} />}
     </Card>
   )
 }

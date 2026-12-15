@@ -109,7 +109,7 @@ export function distinct(ds: Dataset | undefined, field: string): string[] {
 }
 
 // ------------------------------------------------------------------ aggregation
-export interface Point { key: string; label: string; value: number }
+export interface Point { key: string; label: string; value: number; parts?: Record<string, number> }
 
 const monthKey = (t: number) => new Date(t).toISOString().slice(0, 7)            // YYYY-MM (UTC)
 const monthLabel = (k: string) => new Date(`${k}-01T00:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', year: '2-digit', timeZone: 'UTC' })
@@ -131,6 +131,19 @@ export function aggregate(records: Dataset['records'], ds: Dataset, x: string, y
     value: agg === 'avg' ? vals.reduce((a, b) => a + b, 0) / vals.length : vals.reduce((a, b) => a + b, 0),
   }))
   return xf?.type === 'date' ? pts.sort((a, b) => a.key.localeCompare(b.key)) : pts.sort((a, b) => b.value - a.value)
+}
+
+/** Aggregate split by a series field: every point carries per-series values in `parts` (missing = 0).
+ *  Returns the points and the series names in a fixed order, so colours follow the entity. */
+export function aggregateSeries(records: Dataset['records'], ds: Dataset, x: string, y: string | undefined, agg: Agg,
+  series: string): { points: Point[]; names: string[] } {
+  const names = [...new Set(records.map((r) => String(r[series] ?? '—')))]
+  const per = names.map((n) => aggregate(records.filter((r) => String(r[series] ?? '—') === n), ds, x, y, agg))
+  // fixed, data-independent order (alphabetical) so a series keeps its colour in every chart and filter state
+  const order = names.map((_, i) => i).sort((a, b) => names[a].localeCompare(names[b]))
+  const base = aggregate(records, ds, x, y, agg)
+  const points = base.map((p) => ({ ...p, parts: Object.fromEntries(order.map((i) => [names[i], per[i].find((q) => q.key === p.key)?.value ?? 0])) }))
+  return { points, names: order.map((i) => names[i]) }
 }
 
 export function deriveKpi(k: KpiItem, spec: ApplicationSpec, filtered: (dsId: string) => Dataset['records']): number | null {

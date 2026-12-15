@@ -147,17 +147,40 @@ export async function runAppChecks(browser, base, spec, outDir, { fixture = fals
       set('filter_clear', cleared.every((t) => t.startsWith(`${ds.records.length} of`)), cleared)
     } else { set('cross_widget_filter', null, 'no view filters in spec'); set('filter_clear', null, 'no view filters') }
 
-    const dv = spec.views.find((v) => v.filters && v.filters.dateField)
+    const dvs = spec.views.filter((v) => v.filters && v.filters.dateField)
+    const dv = dvs.find((v) => v.widgets.some((w) => w.kind === 'table' && w.dataset === v.filters.dataset)) || dvs[0]
     if (dv) {
       await go(`#/${dv.id}`)
       const ds = spec.datasets.find((d) => d.id === dv.filters.dataset)
-      const dates = ds.records.map((x) => String(x[dv.filters.dateField])).filter(Boolean).sort()
+      const df = dv.filters.dateField
+      const dates = ds.records.map((x) => String(x[df])).filter(Boolean).sort()
       const from = dates[0], to = dates[Math.floor((dates.length - 1) / 2)]
-      const exp = dates.filter((d) => d >= from && d <= to).length
+      const rows = ds.records.filter((x) => String(x[df]) >= from && String(x[df]) <= to)
+      const exp = rows.length
       const inputs = await page.$$('.lfa-filters input[type="date"]')
       await inputs[0].fill(from); await inputs[1].fill(to); await page.waitForTimeout(150)
-      const tc = await page.$$eval('.lfa-count', (e) => e.map((x) => x.textContent.trim()))
-      set('date_range_filter', tc.some((t) => t.startsWith(`${exp} of`)), { from, to, expected: exp, tc })
+      const detail = { view: dv.id, from, to, expected: exp }
+      let ok = null
+      if (dv.widgets.some((w) => w.kind === 'table' && w.dataset === ds.id)) {
+        detail.tc = await page.$$eval('.lfa-count', (e) => e.map((x) => x.textContent.trim()))
+        ok = detail.tc.some((t) => t.startsWith(`${exp} of`))
+      } else {
+        // no table on this view: every derived KPI on the dataset must equal its value over the filtered records
+        const ks = dv.widgets.filter((w) => w.kind === 'kpis').flatMap((w) => w.items).filter((k) => k.source === 'derived' && k.derive.dataset === ds.id)
+        const shown = await page.$$eval('.lfa-kpi', (els) => els.map((e) => [e.querySelector('.lfa-kpi__label')?.textContent.trim(), e.querySelector('.lfa-kpi__value')?.textContent.trim()]))
+        detail.kpis = ks.map((k) => ({ k: k.label, exp: expectedDerived(k, spec, rows), got: num((shown.find((x) => x[0] === k.label) || [])[1]) }))
+        const charts = dv.widgets.filter((w) => w.kind === 'chart' && w.dataset === ds.id && w.agg !== 'avg')
+        if (charts.length) {
+          const w = charts[0]
+          const expT = w.agg === 'count' ? rows.length : rows.reduce((acc, x) => acc + (num(x[w.y]) || 0), 0)
+          const vals = await page.$$eval('.lfa-chart__data tbody', (b) => [...(b[0]?.querySelectorAll('td') || [])].map((td) => td.textContent))
+          detail.chart = { exp: expT, got: vals.map(num).reduce((acc, v) => acc + (v || 0), 0) }
+        }
+        const kOk = detail.kpis.every((x) => x.exp == null ? x.got == null : x.got != null && Math.abs(x.got - x.exp) <= Math.max(0.51, Math.abs(x.exp) * 0.001))
+        const cOk = !detail.chart || Math.abs(detail.chart.exp - detail.chart.got) < 1
+        ok = (detail.kpis.length || detail.chart) ? kOk && cOk : null
+      }
+      set('date_range_filter', ok, detail)
     } else set('date_range_filter', null, 'no date filter in spec')
 
     // ---------------- tables: typed sorting, search, empty state, pagination, selection, CSV ----------------

@@ -1,0 +1,93 @@
+{
+ "brand": "SENTINEL",
+ "product": "AI infrastructure operations console",
+ "accent": "#00FFFF",
+ "mode": "dark",
+ "density": "compact",
+ "views": [
+  {
+   "label": "Model Inventory & Performance",
+   "title": "Model Registry",
+   "icon": "grid",
+   "widgets": [
+    {
+     "kind": "table",
+     "title": "Active Models",
+     "data": 1
+    }
+   ]
+  },
+  {
+   "label": "Performance Monitoring",
+   "title": "Inference Metrics",
+   "icon": "chart",
+   "widgets": [
+    {
+     "kind": "kpis",
+     "title": "System Health",
+     "data": 3
+    },
+    {
+     "kind": "chart",
+     "title": "Latency & Throughput Trends",
+     "data": 2
+    }
+   ]
+  },
+  {
+   "label": "Deployment History",
+   "title": "Recent Deployments",
+   "icon": "list",
+   "widgets": [
+    {
+     "kind": "table",
+     "title": "Deployment Log",
+     "data": 2
+    }
+   ]
+  },
+  {
+   "label": "Infrastructure Setup",
+   "title": "New Deployment Config",
+   "icon": "settings",
+   "widgets": [
+    {
+     "kind": "form",
+     "title": "Create Deployment",
+     "data": 3
+    }
+   ]
+  }
+ ],
+ "datasets": [
+  {
+   "label": "Model Inventory",
+   "fields": [
+    {
+     "label": "model",
+     "type": "text"
+    },
+    {
+     "label": "provider",
+     "type": "category"
+    },
+    {
+     "label": "version",
+     "type": "text"
+    },
+    {
+     "label": "status",
+     "type": "status"
+    },
+    {
+     "label": "replicas",
+     "type": "number"
+    },
+    {
+     "label": "p95_latency",
+     "type": "duration"
+    }
+   ]
+  }
+ ]
+}

@@ -58,10 +58,9 @@ class FakeAppClient:
         elif tag == "app_plan":
             body = self.plan
         elif tag.startswith("data_"):
-            n = fmt["properties"]["records"]["minItems"]
-            props = fmt["properties"]["records"]["items"]["properties"]
-            body = {"records": [{k: (f"2026-{1 + j % 12:02d}-{10 + j:02d}" if k in ("date", "placed", "created_on")
-                                     else instantiate(v, j, k)) for k, v in props.items()} for j in range(n)]}
+            body = {k: [f"2026-{1 + j % 12:02d}-{10 + j:02d}" if k in ("date", "placed", "created_on")
+                        else instantiate(v["items"], j, k) for j in range(v["minItems"])]
+                    for k, v in fmt["properties"].items()}
         else:
             body = instantiate(fmt)
         return {"text": json.dumps(body), "error": None,
@@ -240,6 +239,16 @@ class TestComposeBehaviour(unittest.TestCase):
             compose(NEXORA, NEXORA_PLAN, overrides={"data_suppliers": {"records": [
                 {"supplier": "A", "category": "x", "spend": 1, "status": "Active", "risk": "Low"}] * 3}})
 
+    def test_columnar_schema_and_legacy_records_both_accepted(self):
+        ds = {"id": "t", "count": 2, "fields": [{"key": "name", "type": "text"}, {"key": "amount", "type": "currency"}]}
+        sch = ca.build_data_schema(ds, [])
+        self.assertEqual(sch["properties"]["amount"], {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2})
+        a = ca.validate_records({"name": ["A", "B"], "amount": [1, 2.5]}, ds, [])
+        b = ca.validate_records({"records": [{"name": "A", "amount": 1}, {"name": "B", "amount": 2.5}]}, ds, [])
+        self.assertEqual(a, b)
+        with self.assertRaises(ComposeError):
+            ca.validate_records({"name": ["A", "B"], "amount": [1]}, ds, [])
+
     def test_referenced_dataset_values_are_schema_restricted(self):
         brief = "Page type: application\nA procurement dashboard with suppliers and purchase orders."
         brief = NEXORA
@@ -250,7 +259,7 @@ class TestComposeBehaviour(unittest.TestCase):
         plan["views"][1]["widgets"].append({"kind": "table", "title": "Orders", "data": 2})
         spec, meta, client, _ = compose(brief, plan)
         call = next(c for c in client.calls if c["tag"] == "data_orders")
-        enum = call["fmt"]["properties"]["records"]["items"]["properties"]["supplier"]["enum"]
+        enum = call["fmt"]["properties"]["supplier"]["items"]["enum"]
         names = sorted({r["supplier"] for r in spec["datasets"][0]["records"]})
         self.assertEqual(spec["datasets"][0]["id"], "suppliers")
         self.assertEqual(enum, names)
@@ -294,9 +303,9 @@ class TestComposeBehaviour(unittest.TestCase):
         self.assertEqual((counts.get("model"), counts.get("deployment")), (6, 8))
         tables = {w["dataset"] for v in spec["views"] for w in v["widgets"] if w["kind"] == "table"}
         self.assertEqual(len(tables), 2)
-        tel = next(d for d in spec["datasets"] if d["id"] == "telemetry")
-        self.assertEqual({f["key"]: f["type"] for f in tel["fields"]}["latency"], "duration")
-        self.assertEqual(next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart")["dataset"], "telemetry")
+        tel = next(d for d in spec["datasets"] if d["id"] == "metrics-timeline")     # brief-defined time series
+        self.assertEqual({f["key"]: f["type"] for f in tel["fields"]}["inference_latency"], "duration")
+        self.assertEqual(next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart")["dataset"], "metrics-timeline")
         self.assertEqual(spec["theme"]["mode"], "dark")
         form = next(w for v in spec["views"] for w in v["widgets"] if w["kind"] == "form")
         types = {f["name"]: f["type"] for f in form["fields"]}
@@ -349,6 +358,76 @@ class TestComposeBehaviour(unittest.TestCase):
         self.assertFalse(ca.informative("Active Suppliers Management Screen", ctx))
         self.assertFalse(ca.informative("NEXORA - Enterprise Procurement Intelligence Dashboard", ctx))
         self.assertTrue(ca.informative("Spend, status and risk for every sampled supplier.", ctx))
+
+    def test_kpi_labels_cannot_claim_periods_or_calculations(self):
+        notes = []
+        items = [{"label": "Monthly Revenue", "derive": {}}, {"label": "Net Profit", "derive": {}},
+                 {"label": "Total Expenses YTD", "derive": {}}, {"label": "Revenue growth", "derive": {}}]
+        out = ca.honest_kpis(items, "k", notes)
+        self.assertEqual([i["label"] for i in out], ["Revenue", "Total Expenses"])
+        self.assertEqual(len(notes), 4)
+
+    def test_chart_series_schema_and_promised_comparison(self):
+        ds = {"id": "tx", "label": "Tx", "entity": "tx", "fields": [
+            {"key": "date", "label": "Date", "type": "date"}, {"key": "type", "label": "Type", "type": "category"},
+            {"key": "amount", "label": "Amount", "type": "currency"}],
+            "records": [{"date": "2026-01-02", "type": "Income", "amount": 5}, {"date": "2026-02-02", "type": "Expense", "amount": 3}]}
+        sch = ca.widget_schema({"kind": "chart"}, ds, None, False)
+        self.assertEqual(sch["properties"]["series"]["enum"], ["none", "type"])
+        w = {"kind": "chart", "id": "c", "title": "x", "dataset": "tx"}
+        notes = []
+        cfg = ca.configure_widget(w, {"title": "Income vs Expense (Monthly)", "chart": "line", "x": "date",
+                                      "y": "amount", "agg": "sum", "series": "none"}, ds, [ds],
+                                  rq.Requirements(kind="application"), rq.AppRequirements(), notes)
+        self.assertEqual(cfg["series"], "type")
+
+    def test_nav_labels_never_ellipsised(self):
+        self.assertEqual(ca.nav_label("Financial Analytics & Reports"), "Financial Analytics")
+        self.assertEqual(ca.nav_label("Overview"), "Overview")
+
+    def test_temporal_chart_request_gets_real_time_series(self):
+        """Recorded SENTINEL plan (evidence/agent_runs/20261215_175401): 'Latency & Throughput Trends' was
+        bound to the deployments table. The brief's measures must be charted over time from dated data."""
+        brief = open(os.path.join(ROOT, "examples", "briefs", "BRIEF_app_sentinel.md"), encoding="utf-8").read()
+        r, ar = rq.analyze(brief), rq.app_requirements(brief)
+        self.assertEqual(ca.chart_measures(r.slots[1].text), ["inference latency", "token throughput"])
+        fixed = ca.required_datasets(r, ar)
+        ts = fixed[-1]
+        self.assertEqual([(f["key"], f["type"]) for f in ts["fields"]],
+                         [("date", "date"), ("inference_latency", "duration"), ("token_throughput", "number")])
+        raw = json.load(open(os.path.join(HERE, "fixtures", "sentinel_plan_20261215.json"), encoding="utf-8"))
+        spec, meta, client, _ = compose(brief, raw)
+        charts = [w for v in spec["views"] for w in v["widgets"] if w["kind"] == "chart"]
+        self.assertEqual(sorted(w.get("y") for w in charts if w["dataset"] == "metrics-timeline"),
+                         ["inference_latency", "token_throughput"])
+        self.assertTrue(all(w["x"] == "date" and w["chart"] == "line" for w in charts if w["dataset"] == "metrics-timeline"))
+        kp = [i for v in spec["views"] for w in v["widgets"] if w["kind"] == "kpis" for i in w["items"]]
+        self.assertFalse(any(i["label"] == "System Health" for i in kp))
+        self.assertEqual(ca.validate_app_spec(spec), [])
+        self.assertEqual(ca.check_brief_preserved(spec, r, ar), [])
+
+    def test_quantix_brief_needs_no_synthetic_series(self):
+        brief = open(os.path.join(ROOT, "examples", "briefs", "BRIEF_app_quantix.md"), encoding="utf-8").read()
+        r, ar = rq.analyze(brief), rq.app_requirements(brief)
+        self.assertFalse(any(d.get("required_series") for d in ca.required_datasets(r, ar)))
+
+    def test_kpi_label_may_name_its_filter_value_or_synonym(self):
+        ds = {"id": "tx", "label": "Transactions", "entity": "transaction",
+              "fields": [{"key": "amount", "label": "Amount", "type": "currency"}]}
+        ok = lambda lbl, eq: ca.kpi_matches_data({"label": lbl, "derive": {"op": "sum", "field": "amount",  # noqa: E731
+                                                                          "where": {"field": "type", "equals": eq}}}, ds)
+        self.assertTrue(ok("Total revenue", "Income")); self.assertTrue(ok("Expenses", "Expense"))
+        self.assertFalse(ok("System health", "Active"))
+
+    def test_chart_titles_must_match_shown_data(self):
+        ds = {"id": "deployments", "label": "Deployments", "entity": "deployment", "fields": [
+            {"key": "date", "label": "Date", "type": "date"}, {"key": "status", "label": "Status", "type": "status"}],
+            "records": [{"date": "2026-01-01", "status": "Live"}]}
+        spec = {"datasets": [ds], "views": [{"id": "v", "widgets": [{"kind": "chart", "id": "c", "dataset": "deployments",
+                "title": "Latency & Throughput Trends", "x": "date", "agg": "count", "chart": "line"}]}]}
+        notes = []
+        ca.honest_titles(spec, notes)
+        self.assertEqual(spec["views"][0]["widgets"][0]["title"], "Deployments by date")
 
     def test_validator_catches_bad_bindings(self):
         spec, *_ = compose(NEXORA, NEXORA_PLAN)

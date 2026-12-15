@@ -50,9 +50,9 @@
           { "id": "sum", "label": "Order value", "source": "derived", "format": "currency", "unit": "USD", "derive": { "dataset": "orders", "op": "sum", "field": "amount" } },
           { "id": "avg", "label": "Average order", "source": "derived", "format": "currency", "unit": "USD", "derive": { "dataset": "orders", "op": "avg", "field": "amount" } }
         ] },
-        { "kind": "chart", "id": "trend", "title": "Order value by month", "chart": "line", "dataset": "orders", "x": "placed", "y": "amount", "agg": "sum" },
+        { "kind": "chart", "id": "trend", "title": "Order value by month", "chart": "line", "dataset": "orders", "x": "placed", "y": "amount", "agg": "sum", "series": "region" },
         { "kind": "chart", "id": "byvendor", "title": "Order value by vendor", "chart": "donut", "dataset": "orders", "x": "vendor", "y": "amount", "agg": "sum" },
-        { "kind": "chart", "id": "bystatus", "title": "Orders by status", "chart": "bar", "dataset": "orders", "x": "status", "agg": "count" },
+        { "kind": "chart", "id": "bystatus", "title": "Orders by status", "chart": "bar", "dataset": "orders", "x": "vendor", "agg": "count", "series": "region" },
         { "kind": "table", "id": "recent", "title": "Orders", "dataset": "orders", "columns": ["order", "vendor", "region", "amount", "placed", "status"],
           "search": true, "pageSize": 5, "selectable": true, "exportCsv": true, "detail": true }
       ]

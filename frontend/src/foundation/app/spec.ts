@@ -61,6 +61,8 @@ export interface ChartWidget {
   x: string                // a category / status / date field (dates group by month)
   y?: string               // a numeric field; omitted when agg = count
   agg: Agg
+  /** optional: split into one series per value of this category/status field (2-4 values), e.g. type -> Income / Expense */
+  series?: string
 }
 export interface TableWidget {
   kind: 'table'; id: string; title: string; description?: string
