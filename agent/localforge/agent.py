@@ -296,7 +296,7 @@ class LocalForgeAgent:
             p = subprocess.run(run, cwd=self.ws, env=env, capture_output=True, text=True, timeout=600)
         except Exception as e:
             return {"ok": False, "diag": f"BROWSER VERIFICATION could not run: {e}", "evidence": ev,
-                    "gates_failed": ["<run-error>"]}
+                    "gates_failed": ["<run-error>"], "fatal": f"could not run: {e}"[:600]}
         report = os.path.join(ev, "verify_report.json")
         j = None
         if os.path.exists(report):
@@ -325,11 +325,17 @@ class LocalForgeAgent:
             if fatal:
                 lines.append(f"- fatal: {str(fatal)[:300]}")
             diag = "\n".join(lines)
-            self._say(f"[browser-verify:{label}] FAIL gates={[n for n, _ in gates_failed] or 'build/fatal'}")
+            cause = str(fatal).strip().splitlines()[0][:160] if fatal else ""
+            self._say(f"[browser-verify:{label}] FAIL gates={[n for n, _ in gates_failed] or 'build/fatal'}"
+                      + (f" | fatal: {cause}" if cause else ""))
         else:
             self._say(f"[browser-verify:{label}] PASS")
+        # Keep the verifier's own crash text (first lines) so a FAIL is never recorded without a reason.
+        fatal_short = None
+        if fatal:
+            fatal_short = "\n".join(str(fatal).strip().splitlines()[:3])[:600]
         return {"ok": ok, "diag": diag, "evidence": ev,
-                "gates_failed": [n for n, _ in gates_failed], "passing": passing}
+                "gates_failed": [n for n, _ in gates_failed], "passing": passing, "fatal": fatal_short}
 
     # ---- unified validation: CLI first, browser only if CLI passed ----
     def _run_validations(self, label: str):
@@ -377,7 +383,8 @@ class LocalForgeAgent:
             cli, browser, ok = self._run_validations("initial")
             report["attempts"].append({"kind": "initial", "ops": [o["path"] for o in ops], "meta": meta,
                                         "cli": cli, "browser": (browser or {}).get("gates_failed"),
-                                        "browser_ok": None if browser is None else browser["ok"]})
+                                        "browser_ok": None if browser is None else browser["ok"],
+                                        "browser_fatal": (browser or {}).get("fatal")})
             if ok:
                 report["result"] = "PASS"
             else:
@@ -403,7 +410,8 @@ class LocalForgeAgent:
                     report["attempts"].append({"kind": f"repair{attempt}", "ops": [o["path"] for o in rops],
                                                "meta": rmeta, "cli": cli,
                                                "browser": (browser or {}).get("gates_failed"),
-                                               "browser_ok": None if browser is None else browser["ok"]})
+                                               "browser_ok": None if browser is None else browser["ok"],
+                                               "browser_fatal": (browser or {}).get("fatal")})
                     if ok:
                         report["result"] = "PASS"
                         break
@@ -425,6 +433,8 @@ class LocalForgeAgent:
         # token + duration accounting — count EVERY inference request from the evidence logs
         # (initial, repairs, malformed-JSON retries, and failed requests all write infer_*.json).
         pt = gt = calls = 0
+        pe_ms = ev_ms = 0
+        timed = 0
         for fn in os.listdir(self.run_dir):
             if fn.startswith("infer_") and fn.endswith(".json"):
                 try:
@@ -433,10 +443,17 @@ class LocalForgeAgent:
                     pt += t.get("prompt_tokens") or 0
                     gt += t.get("gen_tokens") or 0
                     calls += 1
+                    if t.get("prompt_eval_ms") is not None and t.get("eval_ms") is not None:
+                        pe_ms += t["prompt_eval_ms"]; ev_ms += t["eval_ms"]; timed += 1
                 except Exception:
                     pass
         report["token_summary"] = {"total_prompt_tokens": pt, "total_gen_tokens": gt,
                                    "inference_calls": calls, "attempts": len(report["attempts"])}
+        if timed:
+            # Where the inference time went (only calls that reported durations are counted).
+            report["token_summary"].update({
+                "prompt_eval_s": round(pe_ms / 1000, 1), "generation_s": round(ev_ms / 1000, 1),
+                "timed_calls": timed})
         report["elapsed_s"] = round(time.time() - t_start, 1)
         report["log"] = self.log
         with open(os.path.join(self.run_dir, "run_report.json"), "w", encoding="utf-8") as f:

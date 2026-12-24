@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright'
 import fs from 'node:fs'
 import path from 'node:path'
 import { runAppChecks, loadActiveSpec } from './app.mjs'
+import { interactWithFirstVisibleButton } from './interact.mjs'
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4173'
 const OUT = process.env.EVIDENCE_DIR || path.resolve('verify-out')
@@ -97,12 +98,14 @@ try {
       // ---- accessibility AFTER interaction (click the first VISIBLE button / toggle) ----
       // V5: an application's desktop sidebar controls exist in the DOM but are hidden at 375 px; clicking
       // a hidden element would hang, so the gate interacts with the first button a user can actually see.
-      let btn = null
-      for (const b of await page.$$('button, [role="button"]')) { if (await b.isVisible()) { btn = b; break } }
-      if (btn) { await btn.click(); await page.waitForTimeout(200) }
+      // A covered (overlay / skip link) or unstable button must not crash the whole verification: use a
+      // short click timeout, fall back to keyboard activation (a real user path), and report an
+      // inoperable control as THIS gate failing — every remaining gate still runs.
+      const interaction = await interactWithFirstVisibleButton(page)
+      await page.waitForTimeout(200)
       const axe1 = await new AxeBuilder({ page }).analyze()
-      setGate('axe_after_interaction', serious(axe1).length === 0,
-        { interacted: !!btn, violations: serious(axe1) })
+      setGate('axe_after_interaction', serious(axe1).length === 0 && interaction.method !== 'failed',
+        { ...interaction, violations: serious(axe1) })
       // overflow must also hold in the interacted state
       overflow['375_after'] = await page.evaluate(() => {
         const d = document.documentElement; return d.scrollWidth <= d.clientWidth + 1

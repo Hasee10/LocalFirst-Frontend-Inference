@@ -4,6 +4,24 @@ import json, os, time, urllib.request
 from datetime import datetime, timezone
 from .core import redact, BudgetError
 
+def _rate_fields(resp: dict) -> dict:
+    """prompt_eval_ms / eval_ms from the runtime's nanosecond durations, plus tokens-per-second rates.
+    Missing durations (e.g. a failed request) give None, never a fabricated number."""
+    def ms(key):
+        v = resp.get(key)
+        return round(v / 1e6) if isinstance(v, (int, float)) and v > 0 else None
+
+    def rate(count_key, dur_key):
+        c, d = resp.get(count_key), resp.get(dur_key)
+        if isinstance(c, (int, float)) and isinstance(d, (int, float)) and d > 0:
+            return round(c / (d / 1e9), 2)
+        return None
+
+    return {"prompt_eval_ms": ms("prompt_eval_duration"), "eval_ms": ms("eval_duration"),
+            "prompt_tok_s": rate("prompt_eval_count", "prompt_eval_duration"),
+            "gen_tok_s": rate("eval_count", "eval_duration")}
+
+
 class OllamaClient:
     def __init__(self, base_url: str, model: str, evidence_run_dir: str, timeout_s: int = 600,
                  max_calls: int = 0, stream: bool = False, profile: str | None = None):
@@ -116,6 +134,9 @@ class OllamaClient:
                 "truncated": bool(num_predict and (resp.get("eval_count") or 0) >= num_predict)
                              or (resp.get("done_reason") == "length"),
                 "total_ms": round((resp.get("total_duration", 0) or 0)/1e6),
+                # Split a call's time into reading the prompt vs generating tokens. Without these the
+                # cause of slow runs (cold prompt evaluation, cache misses, decode decay) is invisible.
+                **_rate_fields(resp),
             },
         }
         with open(os.path.join(self.evidence_dir, f"infer_{self._n:03d}_{tag}.json"),

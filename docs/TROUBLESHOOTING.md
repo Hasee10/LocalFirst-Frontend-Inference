@@ -43,6 +43,14 @@ per-user key file, which any Ollama server creates on first start.
 - CPU inference is ~5–6 tok/s on the Lite profile. Streaming prints progress every 5 s. A full site is a plan + one call per section (minutes, not seconds). This
   is expected. Watch the per-call log lines (`[compose-page] section_<id> ...`).
 - Don't launch a second generation on the same machine — inference is single-model/single-parallel.
+- To see *where* the time went, open the run's `run_report.json`: `token_summary.prompt_eval_s` (reading
+  prompts) vs `generation_s` (writing tokens). Each `infer_*.json` also records `prompt_tok_s` and
+  `gen_tok_s`. On this laptop a cold prompt reads at ~15 tok/s, so long briefs cost time on every call.
+
+**A browser verification ended `FAIL gates=build/fatal`**
+- The console line and `attempts[].browser_fatal` in `run_report.json` now show the verifier's own error.
+  A control that is covered or disappears no longer crashes the run; it fails `axe_after_interaction`
+  with the reason (`method: failed`) and every other gate still runs.
 
 **"brief requirements conflict (no inference spent)"**
 - The brief contradicts itself (e.g. "four sections" but a five-item list, "no 3D" plus an interactive
