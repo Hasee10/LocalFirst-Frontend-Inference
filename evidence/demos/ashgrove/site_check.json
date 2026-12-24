@@ -1,0 +1,121 @@
+{
+  "pages": [
+    {
+      "id": "home",
+      "status": 200,
+      "h1": "Clarity in counsel.",
+      "sections": 6,
+      "navLinks": [
+        "#top",
+        "/",
+        "/practice/",
+        "/attorneys/",
+        "/about/",
+        "/contact/",
+        "/contact/"
+      ],
+      "overflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "id": "practice",
+      "status": 200,
+      "h1": "Precision counsel for complex realities.",
+      "sections": 5,
+      "navLinks": [
+        "#top",
+        "/",
+        "/practice/",
+        "/attorneys/",
+        "/about/",
+        "/contact/",
+        "/contact/"
+      ],
+      "overflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "id": "attorneys",
+      "status": 200,
+      "h1": "Four hands. One strategy.",
+      "sections": 5,
+      "navLinks": [
+        "#top",
+        "/",
+        "/practice/",
+        "/attorneys/",
+        "/about/",
+        "/contact/",
+        "/contact/"
+      ],
+      "overflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "id": "about",
+      "status": 200,
+      "h1": "Independent counsel for complex realities.",
+      "sections": 6,
+      "navLinks": [
+        "#top",
+        "/",
+        "/practice/",
+        "/attorneys/",
+        "/about/",
+        "/contact/",
+        "/contact/"
+      ],
+      "overflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "id": "contact",
+      "status": 200,
+      "h1": "Speak with confidence.",
+      "sections": 4,
+      "navLinks": [
+        "#top",
+        "/",
+        "/practice/",
+        "/attorneys/",
+        "/about/",
+        "/contact/",
+        "/contact/"
+      ],
+      "overflow": false,
+      "mobileOverflow": false
+    }
+  ],
+  "navigation": [
+    {
+      "clicked": "Practice Areas",
+      "url": "/practice/",
+      "h1": "Precision counsel for complex realities."
+    },
+    {
+      "clicked": "Attorneys",
+      "url": "/attorneys/",
+      "h1": "Four hands. One strategy."
+    },
+    {
+      "clicked": "About",
+      "url": "/about/",
+      "h1": "Independent counsel for complex realities."
+    },
+    {
+      "clicked": "Contact",
+      "url": "/contact/",
+      "h1": "Speak with confidence."
+    },
+    {
+      "clicked": "Home",
+      "url": "/",
+      "h1": "Clarity in counsel."
+    },
+    {
+      "clicked": "first CTA on Home",
+      "url": "/contact/"
+    }
+  ],
+  "errors": []
+}

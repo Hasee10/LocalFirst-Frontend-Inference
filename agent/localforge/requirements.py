@@ -87,6 +87,7 @@ class Requirements:
     slots: list[SlotReq] = field(default_factory=list)   # explicit ordered list (may be empty)
     count: int | None = None                               # explicit section count, if stated
     wants_3d: bool = False
+    forbid_3d: bool = False      # the brief says "no 3D" / "without WebGL": no scene may be rendered
     scene_family: str | None = None
     wants_cta: bool = False
     cta_label: str | None = None
@@ -189,6 +190,7 @@ def analyze(brief: str) -> Requirements:
 
     no3d = re.search(_NO_3D, low)
     req.wants_3d = bool(re.search(_3D, low)) and not no3d
+    req.forbid_3d = bool(no3d)
     req.scene_family = _family(low) if req.wants_3d else None
     cta = re.search(r"(?im)^\s*(?:primary\s+)?cta\s*:\s*(.+)$", text)
     url = re.search(r"(?im)^\s*(?:url|link|href)\s*:\s*(\S+)", text)

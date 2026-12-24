@@ -51,7 +51,7 @@ class FakeAppClient:
         return "fake"
 
     def generate(self, prompt, *, system=None, num_ctx=4096, num_predict=None, think=False, fmt=None,
-                 images=None, stop=None, tag="gen"):
+                 images=None, stop=None, tag="gen", cache_prefix=None):
         self.calls.append({"tag": tag, "fmt": fmt, "prompt": prompt, "cap": num_predict})
         if tag in self.overrides:
             body = self.overrides[tag]

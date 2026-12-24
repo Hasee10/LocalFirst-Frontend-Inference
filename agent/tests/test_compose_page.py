@@ -6,6 +6,7 @@ import os, sys, json, tempfile, shutil, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from localforge import compose_page as cp  # noqa: E402
+from localforge import requirements as rq  # noqa: E402
 from localforge import project as project  # noqa: E402
 from localforge.core import AgentConfig, Limits  # noqa: E402
 from localforge.modes import ComposeError  # noqa: E402
@@ -139,6 +140,54 @@ class TestAssemble(unittest.TestCase):
         self.assertIn("export const pageSpec: PageSpec =", ts)
         import json as _j
         self.assertEqual(_j.loads(ts.split("=", 1)[1].strip())["brand"], "ACME")
+
+
+class TestListLimits(unittest.TestCase):
+    """2026-12-24 law-firm run: the model wrote a 5-item showcase (the brief listed 5 practice areas) and the
+    whole page was rejected. Limits now live in the schema, and an over-long list is trimmed and logged."""
+    BOUNDS = {"feature-grid": ("items", 3, 6), "editorial": ("body", 1, 3), "showcase": ("items", 2, 3),
+              "process": ("steps", 3, 5), "metrics": ("items", 2, 4)}
+
+    def test_schema_arrays_carry_the_validator_bounds(self):
+        for stype, (key, lo, hi) in self.BOUNDS.items():
+            arr = cp.section_schema(stype)["properties"][key]
+            self.assertEqual((arr.get("minItems"), arr.get("maxItems")), (lo, hi), stype)
+
+    def test_over_long_showcase_is_trimmed_and_logged(self):
+        notes = []
+        raw = {"title": "Matters", "items": [{"title": f"T{i}", "body": f"Body {i}."} for i in range(5)]}
+        cfg = cp.validate_section("showcase", raw, {**CTX, "notes": notes})
+        self.assertEqual([it["title"] for it in cfg["items"]], ["T0", "T1", "T2"])   # model's order kept
+        self.assertTrue(any("trimmed" in n and "5 items" in n for n in notes), notes)
+
+    def test_too_few_items_still_rejected(self):
+        with self.assertRaises(ComposeError):
+            cp.validate_section("showcase", {"items": [{"title": "Only", "body": "One."}]}, dict(CTX))
+
+
+class TestNo3D(unittest.TestCase):
+    """2026-12-24: four law-firm briefs said "No 3D" yet got orbital heroes (the requirement was detected
+    but never enforced, and the validator defaulted an omitted sceneKind to "orbital")."""
+
+    def test_brief_records_forbid_3d(self):
+        sections = "Sections:\n1. Hero\n2. Services\n3. Contact"
+        req = rq.analyze("No 3D anywhere.\n" + sections)
+        self.assertTrue(req.forbid_3d)
+        self.assertFalse(req.wants_3d)
+        self.assertFalse(rq.analyze(sections).forbid_3d)
+
+    def test_schema_offers_only_none(self):
+        enum = cp.section_schema("hero", None, forbid_3d=True)["properties"]["sceneKind"]["enum"]
+        self.assertEqual(enum, ["none"])
+        self.assertIn("orbital", cp.section_schema("hero")["properties"]["sceneKind"]["enum"])
+
+    def test_validator_forces_scene_off_and_logs(self):
+        notes = []
+        for raw in ({"title": "Hi", "lede": "L.", "ctaLabel": "Go", "sceneKind": "orbital"},
+                    {"title": "Hi", "lede": "L.", "ctaLabel": "Go"}):          # omitted -> default orbital
+            cfg = cp.validate_section("hero", raw, {**CTX, "forbid_3d": True, "notes": notes})
+            self.assertFalse(cfg["scene"]["enabled"])
+        self.assertTrue(all("forbids 3D" in n for n in notes) and len(notes) == 2, notes)
 
 
 class TestTransactionalPersistence(unittest.TestCase):

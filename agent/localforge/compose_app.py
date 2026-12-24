@@ -1231,7 +1231,8 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
     for d in plan["datasets"]:
         fl = "; ".join(f"{f['key']} ({f['type']}{', ' + f['unit'] if f.get('unit') else ''})" for f in d["fields"])
         ref = [f["key"] for f in d["fields"] if _ref_enum(f, done)]
-        prompt = (f"APPLICATION: {plan['brand']} - {plan['product']}\nBRIEF (context):\n{brief[:900]}\n\n"
+        data_opening = f"APPLICATION: {plan['brand']} - {plan['product']}\nBRIEF (context):\n{brief[:900]}\n\n"
+        prompt = (data_opening +
                   f"DATASET: {d['label']} (one record = one {d['entity']})\nFIELDS: {fl}\n"
                   f"Write exactly {d['count']} varied, fictional example records, as one list per field "
                   f"(item i of every list belongs to record i)."
@@ -1239,7 +1240,7 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
                   + (" These are a SAMPLE only: do not try to make them add up to any supplied totals." if ar.metrics else ""))
         sch = build_data_schema(d, done)
         recs, meta = generate_one(agent, DATA_SYSTEM, prompt, sch, f"data_{d['id']}",
-                                  lambda raw, d=d: validate_records(raw, d, notes))
+                                  lambda raw, d=d: validate_records(raw, d, notes), cache_prefix=data_opening)
         d["records"] = recs
         done.append(d)
         calls.append({"tag": f"data_{d['id']}", "gen_tokens": meta.get("gen_tokens")})
@@ -1251,9 +1252,11 @@ def compose_application(agent, brief: str, req: "rq.Requirements", generate_one)
                        for w in v["widgets"])
         sch = build_view_schema(v, dsmap, req, ar)
         if len(sch["properties"]) > 1:
-            prompt = (f"APPLICATION: {plan['brand']} - {plan['product']}\n{rblock}\n\nSCREEN: {v['title']} "
+            view_opening = f"APPLICATION: {plan['brand']} - {plan['product']}\n{rblock}\n\n"
+            prompt = (view_opening + f"SCREEN: {v['title']} "
                       f"({v['label']})\nWIDGETS TO CONFIGURE:\n{wl}\nReturn the configuration now.")
-            raw, meta = generate_one(agent, VIEW_SYSTEM, prompt, sch, f"view_{v['id']}", lambda raw: raw)
+            raw, meta = generate_one(agent, VIEW_SYSTEM, prompt, sch, f"view_{v['id']}", lambda raw: raw,
+                                     cache_prefix=view_opening)
             calls.append({"tag": f"view_{v['id']}", "gen_tokens": meta.get("gen_tokens")})
         else:
             raw = {}

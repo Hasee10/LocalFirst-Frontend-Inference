@@ -13,13 +13,33 @@ def _rate_fields(resp: dict) -> dict:
 
     def rate(count_key, dur_key):
         c, d = resp.get(count_key), resp.get(dur_key)
-        if isinstance(c, (int, float)) and isinstance(d, (int, float)) and d > 0:
+        # A rate from 0-1 tokens (e.g. a cache prime) is noise, not a measurement.
+        if isinstance(c, (int, float)) and c >= 2 and isinstance(d, (int, float)) and d > 0:
             return round(c / (d / 1e9), 2)
         return None
 
     return {"prompt_eval_ms": ms("prompt_eval_duration"), "eval_ms": ms("eval_duration"),
             "prompt_tok_s": rate("prompt_eval_count", "prompt_eval_duration"),
             "gen_tok_s": rate("eval_count", "eval_duration")}
+
+
+# Prefix caching for HYBRID models. qwen3.5 is 24/32 recurrent (state-space) layers: its cache cannot be
+# rewound to an arbitrary earlier token, so a prompt that shares an opening with the previous call but then
+# differs is re-read from scratch (~15-20 tok/s on this CPU). The runtime CAN resume from the end of an
+# evaluated prompt, so the shared opening is evaluated once ("primed") and each later call is sent in raw
+# chat markup that continues exactly from it. Measured: 4 view calls 98 s -> 44 s of prompt reading,
+# including the prime. Only enabled for model families whose chat markup was verified token-for-token.
+PREFIX_CACHE_MODELS = ("qwen3.5",)
+_MIN_PREFIX_CHARS = 200
+
+
+def _chatml_head(system: str, prefix: str) -> str:
+    return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{prefix}"
+
+
+def _chatml_full(system: str, prompt: str) -> str:
+    # think=False on this family renders as an empty think block before the answer.
+    return _chatml_head(system, prompt) + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
 class OllamaClient:
@@ -34,6 +54,10 @@ class OllamaClient:
         self.max_calls = max_calls   # 0 = unlimited; otherwise hard cap on total generate() calls
         os.makedirs(self.evidence_dir, exist_ok=True)
         self._n = 0
+        # Shared-opening reuse (see PREFIX_CACHE_MODELS). Disable with env LF_PREFIX_CACHE=0.
+        self.prefix_cache = (os.environ.get("LF_PREFIX_CACHE", "1") != "0"
+                             and str(model).startswith(PREFIX_CACHE_MODELS))
+        self._primed_key = None      # (system, prefix) whose evaluated state the runtime currently holds
 
     def _post(self, path: str, payload: dict) -> dict:
         data = json.dumps(payload).encode()
@@ -77,11 +101,13 @@ class OllamaClient:
     def generate(self, prompt: str, *, system: str | None = None, num_ctx: int = 4096,
                  num_predict: int | None = None, think: bool = False,
                  fmt: "str | dict | None" = "json", images: list[str] | None = None,
-                 stop: list[str] | None = None, tag: str = "gen") -> dict:
+                 stop: list[str] | None = None, tag: str = "gen",
+                 cache_prefix: str | None = None) -> dict:
         # fmt may be "json" (free JSON) OR a JSON-schema dict (schema-constrained decoding, verified
         # supported on this Ollama 0.40.16 build). A schema guarantees well-formed, bounded output.
         # stop: optional stop sequences — used to HALT generation the moment the model starts emitting
         # prohibited boilerplate (e.g. "<path d="), so a 4B model cannot burn the budget on it.
+        # cache_prefix: the opening this call shares with its neighbours (see PREFIX_CACHE_MODELS).
         opts = {"num_ctx": num_ctx, "temperature": 0.2}
         if num_predict is not None:
             opts["num_predict"] = num_predict
@@ -93,14 +119,43 @@ class OllamaClient:
         if fmt: body["format"] = fmt
         if images: body["images"] = images
 
+        cache = None
+        if (cache_prefix and self.prefix_cache and system and not images and not think
+                and len(cache_prefix) >= _MIN_PREFIX_CHARS and prompt.startswith(cache_prefix)):
+            key = (system, cache_prefix)
+            primed = key == self._primed_key
+            if not primed and (not self.max_calls or self._n + 2 <= self.max_calls):
+                primed = self._prime(system, cache_prefix, num_ctx, tag)
+            if primed:
+                self._primed_key = key
+                body["prompt"] = _chatml_full(system, prompt)
+                body["raw"] = True
+                body.pop("system", None); body.pop("think", None)
+                cache = {"raw": True, "prefix_chars": len(cache_prefix)}
+        if cache is None:
+            self._primed_key = None   # an ordinary call replaces whatever the runtime had cached
+        return self._send(body, tag, num_predict, images=images, system=system, cache=cache)
+
+    def _prime(self, system: str, prefix: str, num_ctx: int, tag: str) -> bool:
+        """Evaluate the shared opening once so later calls continue from it. A real model request:
+        budget-checked, counted and recorded like any other (tag '<tag>_prime', kind 'cache_prime')."""
+        body = {"model": self.model, "prompt": _chatml_head(system, prefix), "raw": True, "stream": False,
+                "keep_alive": "5m", "options": {"num_ctx": num_ctx, "temperature": 0.2, "num_predict": 1}}
+        r = self._send(body, f"{tag}_prime", 1, system=system, kind="cache_prime", stream=False)
+        return not r["error"]
+
+    def _send(self, body: dict, tag: str, num_predict, *, images=None, system=None, cache=None,
+              kind: str | None = None, stream: bool | None = None) -> dict:
         if self.max_calls and self._n >= self.max_calls:
             raise BudgetError(f"inference-call budget exhausted ({self.max_calls} calls); "
                               f"refusing further generation (no silent extra calls).")
         self._n += 1
         t0 = time.time()
         err = None
+        use_stream = self.stream if stream is None else stream
+        body["stream"] = bool(use_stream)
         try:
-            resp = (self._post_stream("/api/generate", body, tag) if self.stream
+            resp = (self._post_stream("/api/generate", body, tag) if use_stream
                     else self._post("/api/generate", body))
         except Exception as e:
             resp = {"response": "", "_error": str(e)}
@@ -112,10 +167,15 @@ class OllamaClient:
         if images:
             safe_body["images"] = [f"<base64 {len(i)} chars>" for i in images]
         safe_body["prompt"] = redact(safe_body.get("prompt", ""))
-        if system:
-            safe_body["system"] = redact(system)
+        if "system" in safe_body:
+            safe_body["system"] = redact(safe_body["system"])
+        elif system and cache:
+            # Raw continuation call: the system text is inside the rendered prompt; keep the logical
+            # system message alongside so records stay inspectable and replay tools can read it.
+            safe_body["logical_system"] = redact(system)
         record = {
             "index": self._n, "tag": tag, "profile": self.profile, "model": self.model,
+            **({"kind": kind} if kind else {}), **({"cache": cache} if cache else {}),
             "at": datetime.now(timezone.utc).isoformat(),
             "request": safe_body,
             "response_text": redact(resp.get("response", "")),
@@ -153,7 +213,9 @@ class ReplayClient:
     def __init__(self, recorded_run_dir: str, evidence_run_dir: str):
         import glob
         files = sorted(glob.glob(os.path.join(recorded_run_dir, "infer_*.json")))
-        self.records = [json.load(open(f, encoding="utf-8")) for f in files]
+        # Cache primes are runtime warm-ups, not answers the flow asked for: never replay them.
+        self.records = [r for r in (json.load(open(f, encoding="utf-8")) for f in files)
+                        if r.get("kind") != "cache_prime"]
         if not self.records:
             raise ValueError(f"no infer_*.json records in {recorded_run_dir}")
         self.evidence_dir = evidence_run_dir

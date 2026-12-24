@@ -247,7 +247,7 @@ class FakeClient:
         return "fake"
 
     def generate(self, prompt, *, system=None, num_ctx=4096, num_predict=None, think=False, fmt=None,
-                 images=None, stop=None, tag="gen"):
+                 images=None, stop=None, tag="gen", cache_prefix=None):
         self.calls.append({"tag": tag, "prompt": prompt, "fmt": fmt})
         if tag.startswith("plan"):
             body = self.plan_obj

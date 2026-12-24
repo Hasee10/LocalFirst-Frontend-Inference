@@ -275,11 +275,18 @@ def _str(obj, key, maxlen, label, clamp=True):
     return _s(obj, key, maxlen, label, clamp=clamp)
 
 
-def _list(obj, key, lo, hi, label):
+def _list(obj, key, lo, hi, label, notes=None):
+    """Too few items (or not a list) is rejected — padding would mean inventing content. Too many is a
+    recoverable defect: keep the first `hi` in the model's own order and log it (zero extra tokens).
+    Seen 2026-12-24: a showcase got 5 items because the brief listed 5 practice areas."""
     v = obj.get(key)
-    if not isinstance(v, list) or not (lo <= len(v) <= hi):
+    if not isinstance(v, list) or len(v) < lo:
         raise ComposeError(f"{label} must be a list of {lo}-{hi} items (got {len(v) if isinstance(v,list) else 'none'}).")
-    return v[:hi]
+    if len(v) > hi:
+        if notes is not None:
+            notes.append(f"{label}: {len(v)} items trimmed to the layout's maximum of {hi}")
+        return v[:hi]
+    return v
 
 
 def _scene(kind, geometry, motion, accent, material=None, lighting=None):
@@ -298,12 +305,13 @@ VISUALS = ["interface", "architecture", "assembly", "signal", "bars", "nodes"]
 HERO_LAYOUTS = LAYOUTS + ["fullbleed", "monumental", "offset"]
 
 
-def section_schema(stype: str, required_scene: str | None = None) -> dict:
+def section_schema(stype: str, required_scene: str | None = None, forbid_3d: bool = False) -> dict:
     """Schema for one section call. `required_scene` (from the brief) narrows the scene enum to the
-    requested family so a requested interactive 3D scene cannot be dropped by the model."""
+    requested family so a requested interactive 3D scene cannot be dropped by the model; `forbid_3d`
+    (the brief says "no 3D") narrows it to "none" so the model cannot add one."""
     S = lambda **p: {"type": "object", "properties": p, "required": list(p.keys())}  # noqa: E731
     STR = {"type": "string"}
-    scene_enum = [required_scene] if required_scene else SCENE_KINDS
+    scene_enum = ["none"] if forbid_3d else ([required_scene] if required_scene else SCENE_KINDS)
     scene_props = {"sceneKind": {"type": "string", "enum": scene_enum},
                    "sceneMotion": {"type": "string", "enum": MOTIONS},
                    "sceneMaterial": {"type": "string", "enum": SCENE_MATERIALS},
@@ -321,29 +329,31 @@ def section_schema(stype: str, required_scene: str | None = None) -> dict:
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "intro": STR, "columns": {"type": "integer", "enum": [2, 3]},
             "align": {"type": "string", "enum": ["left", "center"]},
-            "items": {"type": "array", "items": S(title=STR, body=STR)}},
+            "items": {"type": "array", "items": S(title=STR, body=STR), "minItems": 3, "maxItems": 6}},
             "required": ["title", "items"]}
     if stype == "editorial":
         return {"type": "object", "properties": {
             "kicker": STR, "title": STR, "pullquote": STR,
             "align": {"type": "string", "enum": ["left", "center"]},
-            "body": {"type": "array", "items": STR}}, "required": ["title", "body"]}
+            "body": {"type": "array", "items": STR, "minItems": 1, "maxItems": 3}}, "required": ["title", "body"]}
     if stype == "showcase":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "alternate": {"type": "boolean"},
             "items": {"type": "array", "items": {"type": "object", "properties": {
                 "tag": STR, "title": STR, "body": STR,
                 "visual": {"type": "string", "enum": VISUALS}},
-                "required": ["title", "body"]}}},
+                "required": ["title", "body"]}, "minItems": 2, "maxItems": 3}},
             "required": ["items"]}
     if stype == "process":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "orientation": {"type": "string", "enum": ["vertical", "horizontal"]},
-            "steps": {"type": "array", "items": S(title=STR, body=STR)}}, "required": ["title", "steps"]}
+            "steps": {"type": "array", "items": S(title=STR, body=STR), "minItems": 3, "maxItems": 5}},
+            "required": ["title", "steps"]}
     if stype == "metrics":
         return {"type": "object", "properties": {
             "eyebrow": STR, "title": STR, "columns": {"type": "integer", "enum": [2, 3, 4]},
-            "items": {"type": "array", "items": S(value=STR, label=STR)}}, "required": ["items"]}
+            "items": {"type": "array", "items": S(value=STR, label=STR), "minItems": 2, "maxItems": 4}},
+            "required": ["items"]}
     if stype == "cta":
         return {"type": "object", "properties": {
             "title": STR, "body": STR, "ctaLabel": STR,
@@ -428,13 +438,18 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
         if req_scene and kind != req_scene:
             ctx.setdefault("notes", []).append(f"hero sceneKind {kind!r} -> {req_scene!r} (brief requires 3D)")
             kind = req_scene
+        if ctx.get("forbid_3d") and kind != "none":
+            # The validator's own default ("orbital" when the model omits sceneKind) must not override
+            # an explicit "no 3D" in the brief (2026-12-24: four law-firm pages got 3D they forbade).
+            ctx.setdefault("notes", []).append(f"hero sceneKind {kind!r} -> 'none' (brief forbids 3D)")
+            kind = "none"
         cfg["scene"] = _scene(kind, raw.get("sceneGeometry"), raw.get("sceneMotion"), accent,
                               raw.get("sceneMaterial"), raw.get("sceneLighting"))
         if cfg["layout"] == "fullbleed" and not cfg["scene"]["enabled"]:
             cfg["layout"] = "monumental"   # a full-bleed hero needs a scene behind it
         return cfg
     if stype == "feature-grid":
-        items = _list(raw, "items", 3, 6, "items")
+        items = _list(raw, "items", 3, 6, "items", ctx.get("notes"))
         return {"title": _str(raw, "title", 80, "title"),
                 "eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
                 "intro": _str(raw, "intro", 200, "intro") if raw.get("intro") else "",
@@ -443,7 +458,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 "items": [{"title": _str(it, "title", 48, "it.title"), "body": _str(it, "body", 160, "it.body")}
                           for it in items if isinstance(it, dict)]}
     if stype == "editorial":
-        body_in = _list(raw, "body", 1, 3, "body")
+        body_in = _list(raw, "body", 1, 3, "body", ctx.get("notes"))
         paras = [_clamp_words(p.strip(), 320) for p in body_in if isinstance(p, str) and p.strip()]
         if not paras:
             raise ComposeError("editorial.body needs at least one non-empty paragraph.")
@@ -463,7 +478,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 cfg["body"] = kept
         return cfg
     if stype == "showcase":
-        items = _list(raw, "items", 2, 3, "items")
+        items = _list(raw, "items", 2, 3, "items", ctx.get("notes"))
         sc_items = []
         for it in items:
             if not isinstance(it, dict):
@@ -478,14 +493,14 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 "title": _str(raw, "title", 80, "title") if raw.get("title") else "",
                 "alternate": bool(raw.get("alternate", True)), "items": sc_items}
     if stype == "process":
-        steps = _list(raw, "steps", 3, 5, "steps")
+        steps = _list(raw, "steps", 3, 5, "steps", ctx.get("notes"))
         return {"title": _str(raw, "title", 80, "title"),
                 "eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
                 "orientation": raw.get("orientation") if raw.get("orientation") in ("vertical", "horizontal") else "vertical",
                 "steps": [{"title": _str(s, "title", 48, "s.title"), "body": _str(s, "body", 160, "s.body")}
                           for s in steps if isinstance(s, dict)]}
     if stype == "metrics":
-        items = _list(raw, "items", 2, 4, "items")
+        items = _list(raw, "items", 2, 4, "items", ctx.get("notes"))
         return {"eyebrow": _str(raw, "eyebrow", 40, "eyebrow") if raw.get("eyebrow") else "",
                 "title": _str(raw, "title", 80, "title") if raw.get("title") else "",
                 "columns": raw.get("columns") if raw.get("columns") in (2, 3, 4) else len(items),
@@ -508,7 +523,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 "scene": _scene(kind, "icosahedron", raw.get("sceneMotion"), accent,
                                 raw.get("sceneMaterial"), raw.get("sceneLighting"))}
     if stype == "data-table":
-        cols_in = _list(raw, "columns", 3, 6, "columns")
+        cols_in = _list(raw, "columns", 3, 6, "columns", ctx.get("notes"))
         cols, keys = [], set()
         for i, c in enumerate(cols_in):
             if not isinstance(c, dict):
@@ -520,7 +535,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
             keys.add(key)
             cols.append({"key": key, "label": label,
                          "kind": c.get("kind") if c.get("kind") in ("text", "number", "status") else "text"})
-        rows_in = _list(raw, "rows", 3, 8, "rows")
+        rows_in = _list(raw, "rows", 3, 8, "rows", ctx.get("notes"))
         rows = []
         for r in rows_in:
             if isinstance(r, list) and r:
@@ -533,7 +548,7 @@ def validate_section(stype: str, raw: dict, ctx: dict) -> dict:
                 "intro": _str(raw, "intro", 200, "intro") if raw.get("intro") else "",
                 "columns": cols, "rows": rows, "searchable": True, "exampleData": True}
     if stype == "form":
-        fields_in = _list(raw, "fields", 2, 6, "fields")
+        fields_in = _list(raw, "fields", 2, 6, "fields", ctx.get("notes"))
         fields, names = [], set()
         for i, f in enumerate(fields_in):
             if not isinstance(f, dict):
@@ -649,7 +664,7 @@ def page_spec_ts(page: dict) -> str:
 
 # ------------------------------------------------------------- agent --------------------------------
 
-def _generate_one(agent, system, prompt, schema, tag, validate_fn):
+def _generate_one(agent, system, prompt, schema, tag, validate_fn, cache_prefix=None):
     """One generation with at most one explicit, logged, bounded corrective retry (shared by compose
     and refine). Budget is enforced by the client (BudgetError) — never a silent extra call."""
     feedback, last = "", None
@@ -663,7 +678,8 @@ def _generate_one(agent, system, prompt, schema, tag, validate_fn):
         sub = tag if i == 0 else f"{tag}_fix"
         agent._say(f"[compose-page] {sub} | cap={cap} tok" + (" | corrective" if i else ""))
         r = agent.client.generate(prompt + feedback, system=system, num_ctx=agent.cfg.num_ctx,
-                                  num_predict=cap, fmt=schema, think=False, tag=sub)
+                                  num_predict=cap, fmt=schema, think=False, tag=sub,
+                                  cache_prefix=cache_prefix)
         if r["error"]:
             raise RuntimeError(f"Local inference failed: {r['error']}")
         if r["timing"].get("truncated"):
@@ -800,7 +816,7 @@ class ComposePageAgent(_PersistMixin, LocalForgeAgent):
         for s in plan["sections"]:
             guide = SECTION_GUIDANCE.get(s["type"], "")
             ctxd = {"primary_href": plan["primary_href"], "accent": plan["palette"]["accent"],
-                    "required_scene": s.get("scene"), "notes": sec_notes}
+                    "required_scene": s.get("scene"), "forbid_3d": req.forbid_3d, "notes": sec_notes}
             must = ""
             if s.get("brief"):
                 must += f"\nTHE BRIEF REQUIRES FOR THIS SECTION: {s['brief']}"
@@ -809,12 +825,14 @@ class ComposePageAgent(_PersistMixin, LocalForgeAgent):
             sys = ("You are an art director writing ONE section of a website for the brand below. You do "
                    "NOT write code — return ONLY this section's JSON content. Be specific and on-brief; "
                    "no lorem, no invented facts beyond the brief.")
-            prompt = (f"BRAND: {plan['brand']}\nTAGLINE: {plan['tagline']}\nBRIEF:\n{brief}\n\n"
+            opening = f"BRAND: {plan['brand']}\nTAGLINE: {plan['tagline']}\nBRIEF:\n{brief}\n\n"
+            prompt = (opening +
                       f"SECTION TYPE: {s['type']}\nTHIS SECTION SHOULD: {s['intent']}{must}\n"
                       f"DESIGN GUIDANCE: {guide}\n{token_names}\nReturn the section content now.")
-            cfg, tmeta = _generate_one(self, sys, prompt, section_schema(s["type"], s.get("scene")),
+            cfg, tmeta = _generate_one(self, sys, prompt, section_schema(s["type"], s.get("scene"), req.forbid_3d),
                                        f"section_{s['id']}",
-                                       lambda raw, st=s["type"], c=ctxd: validate_section(st, raw, c))
+                                       lambda raw, st=s["type"], c=ctxd: validate_section(st, raw, c),
+                                       cache_prefix=opening)
             sections.append({"id": s["id"], "type": s["type"], "nav": s.get("nav", ""), "config": cfg})
             sec_meta.append({"id": s["id"], "type": s["type"], "gen_tokens": tmeta.get("gen_tokens"),
                              "guidance_used": s["type"], "required_scene": s.get("scene")})
